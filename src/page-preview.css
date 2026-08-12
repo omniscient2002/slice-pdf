@@ -1,0 +1,6 @@
+.page { position: relative; overflow: hidden; }
+.pageCanvas { width: 100%; height: 100%; object-fit: contain; opacity: 0; transition: opacity .2s; }
+.pageCanvas.visible { opacity: 1; }
+.pageLoading, .pageError { position: absolute; left: calc(50% - 12px); top: calc(50% - 12px); width: 24px !important; height: 24px !important; }
+.pageError { color: #ef4444 !important; }
+.page small { position: absolute; bottom: 9px; }

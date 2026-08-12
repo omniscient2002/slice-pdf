@@ -1,0 +1,13 @@
+{
+  "packageId": "com.yourcompany.slicepdf",
+  "host": "YOUR_DOMAIN",
+  "name": "Slice PDF",
+  "launcherName": "Slice PDF",
+  "display": "standalone",
+  "themeColor": "#0f0f11",
+  "navigationColor": "#0f0f11",
+  "enableNotifications": false,
+  "startUrl": "/",
+  "iconUrl": "https://YOUR_DOMAIN/icon-512.svg",
+  "maskableIconUrl": "https://YOUR_DOMAIN/icon-512.svg"
+}
