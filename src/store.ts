@@ -12,6 +12,7 @@ interface PdfState {
   remove: (id: string) => void
   active: (id: string) => void
   setTool: (tool: ToolId) => void
+  reorderFiles: (oldIndex: number, newIndex: number) => void
   
   togglePoint: (fileId: string, page: number) => void
   clearPoints: (fileId: string) => void
@@ -46,6 +47,14 @@ export const usePdfStore = create<PdfState>((set) => ({
   }),
   
   active: (activeId) => set({ activeId }),
+  
+  reorderFiles: (oldIndex, newIndex) => set((s) => {
+    const newFiles = [...s.files]
+    const [moved] = newFiles.splice(oldIndex, 1)
+    newFiles.splice(newIndex, 0, moved)
+    return { files: newFiles }
+  }),
+  
   setTool: (activeTool) => {
     set({ activeTool, files: [], activeId: null, points: {}, results: [] })
   },

@@ -47,11 +47,11 @@ header {
 .privacy { color: #64748b; font-size: 12px; }
 
 .empty { 
-  min-height: 100vh; 
+  min-height: 100dvh; 
   background: radial-gradient(circle at 53% 34%, #202143 0%, #121217 32%, #0f0f11 67%); 
 }
 .hero { 
-  min-height: calc(100vh - 70px); 
+  min-height: calc(100dvh - 70px); 
   display: flex; align-items: center; justify-content: center; flex-direction: column; 
   text-align: center; padding: 50px 20px; 
 }
@@ -94,7 +94,7 @@ header {
 .trust { margin-top: 22px; display: flex; gap: 20px; color: #64748b; font-size: 11px; }
 .trust span:before { content: '✓'; color: #22c55e; margin-right: 5px; }
 
-.app { min-height: 100vh; background: #0f0f11; display: flex; flex-direction: column; }
+.app { min-height: 100dvh; background: #0f0f11; display: flex; flex-direction: column; }
 
 .workspace { 
   flex: 1; min-height: 600px; 
@@ -352,6 +352,7 @@ footer {
   width: 100%;
   padding: 0;
   position: relative;
+  touch-action: none;
 }
 
 .fileItem .fileSelect {
@@ -742,7 +743,7 @@ footer {
   flex: 1;
   display: flex;
   flex-direction: column;
-  min-height: calc(100vh - 70px);
+  min-height: calc(100dvh - 70px);
 }
 
 .toolWorkspace .workspace {
@@ -791,9 +792,16 @@ footer {
 
 .organizeGrid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
   gap: 40px 30px;
   align-items: start;
+}
+
+@media (max-width: 650px) {
+  .organizeGrid {
+    grid-template-columns: repeat(auto-fill, minmax(90px, 1fr));
+    gap: 20px 15px;
+  }
 }
 
 .organizePageWrap {
@@ -802,6 +810,7 @@ footer {
   flex-direction: column;
   align-items: center;
   gap: 12px;
+  touch-action: none;
 }
 
 .organizePageWrap .page {

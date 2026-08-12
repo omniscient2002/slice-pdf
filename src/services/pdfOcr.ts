@@ -24,9 +24,10 @@ export async function performOcr(
     // Perform OCR
     const ret = await worker.recognize(pageData.imageData)
     
-    // Embed original image
-    const imgBuffer = await fetch(pageData.imageData).then(r => r.arrayBuffer())
-    const image = await pdf.embedJpg(imgBuffer)
+    // Embed original image by directly passing the base64 payload
+    // fetch() on data URIs can fail in restrictive mobile environments
+    const base64Data = pageData.imageData.split(',')[1]
+    const image = await pdf.embedJpg(base64Data)
     
     const page = pdf.addPage([image.width, image.height])
     page.drawImage(image, { x: 0, y: 0, width: image.width, height: image.height })

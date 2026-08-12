@@ -79,7 +79,7 @@ export function ScanOcrView() {
       toast.success('Searchable PDF generated!')
     } catch (e) {
       console.error(e)
-      toast.error('Failed to generate PDF.')
+      toast.error(`Failed to generate PDF: ${e instanceof Error ? e.message : 'Unknown error'}`)
     } finally {
       setWorking(false)
     }
