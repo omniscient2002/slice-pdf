@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { Download, Files as MergeIcon, LoaderCircle, Check, X } from 'lucide-react'
 import { toast } from 'sonner'
 import { mergePdfs } from '../../services/pdfCore'
@@ -42,10 +42,14 @@ export function MergeView() {
   // Local state to manage order so we don't mess up global store while dragging
   const [fileOrder, setFileOrder] = useState<string[]>([])
   
-  // Initialize order when files change
-  if (files.length > 0 && fileOrder.length === 0 && !result) {
-    setFileOrder(files.map(f => f.id))
-  }
+  // Sync files from global store into local order state
+  useEffect(() => {
+    if (result) return
+    const missing = files.filter(f => !fileOrder.includes(f.id)).map(f => f.id)
+    if (missing.length > 0) {
+      setFileOrder(prev => [...prev, ...missing])
+    }
+  }, [files, fileOrder, result])
 
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),

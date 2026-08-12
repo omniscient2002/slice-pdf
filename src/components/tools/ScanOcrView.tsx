@@ -27,9 +27,6 @@ export function ScanOcrView() {
           video: { facingMode: 'environment', width: { ideal: 1920 }, height: { ideal: 1080 } } 
         })
         setStream(s)
-        if (videoRef.current) {
-          videoRef.current.srcObject = s
-        }
       } catch (err) {
         toast.error('Could not access camera.')
       }
@@ -41,6 +38,12 @@ export function ScanOcrView() {
       if (stream) stream.getTracks().forEach(t => t.stop())
     }
   }, [result]) // Only re-run if we leave result screen
+
+  useEffect(() => {
+    if (videoRef.current && stream) {
+      videoRef.current.srcObject = stream
+    }
+  }, [stream])
 
   async function captureFrame() {
     if (!videoRef.current) return
