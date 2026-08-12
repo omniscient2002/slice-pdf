@@ -18,8 +18,12 @@ export function Upload({ compact = false }: { compact?: boolean }) {
       if (file.size > 50 * 1024 * 1024) toast.warning(`${file.name} is larger than 50 MB.`)
       try { 
         return { id: crypto.randomUUID(), file, name: file.name, pages: await readPdf(file), size: file.size, status: 'ready' } 
-      } catch { 
-        toast.error(`Could not read ${file.name}. It may be encrypted or damaged.`); 
+      } catch (err: unknown) { 
+        if (err instanceof Error && (err.message.toLowerCase().includes('encrypted') || err.name === 'EncryptedPDFError')) {
+          toast.error(`"${file.name}" is password protected. Please unlock it using the Security tool first.`)
+        } else {
+          toast.error(`Could not read ${file.name}. It may be damaged.`)
+        }
         return null 
       }
     }))

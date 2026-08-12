@@ -19,9 +19,24 @@ async function documentFor(file: File) {
 
 /** Renders a page into a canvas. One shared PDF.js document is kept for all thumbnails of a file. */
 export function PagePreview({ file, pageNumber }: PagePreviewProps) {
+  const containerRef = useRef<HTMLDivElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
-  const [state, setState] = useState<'loading' | 'ready' | 'error'>('loading')
+  const [state, setState] = useState<'idle' | 'loading' | 'ready' | 'error'>('idle')
+  const [isVisible, setIsVisible] = useState(false)
+
   useEffect(() => {
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) {
+        setIsVisible(true)
+        observer.disconnect()
+      }
+    }, { rootMargin: '300px' })
+    if (containerRef.current) observer.observe(containerRef.current)
+    return () => observer.disconnect()
+  }, [])
+
+  useEffect(() => {
+    if (!isVisible) return
     let cancelled = false
     async function render() {
       try {
@@ -40,8 +55,15 @@ export function PagePreview({ file, pageNumber }: PagePreviewProps) {
     }
     void render()
     return () => { cancelled = true }
-  }, [file, pageNumber])
-  return <><canvas ref={canvasRef} className={`pageCanvas ${state === 'ready' ? 'visible' : ''}`} aria-label={`Preview of page ${pageNumber}`} />{state === 'loading' && <LoaderCircle className="spin pageLoading" aria-label="Loading page preview" />}{state === 'error' && <FileWarning className="pageError" aria-label="Could not render page preview" />}</>
+  }, [file, pageNumber, isVisible])
+
+  return (
+    <div ref={containerRef} style={{ width: '100%', height: '100%', minHeight: 120, position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+      {isVisible && <canvas ref={canvasRef} className={`pageCanvas ${state === 'ready' ? 'visible' : ''}`} aria-label={`Preview of page ${pageNumber}`} />}
+      {(state === 'loading' || state === 'idle') && <LoaderCircle className="spin pageLoading" aria-label="Loading page preview" />}
+      {state === 'error' && <FileWarning className="pageError" aria-label="Could not render page preview" />}
+    </div>
+  )
 }
 
 /** Release the cached PDF document when the user removes it from the queue. */

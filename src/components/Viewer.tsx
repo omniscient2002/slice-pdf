@@ -8,7 +8,7 @@ import type { PdfFile } from '../types'
 const INITIAL_PAGES = 24
 
 export function Viewer({ current, mainRef }: { current: PdfFile | undefined, mainRef: RefObject<HTMLElement | null> }) {
-  const { points, togglePoint } = usePdfStore()
+  const { activeTool, points, togglePoint } = usePdfStore()
   const [shownPages, setShownPages] = useState(INITIAL_PAGES)
   const currentPoints = current ? points[current.id] ?? [] : []
 
@@ -27,9 +27,11 @@ export function Viewer({ current, mainRef }: { current: PdfFile | undefined, mai
         </div>
         <span className="pageCount">{current.pages} PAGES</span>
       </div>
-      <div className="hint">
-        <Scissors /> Click a space between pages to place a split
-      </div>
+      {activeTool === 'split' && (
+        <div className="hint">
+          <Scissors /> Click a space between pages to place a split
+        </div>
+      )}
       <motion.div layout className="pageGrid">
         <AnimatePresence>
           {pages.map((page) => (

@@ -1,138 +1,96 @@
-import { useRef, useState } from 'react'
-import JSZip from 'jszip'
-import { Download, FilePlus2, HelpCircle, LoaderCircle, Scissors, X } from 'lucide-react'
-import { toast } from 'sonner'
-import { download, splitPdf } from './pdf'
-import { forgetPreview } from './PagePreview'
-import './adjustments.css'
+import { useEffect, lazy, Suspense } from 'react'
 import { usePdfStore } from './store'
-import { Upload } from './components/Upload'
-import { Queue } from './components/Queue'
-import { Viewer } from './components/Viewer'
-import { Editor } from './components/Editor'
+import { Navigation } from './components/Navigation'
+import { ToolSelector } from './components/ToolSelector'
+
+const ToolViews: Record<string, React.ComponentType> = {
+  dashboard: ToolSelector,
+  split: lazy(() => import('./components/tools/SplitView').then(m => ({ default: m.SplitView }))),
+  merge: lazy(() => import('./components/tools/MergeView').then(m => ({ default: m.MergeView }))),
+  organize: lazy(() => import('./components/tools/OrganizeView').then(m => ({ default: m.OrganizeView }))),
+  convert: lazy(() => import('./components/tools/ConvertView').then(m => ({ default: m.ConvertView }))),
+  scan: lazy(() => import('./components/tools/ScanOcrView').then(m => ({ default: m.ScanOcrView }))),
+  edit: lazy(() => import('./components/tools/EditAnnotateView').then(m => ({ default: m.EditAnnotateView }))),
+  security: lazy(() => import('./components/tools/ProtectView').then(m => ({ default: m.ProtectView }))),
+  forms: lazy(() => import('./components/tools/SignView').then(m => ({ default: m.SignView }))),
+  stamps: lazy(() => import('./components/tools/StampsView').then(m => ({ default: m.StampsView }))),
+  compress: lazy(() => import('./components/tools/CompressView').then(m => ({ default: m.CompressView }))),
+  crop: lazy(() => import('./components/tools/CropView').then(m => ({ default: m.CropView }))),
+  repair: lazy(() => import('./components/tools/RepairView').then(m => ({ default: m.RepairView }))),
+  meta: lazy(() => import('./components/tools/MetaView').then(m => ({ default: m.MetaView }))),
+  help: lazy(() => import('./components/HelpView').then(m => ({ default: m.HelpView })))
+}
 
 export default function App() {
-  const { files, activeId, points, results, setStatus, setResults, reset } = usePdfStore()
-  const [working, setWorking] = useState(false)
-  const [resultsOpen, setResultsOpen] = useState(true)
-  const mainRef = useRef<HTMLElement>(null)
-  
-  const current = files.find((file) => file.id === activeId)
-  const currentResults = current ? results.filter((result) => result.fileId === current.id) : []
+  const activeTool = usePdfStore((s) => s.activeTool)
+  const files = usePdfStore((s) => s.files)
 
-  async function processAll() {
-    if (!files.length) return toast.error('Add at least one PDF first.')
-    setWorking(true)
-    const output = []
-    try { 
-      for (const file of files) { 
-        setStatus(file.id, 'processing')
-        output.push(...await splitPdf(file, points[file.id] ?? []))
-        setStatus(file.id, 'done') 
+  useEffect(() => {
+    const handleBeforeUnload = (e: BeforeUnloadEvent) => {
+      if (files.length > 0) {
+        e.preventDefault()
+        e.returnValue = '' // Chrome requires returnValue to be set
       }
-      setResults(output)
-      setResultsOpen(true)
-      toast.success(`${output.length} PDF ${output.length === 1 ? 'file is' : 'files are'} ready.`) 
     }
-    catch { 
-      toast.error('One of the PDFs could not be split.')
-      files.forEach((file) => setStatus(file.id, 'error')) 
+    window.addEventListener('beforeunload', handleBeforeUnload)
+    return () => window.removeEventListener('beforeunload', handleBeforeUnload)
+  }, [files.length])
+
+  useEffect(() => {
+    const handlePopState = () => {
+      const hash = window.location.hash.replace('#', '')
+      const parts = hash.split('/')
+      const tool = (parts[0] || 'dashboard') as any
+      const isWorkspace = parts[1] === 'workspace'
+
+      usePdfStore.setState({ activeTool: tool === '' ? 'dashboard' : tool })
+      
+      const store = usePdfStore.getState()
+      if (!isWorkspace && store.files.length > 0) {
+        usePdfStore.setState({ files: [], activeId: null, points: {}, results: [] })
+      }
     }
-    finally { setWorking(false) }
-  }
+    
+    if (window.location.hash) {
+      handlePopState()
+    } else {
+      window.history.replaceState(null, '', '#/')
+    }
+    
+    window.addEventListener('popstate', handlePopState)
+    return () => window.removeEventListener('popstate', handlePopState)
+  }, [])
 
-  async function downloadAll() { 
-    if (!results.length) return toast.message('Split your PDFs first.')
-    const zip = new JSZip()
-    results.forEach((result) => zip.file(result.name, result.bytes))
-    download('split-pdfs.zip', new Uint8Array(await zip.generateAsync({ type: 'uint8array' })), 'application/zip') 
-  }
+  // Sync state to URL
+  useEffect(() => {
+    const isWorkspace = files.length > 0
+    let newHash = activeTool === 'dashboard' ? '#/' : `#${activeTool}`
+    if (isWorkspace && activeTool !== 'dashboard') {
+      newHash += '/workspace'
+    }
+    if (window.location.hash !== newHash) {
+      window.history.pushState(null, '', newHash)
+    }
+  }, [activeTool, files.length])
 
-  function startOver() { 
-    files.forEach((file) => forgetPreview(file.file))
-    reset() 
-  }
-
-  if (!files.length) return (
-    <main className="empty">
-      <header>
-        <Brand />
-        <button className="iconButton" aria-label="Help"><HelpCircle /></button>
-      </header>
-      <section className="hero">
-        <span className="eyebrow">PRIVATE · OFFLINE · FAST</span>
-        <h1>Split PDFs with<br /><em>real control.</em></h1>
-        <p>Arrange your breaks visually, preview every output, and download only what you need.</p>
-        <Upload />
-        <div className="trust">
-          <span>Browser-only processing</span>
-          <span>Multiple PDFs supported</span>
-          <span>No account needed</span>
-        </div>
-      </section>
-    </main>
-  )
+  const ActiveComponent = ToolViews[activeTool]
 
   return (
     <main className="app">
-      <header>
-        <Brand />
-        <div className="headerActions">
-          <span className="privacy">Your files never leave this device</span>
-          <button className="iconButton" aria-label="Help"><HelpCircle /></button>
-        </div>
-      </header>
-      <div className="workspace">
-        <Queue files={files} activeId={activeId} />
-        <Viewer current={current} mainRef={mainRef} />
-        <Editor current={current} />
-      </div>
-      <footer>
-        <Upload compact />
-        <div className="footerActions">
-          <button className="secondary" onClick={startOver}>Start over</button>
-          <button className="secondary" onClick={downloadAll} disabled={!results.length}>
-            <Download /> ZIP
-          </button>
-          <button className="primary" onClick={processAll} disabled={working}>
-            {working ? <LoaderCircle className="spin" /> : <Scissors />}
-            {working ? 'Splitting…' : 'Split all PDFs'}
-          </button>
-        </div>
-      </footer>
+      <Navigation />
       
-      {current && resultsOpen && currentResults.length > 0 && (
-        <section className="results">
-          <div className="resultsHeader">
-            <div>
-              <span className="eyebrow">READY TO DOWNLOAD</span>
-              <h2>{currentResults.length} outputs for {current.name}</h2>
+      <div className="mainContent">
+        <Suspense fallback={<div className="toolEmptyState"><div className="toolHero"><p>Loading component...</p></div></div>}>
+          {ActiveComponent ? <ActiveComponent /> : (
+            <div className="toolEmptyState">
+              <div className="toolHero">
+                <h2>Coming Soon</h2>
+                <p>This tool is currently under construction in the next phase.</p>
+              </div>
             </div>
-            <button className="closeResults" onClick={() => setResultsOpen(false)} aria-label="Close downloads">
-              <X />
-            </button>
-          </div>
-          {currentResults.map((result) => (
-            <button key={result.id} onClick={() => download(result.name, result.bytes)}>
-              <FilePlus2 />
-              <span>
-                {result.name}
-                <small>Pages {result.start}–{result.end}</small>
-              </span>
-              <Download />
-            </button>
-          ))}
-        </section>
-      )}
-      {current && !resultsOpen && currentResults.length > 0 && (
-        <button className="downloadsTab" onClick={() => setResultsOpen(true)}>
-          <Download /> Downloads ({currentResults.length})
-        </button>
-      )}
+          )}
+        </Suspense>
+      </div>
     </main>
   )
-}
-
-function Brand() { 
-  return <div className="brand"><span><Scissors /></span>Slice<span className="dot">.</span></div> 
 }
