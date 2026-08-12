@@ -301,13 +301,25 @@ footer {
   .page strong { font-size: 28px; }
   
   footer, .toolFooter { padding: 12px 16px; flex-wrap: wrap; gap: 12px; }
-  .footer .uploadCompact { display: none; }
+  .footer .uploadCompact, .toolFooter .uploadCompact { display: none; }
   .footerActions { width: 100%; justify-content: flex-end; }
   .secondary:first-child { display: none; }
   
   .upload { min-width: min(100%, 350px); }
   .trust { flex-direction: column; gap: 7px; }
   .results { left: 16px; right: 16px; bottom: 80px; width: auto; }
+  
+  .toolFooter {
+    position: fixed !important;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    width: 100%;
+    z-index: 100;
+  }
+  .toolWorkspace {
+    padding-bottom: 75px; 
+  }
 }
 
 .fileList {
