@@ -22,7 +22,7 @@ function CompressOptions({
   if (!current) return null
 
   return (
-    <aside className="editor">
+    <aside className="editor" style={{ display: 'block' }}>
       <div className="panelHeading">
         <span>COMPRESSION LEVEL</span>
       </div>

@@ -63,6 +63,19 @@ export async function compressPdf(item: PdfFile, level: CompressionLevel, progre
 
   const bytes = await newPdf.save()
 
+  // Fallback: If rasterization actually increased the file size (very common for 
+  // small text-heavy vector PDFs), fallback to returning the original file instead!
+  if (bytes.byteLength >= item.file.size) {
+    return [{
+      id: crypto.randomUUID(),
+      fileId: item.id,
+      name: `${item.name.replace(/\.pdf$/i, '')}_compressed.pdf`,
+      start: 1,
+      end: item.pages,
+      bytes: new Uint8Array(await item.file.arrayBuffer())
+    }]
+  }
+
   return [{
     id: crypto.randomUUID(),
     fileId: item.id,

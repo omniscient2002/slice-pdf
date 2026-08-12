@@ -33,7 +33,7 @@ export async function performOcr(
     page.drawImage(image, { x: 0, y: 0, width: image.width, height: image.height })
     
     // Overlay invisible text
-    const { words } = ret.data as any
+    const words = (ret.data as any).words || []
     for (const word of words) {
       const { text, bbox } = word
       
