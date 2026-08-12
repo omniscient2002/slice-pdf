@@ -252,8 +252,9 @@ footer {
   transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s;
 }
 .results:hover { transform: translateY(-4px); box-shadow: 0 20px 50px rgba(0,0,0,0.8); }
-.resultsHeader { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
-.results h2 { margin: 5px 0 0; }
+.resultsHeader { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; gap: 12px; }
+.resultsHeader > div { min-width: 0; flex: 1; }
+.results h2 { margin: 5px 0 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .closeResults { background: rgba(255,255,255,0.05); padding: 8px; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
 .closeResults:hover { background: rgba(255,255,255,0.1); color: #ef4444; }
 .closeResults svg { width: 16px; height: 16px; }
@@ -306,5 +307,5 @@ footer {
   
   .upload { min-width: min(100%, 350px); }
   .trust { flex-direction: column; gap: 7px; }
-  .results { right: 18px; bottom: 80px; }
+  .results { left: 16px; right: 16px; bottom: 80px; width: auto; }
 }

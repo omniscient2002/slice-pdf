@@ -1,6 +1,6 @@
 {
-  "packageId": "com.yourcompany.slicepdf",
-  "host": "YOUR_DOMAIN",
+  "packageId": "com.omniscient2002.slicepdf",
+  "host": "slice-pdf-bay.vercel.app",
   "name": "Slice PDF",
   "launcherName": "Slice PDF",
   "display": "standalone",
@@ -8,6 +8,6 @@
   "navigationColor": "#0f0f11",
   "enableNotifications": false,
   "startUrl": "/",
-  "iconUrl": "https://YOUR_DOMAIN/icon-512.svg",
-  "maskableIconUrl": "https://YOUR_DOMAIN/icon-512.svg"
+  "iconUrl": "https://slice-pdf-bay.vercel.app/icon-512.svg",
+  "maskableIconUrl": "https://slice-pdf-bay.vercel.app/icon-512.svg"
 }
