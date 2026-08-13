@@ -88,8 +88,19 @@ export function RepairView() {
 
   return (
     <div className="toolWorkspace">
-      <div className="workspace workspace-center">
-        <Queue files={files} activeId={activeId} />
+      <div className="workspace workspace-split-2">
+        <div style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
+          <Queue files={files} activeId={activeId} />
+        </div>
+        <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', width: '100%', padding: '40px', flexDirection: 'column' }}>
+          {current && (
+            <div style={{ textAlign: 'center' }}>
+              <span className="eyebrow" style={{ display: 'block', marginBottom: 16 }}>SELECTED DOCUMENT</span>
+              <h2 className="clamp-2" style={{ maxWidth: 400, wordBreak: 'break-word', margin: '0 auto' }}>{current.name}</h2>
+              <p style={{ marginTop: 16, color: 'var(--text-secondary)' }}>Click Repair to recover data from this file.</p>
+            </div>
+          )}
+        </div>
       </div>
       <footer className="toolFooter" style={{ justifyContent: 'center' }}>
         <Upload compact />
