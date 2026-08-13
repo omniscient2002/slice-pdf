@@ -179,10 +179,10 @@ export function BatchScanCompressView() {
       <div style={{ background: '#000', position: 'fixed', inset: 0, zIndex: 100, display: 'flex', flexDirection: 'column' }}>
         {/* Header */}
           <div style={{ position: 'absolute', top: 0, left: 0, right: 0, padding: 16, zIndex: 10, display: 'flex', justifyContent: 'space-between' }}>
-            <button className="secondary" onClick={() => setTool('dashboard')} style={{ background: 'rgba(0,0,0,0.5)', color: '#fff', border: 'none' }}>
+            <button onClick={() => setTool('dashboard')} style={{ background: 'rgba(0,0,0,0.5)', color: '#fff', border: 'none', width: 40, height: 40, borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}>
               <X size={20} />
             </button>
-            <div style={{ background: 'rgba(0,0,0,0.5)', color: '#fff', padding: '8px 16px', borderRadius: 20 }}>
+            <div style={{ background: 'rgba(0,0,0,0.5)', color: '#fff', padding: '8px 16px', borderRadius: 20, display: 'flex', alignItems: 'center' }}>
               {stagedDocs.length} Docs Staged
             </div>
           </div>
@@ -260,7 +260,7 @@ export function BatchScanCompressView() {
           {compressProgress === 0 ? (
             <div style={{ width: '100%' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 16, marginBottom: 8, flexWrap: 'wrap' }}>
-                <button className="secondary" onClick={() => setBatchScanState({ stage: 'CAPTURE' })} style={{ padding: '8px 12px', fontSize: 13 }}>
+                <button className="secondary" onClick={() => setBatchScanState({ stage: 'CAPTURE' })} style={{ padding: '8px 12px', fontSize: 13, width: 'auto' }}>
                   ← Camera
                 </button>
                 <h2 style={{ margin: 0, marginLeft: 'auto' }}>Target Compression</h2>
@@ -320,7 +320,7 @@ export function BatchScanCompressView() {
       <div style={{ width: '100%', flex: 1, background: 'var(--bg-base)', overflowY: 'auto' }}>
         <div style={{ padding: '100px 5% 24px', maxWidth: 800, margin: '0 auto' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 16, marginBottom: 24, flexWrap: 'wrap' }}>
-            <button className="secondary" onClick={() => setBatchScanState({ compressProgress: 0, stage: 'COMPRESSING' })} style={{ padding: '8px 12px', fontSize: 13 }}>
+            <button className="secondary" onClick={() => setBatchScanState({ compressProgress: 0, stage: 'COMPRESSING' })} style={{ padding: '8px 12px', fontSize: 13, width: 'auto' }}>
               ← Settings
             </button>
             <h2 style={{ margin: 0, marginLeft: 'auto' }}>Review & Rename</h2>
