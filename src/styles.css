@@ -200,6 +200,7 @@ header {
 
 /* Dashboard Typography List */
 .dashboard-container {
+  min-height: 100vh;
   min-height: 100dvh;
   padding: 120px 5% 100px;
   display: flex;
@@ -317,7 +318,7 @@ header {
 }
 
 /* Workspace Framework */
-.app { min-height: 100dvh; background: var(--bg-base); display: flex; flex-direction: column; }
+.app { min-height: 100vh; min-height: 100dvh; background: var(--bg-base); display: flex; flex-direction: column; }
 .workspace { 
   flex: 1; min-height: 600px; 
   display: grid; grid-template-columns: 320px minmax(500px, 1fr); 

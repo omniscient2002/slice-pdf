@@ -9,9 +9,15 @@
     <meta property="og:description" content="A private, fast, and offline PDF splitter. Split PDFs directly on your device without uploading." />
     <meta property="og:type" content="website" />
     <title>Slice PDF | Private Offline PDF Splitter</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <script>
+      window.addEventListener("error", (event) => {
+        document.body.innerHTML = '<pre style="white-space:pre-wrap;padding:20px;color:red;background:white;font-size:16px;position:absolute;top:0;left:0;z-index:9999;width:100%;height:100%;">' + (event.error?.stack || event.message) + '</pre>';
+      });
+      window.addEventListener("unhandledrejection", (event) => {
+        document.body.innerHTML = '<pre style="white-space:pre-wrap;padding:20px;color:red;background:white;font-size:16px;position:absolute;top:0;left:0;z-index:9999;width:100%;height:100%;">' + (event.reason?.stack || event.reason) + '</pre>';
+      });
+    </script>
   </head>
   <body>
     <div id="root"></div>
