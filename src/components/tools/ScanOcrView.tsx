@@ -18,6 +18,7 @@ export function ScanOcrView() {
   const [pages, setPages] = useState<ScannedPage[]>([])
   
   const [activeFilter, setActiveFilter] = useState<FilterType>('none')
+  const [flash, setFlash] = useState(false)
 
   // Start camera when component mounts
   useEffect(() => {
@@ -56,6 +57,9 @@ export function ScanOcrView() {
     const rawDataUrl = canvas.toDataURL('image/jpeg', 0.9)
     const filteredUrl = await applyFilterToImage(rawDataUrl, activeFilter)
     
+    setFlash(true)
+    setTimeout(() => setFlash(false), 200)
+
     setPages(prev => [...prev, {
       id: crypto.randomUUID(),
       imageData: filteredUrl,
@@ -126,12 +130,40 @@ export function ScanOcrView() {
             <div style={{ margin: 'auto', color: 'var(--text-muted)' }}>Requesting camera access...</div>
           )}
           
+          <div style={{ 
+            position: 'absolute', inset: 0, background: '#ffffff', 
+            opacity: flash ? 0.8 : 0, pointerEvents: 'none', 
+            transition: flash ? 'none' : 'opacity 0.4s ease-out', zIndex: 50 
+          }} />
+          
           <div style={{ position: 'absolute', bottom: 32, left: 0, right: 0, display: 'flex', justifyContent: 'center', gap: 20, zIndex: 100 }}>
+            {/* Thumbnail Preview */}
+            <div style={{ position: 'absolute', left: 24, bottom: 0, display: 'flex', alignItems: 'flex-end', height: '100%' }}>
+              {pages.length > 0 && (
+                <div style={{ 
+                  width: 48, height: 64, borderRadius: 'var(--radius-sm)', overflow: 'hidden', 
+                  border: '2px solid white', boxShadow: '0 4px 12px rgba(0,0,0,0.3)',
+                  position: 'relative', background: 'var(--bg-elevated)',
+                  animation: 'popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275)'
+                }}>
+                  <img src={pages[pages.length - 1].imageData} style={{ width: '100%', height: '100%', objectFit: 'cover' }} alt="Latest scan" />
+                  <div style={{ 
+                    position: 'absolute', top: -6, right: -6, background: 'var(--accent-primary)', 
+                    color: 'white', fontSize: 10, fontWeight: 'bold', borderRadius: '50%', 
+                    width: 18, height: 18, display: 'grid', placeItems: 'center',
+                    border: '2px solid white'
+                  }}>
+                    {pages.length}
+                  </div>
+                </div>
+              )}
+            </div>
+
             <button 
               onClick={captureFrame}
               aria-label="Capture page"
               style={{ 
-                width: 72, height: 72, borderRadius: '50%', background: 'var(--white)', 
+                width: 72, height: 72, borderRadius: '50%', background: '#ffffff', 
                 border: '6px solid var(--accent-primary)', display: 'grid', placeItems: 'center',
                 boxShadow: '0 4px 12px rgba(0,0,0,0.3)', cursor: 'pointer',
                 transition: 'transform 0.2s cubic-bezier(0.4, 0, 0.2, 1)'
