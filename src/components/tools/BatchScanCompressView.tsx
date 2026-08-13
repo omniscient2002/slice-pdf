@@ -24,7 +24,9 @@ function RenameRow({
   const previewUrl = useRef<string>('')
   useEffect(() => {
     if (doc.pdfBytes) {
-      previewUrl.current = URL.createObjectURL(new Blob([doc.pdfBytes], { type: 'application/pdf' }))
+      const exactBuffer = new ArrayBuffer(doc.pdfBytes.length)
+      new Uint8Array(exactBuffer).set(doc.pdfBytes)
+      previewUrl.current = URL.createObjectURL(new Blob([exactBuffer], { type: 'application/pdf' }))
     }
     return () => {
       if (previewUrl.current) URL.revokeObjectURL(previewUrl.current)
