@@ -69,13 +69,15 @@ export function SplitView() {
         <div className="split-content-area">
           <Viewer current={current} mainRef={mainRef} />
           <Editor current={current} />
+          <div style={{ display: 'flex', gap: 12, marginTop: 40, flexWrap: 'wrap' }}>
+            <button className="secondary" onClick={startOver}>Clear files</button>
+            <button className="secondary" onClick={() => { startOver(); setTool('dashboard') }}>Back to Home</button>
+          </div>
         </div>
       </div>
       <footer className="toolFooter">
-        <Upload compact />
+        <div />
         <div className="footerActions">
-          <button className="secondary" onClick={() => { startOver(); setTool('dashboard') }}>Back to Home</button>
-          <button className="secondary" onClick={startOver}>Clear files</button>
           <button className="secondary" onClick={downloadAll} disabled={!results.length}>
             <Download /> ZIP
           </button>

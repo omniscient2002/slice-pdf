@@ -5,41 +5,37 @@ export function Navigation() {
   const { activeTool, setTool, theme, toggleTheme } = usePdfStore()
 
   return (
-    <header>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 32 }}>
+    <header className="main-header">
+      <div className="header-top">
         <div className="brand" onClick={() => setTool('dashboard')} style={{ cursor: 'pointer' }}>
           <span><Scissors strokeWidth={2.5} size={24} /></span>Slice.
         </div>
         
-        {activeTool !== 'dashboard' && (
+        <div className="headerActions">
+          <span className="privacy desktop-only">
+            Local Canvas
+          </span>
+          <button 
+            className="iconButton" 
+            aria-label="Toggle Theme" 
+            onClick={toggleTheme}
+          >
+            {theme === 'dark' ? <Sun size={20} strokeWidth={2.5} /> : <Moon size={20} strokeWidth={2.5} />}
+          </button>
+          <button className="iconButton" aria-label="Help" onClick={() => setTool('help')}><HelpCircle size={20} strokeWidth={2.5} /></button>
+        </div>
+      </div>
+      
+      {activeTool !== 'dashboard' && (
+        <div className="header-nav-row">
           <button 
             onClick={() => setTool('dashboard')} 
-            style={{ 
-              display: 'flex', alignItems: 'center', gap: 8,
-              fontFamily: '"Inter", sans-serif', fontSize: 14, fontWeight: 500,
-              color: 'var(--text-secondary)'
-            }}
-            onMouseEnter={(e) => { e.currentTarget.style.color = 'var(--text-primary)' }}
-            onMouseLeave={(e) => { e.currentTarget.style.color = 'var(--text-secondary)' }}
+            className="backToToolsBtn"
           >
             <ArrowLeft size={16} strokeWidth={2.5} /> Back to Tools
           </button>
-        )}
-      </div>
-      
-      <div className="headerActions">
-        <span className="privacy">
-          Local Canvas
-        </span>
-        <button 
-          className="iconButton" 
-          aria-label="Toggle Theme" 
-          onClick={toggleTheme}
-        >
-          {theme === 'dark' ? <Sun size={20} strokeWidth={2.5} /> : <Moon size={20} strokeWidth={2.5} />}
-        </button>
-        <button className="iconButton" aria-label="Help" onClick={() => setTool('help')}><HelpCircle size={20} strokeWidth={2.5} /></button>
-      </div>
+        </div>
+      )}
     </header>
   )
 }

@@ -142,12 +142,14 @@ export function CompressView() {
       <div className="workspace workspace-split-2">
         <Queue files={files} activeId={activeId} />
         <CompressOptions current={current} level={level} setLevel={setLevel} />
+        <div style={{ display: 'flex', gap: 12, marginTop: 40, flexWrap: 'wrap', justifyContent: 'center' }}>
+          <button className="secondary" onClick={() => startOver()}>Clear files</button>
+          <button className="secondary" onClick={() => { startOver(); setTool('dashboard') }}>Back to Home</button>
+        </div>
       </div>
       <footer className="toolFooter">
-        <Upload compact />
+        <div />
         <div className="footerActions">
-          <button className="secondary" onClick={() => { startOver(); setTool('dashboard') }}>Back to Home</button>
-          <button className="secondary" onClick={startOver}>Clear files</button>
           <button className="secondary" onClick={downloadAll} disabled={!results.length}>
             <Download /> Download
           </button>

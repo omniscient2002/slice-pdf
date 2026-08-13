@@ -16,10 +16,10 @@ function SortableFileItem({ id, file, onRemove }: { id: string, file: PdfFile, o
 
   return (
     <div ref={setNodeRef} style={style} {...attributes} {...listeners} className="fileItem">
-      <div className="fileSelect">
-        <MergeIcon />
-        <span>
-          <b>{file.name}</b>
+      <div className="fileSelect" style={{ minWidth: 0, paddingRight: 40 }}>
+        <MergeIcon style={{ flexShrink: 0 }} />
+        <span style={{ minWidth: 0 }}>
+          <b className="clamp-2">{file.name}</b>
           <small>{file.pages} pages • {(file.size / 1024 / 1024).toFixed(2)} MB</small>
         </span>
         <button 
@@ -150,13 +150,15 @@ export function MergeView() {
           <div style={{ marginTop: 24 }}>
              <Upload compact />
           </div>
+          <div style={{ display: 'flex', gap: 12, marginTop: 40, flexWrap: 'wrap', justifyContent: 'center' }}>
+            <button className="secondary" onClick={() => { reset(); setFileOrder([]) }}>Clear files</button>
+          </div>
         </div>
       </div>
 
       <footer className="toolFooter">
         <div />
         <div className="footerActions">
-          <button className="secondary" onClick={() => { reset(); setFileOrder([]) }}>Clear files</button>
           <button className="primary" onClick={processMerge} disabled={working || files.length < 2}>
             {working ? <LoaderCircle className="spin" /> : <MergeIcon />}
             {working ? 'Merging…' : 'Merge PDFs'}

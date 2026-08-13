@@ -49,9 +49,9 @@ function SortableQueueItem({ file, activeId }: { file: PdfFile; activeId: string
           onPointerDown={(e) => e.stopPropagation()}
         >
           <FileText style={{ flexShrink: 0, opacity: 0.5 }} />
-          <span className="fileSelect">
-            <b>{file.name}</b>
-            <small>
+          <span className="fileSelect" style={{ minWidth: 0, display: 'block' }}>
+            <b className="clamp-2">{file.name}</b>
+            <small style={{ display: 'block' }}>
               {file.pages} pages · {formatBytes(file.size)}
             </small>
           </span>

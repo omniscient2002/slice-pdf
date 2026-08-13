@@ -21,9 +21,9 @@ export function Viewer({ current, mainRef }: { current: PdfFile | undefined, mai
   return (
     <section className="viewer" ref={mainRef}>
       <div className="viewerTop">
-        <div>
+        <div style={{ minWidth: 0 }}>
           <span className="eyebrow">ACTIVE DOCUMENT</span>
-          <h2>{current.name}</h2>
+          <h2 className="clamp-2">{current.name}</h2>
         </div>
         <span className="pageCount">{current.pages} PAGES</span>
       </div>

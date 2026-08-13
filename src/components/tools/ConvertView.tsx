@@ -93,9 +93,9 @@ export function ConvertView() {
     <div className="toolWorkspace">
       <div className="workspace workspace-scroll">
         <div className="viewerTop" style={{ marginBottom: 40, borderBottom: '1px solid rgba(255,255,255,0.1)', paddingBottom: 20 }}>
-          <div>
+          <div style={{ minWidth: 0 }}>
             <span className="eyebrow">ACTIVE DOCUMENT</span>
-            <h2>{current.name}</h2>
+            <h2 className="clamp-2">{current.name}</h2>
           </div>
           <span className="pageCount">{(current.size / 1024 / 1024).toFixed(2)} MB</span>
         </div>
@@ -122,12 +122,14 @@ export function ConvertView() {
             </button>
           ))}
         </div>
+        <div style={{ display: 'flex', gap: 12, marginTop: 40, flexWrap: 'wrap', justifyContent: 'center' }}>
+          <button className="secondary" onClick={() => reset()}>Clear file</button>
+        </div>
       </div>
 
       <footer className="toolFooter">
         <div />
         <div className="footerActions">
-          <button className="secondary" onClick={() => reset()}>Clear file</button>
           <button className="primary" onClick={handleConvert} disabled={working}>
             {working ? <LoaderCircle className="spin" /> : <ArrowRight />}
             {working ? `Converting... ${Math.round(progress * 100)}%` : 'Convert File'}

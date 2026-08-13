@@ -160,9 +160,9 @@ export function OrganizeView() {
     <div className="toolWorkspace">
       <div className="workspace workspace-scroll">
         <div className="viewerTop" style={{ marginBottom: 40 }}>
-          <div>
+          <div style={{ minWidth: 0 }}>
             <span className="eyebrow">ACTIVE DOCUMENT</span>
-            <h2>{current.name}</h2>
+            <h2 className="clamp-2">{current.name}</h2>
           </div>
           <span className="pageCount">{pages.length} PAGES</span>
         </div>
@@ -183,12 +183,16 @@ export function OrganizeView() {
             </div>
           </SortableContext>
         </DndContext>
+        
+        <div style={{ display: 'flex', gap: 12, marginTop: 40, flexWrap: 'wrap', justifyContent: 'center' }}>
+          <Upload compact />
+          <button className="secondary" onClick={() => { reset(); setPages([]) }}>Clear file</button>
+        </div>
       </div>
 
       <footer className="toolFooter">
-        <Upload compact />
+        <div />
         <div className="footerActions">
-          <button className="secondary" onClick={() => { reset(); setPages([]) }}>Clear file</button>
           <button className="primary" onClick={processOrganize} disabled={working || pages.length === 0}>
             {working ? <LoaderCircle className="spin" /> : <ArrowLeftRight />}
             {working ? 'Applying changes…' : 'Organize PDF'}
