@@ -172,7 +172,7 @@ export function BatchScanCompressView() {
       bytes: d.pdfBytes!
     }))
     const zipBytes = await packagePdfsToZip(files)
-    await download('scanned_documents.zip', zipBytes, 'application/zip')
+    await download(`scanned_documents_${Date.now()}.zip`, zipBytes, 'application/zip')
     setBatchScanState({ stage: 'SUCCESS' })
   }
 
