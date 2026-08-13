@@ -176,7 +176,7 @@ export function BatchScanCompressView() {
 
   if (stage === 'CAPTURE') {
     return (
-      <div style={{ background: '#000', position: 'relative', width: '100%', flex: 1, display: 'flex', flexDirection: 'column' }}>
+      <div style={{ background: '#000', position: 'fixed', inset: 0, zIndex: 100, display: 'flex', flexDirection: 'column' }}>
         {/* Header */}
           <div style={{ position: 'absolute', top: 0, left: 0, right: 0, padding: 16, zIndex: 10, display: 'flex', justifyContent: 'space-between' }}>
             <button className="secondary" onClick={() => setTool('dashboard')} style={{ background: 'rgba(0,0,0,0.5)', color: '#fff', border: 'none' }}>
