@@ -116,27 +116,30 @@ export function ScanOcrView() {
         
         {/* Camera Viewport */}
         <div className="cameraViewport" style={{ background: 'var(--black, #000)', display: 'flex', flexDirection: 'column', position: 'relative' }}>
-          {stream ? (
-             <video 
-               ref={videoRef} 
-               autoPlay 
-               playsInline 
-               style={{ 
-                 width: '100%', height: '100%', objectFit: 'contain',
-                 filter: activeFilter === 'bw' || activeFilter === 'grayscale' ? 'grayscale(100%)' : (activeFilter === 'contrast' ? 'contrast(150%)' : 'none') 
-               }}
-             />
-          ) : (
-            <div style={{ margin: 'auto', color: 'var(--text-muted)' }}>Requesting camera access...</div>
-          )}
+          <div style={{ flex: 1, position: 'relative', minHeight: '60vh' }}>
+            {stream ? (
+               <video 
+                 ref={videoRef} 
+                 autoPlay 
+                 playsInline 
+                 style={{ 
+                   position: 'absolute', inset: 0,
+                   width: '100%', height: '100%', objectFit: 'contain',
+                   filter: activeFilter === 'bw' || activeFilter === 'grayscale' ? 'grayscale(100%)' : (activeFilter === 'contrast' ? 'contrast(150%)' : 'none') 
+                 }}
+               />
+            ) : (
+              <div style={{ position: 'absolute', inset: 0, display: 'grid', placeItems: 'center', color: 'var(--text-muted)' }}>Requesting camera access...</div>
+            )}
+            
+            <div style={{ 
+              position: 'absolute', inset: 0, background: '#ffffff', 
+              opacity: flash ? 0.8 : 0, pointerEvents: 'none', 
+              transition: flash ? 'none' : 'opacity 0.4s ease-out', zIndex: 50 
+            }} />
+          </div>
           
-          <div style={{ 
-            position: 'absolute', inset: 0, background: '#ffffff', 
-            opacity: flash ? 0.8 : 0, pointerEvents: 'none', 
-            transition: flash ? 'none' : 'opacity 0.4s ease-out', zIndex: 50 
-          }} />
-          
-          <div style={{ position: 'absolute', bottom: 32, left: 0, right: 0, display: 'flex', justifyContent: 'center', gap: 20, zIndex: 100 }}>
+          <div style={{ position: 'sticky', bottom: 0, padding: '24px 0 32px 0', display: 'flex', justifyContent: 'center', gap: 20, zIndex: 100, background: 'linear-gradient(transparent, rgba(0,0,0,0.8) 30%)' }}>
             {/* Thumbnail Preview */}
             <div style={{ position: 'absolute', left: 24, bottom: 0, display: 'flex', alignItems: 'flex-end', height: '100%' }}>
               {pages.length > 0 && (
