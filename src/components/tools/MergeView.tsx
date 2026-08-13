@@ -128,7 +128,7 @@ export function MergeView() {
 
   return (
     <div className="toolWorkspace">
-      <div className="workspace" style={{ display: 'flex', justifyContent: 'center', padding: '40px 20px', overflowY: 'auto' }}>
+      <div className="workspace workspace-merge">
         <div style={{ width: '100%', maxWidth: 600 }}>
           <div style={{ textAlign: 'center', marginBottom: 30 }}>
             <h3>Arrange your files</h3>

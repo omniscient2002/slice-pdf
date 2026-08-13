@@ -126,7 +126,7 @@ export function MetaView() {
 
   return (
     <div className="toolWorkspace">
-      <div className="workspace" style={{ gridTemplateColumns: '1fr auto' }}>
+      <div className="workspace workspace-sidebar-left">
         <Queue files={files} activeId={activeId} />
         <MetaSettings current={current} meta={meta} setMeta={setMeta} />
       </div>

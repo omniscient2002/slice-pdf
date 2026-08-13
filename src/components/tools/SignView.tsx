@@ -129,7 +129,7 @@ export function SignView() {
 
   return (
     <div className="toolWorkspace">
-      <div className="workspace" style={{ display: 'grid', gridTemplateColumns: '1fr 320px' }}>
+      <div className="workspace workspace-sidebar">
         
         <div style={{ display: 'flex', flexDirection: 'column', background: 'var(--bg-base)', overflow: 'hidden' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '12px 24px', background: 'var(--bg-glass)', borderBottom: '1px solid rgba(255,255,255,0.05)' }}>

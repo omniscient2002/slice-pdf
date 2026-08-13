@@ -67,7 +67,7 @@ export function RepairView() {
 
   return (
     <div className="toolWorkspace">
-      <div className="workspace" style={{ gridTemplateColumns: '1fr' }}>
+      <div className="workspace workspace-center">
         <Queue files={files} activeId={activeId} />
       </div>
       <footer className="toolFooter">

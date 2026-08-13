@@ -93,42 +93,55 @@ export function Queue({ files, activeId }: { files: PdfFile[]; activeId: string 
     download('all-files.zip', new Uint8Array(zipBytes), 'application/zip')
   }
 
+  const [isMobileOpen, setIsMobileOpen] = useState(false)
+  const isMobile = window.innerWidth < 768
+
   return (
     <aside className="queue">
-      <div className="panelHeading">
-        <span>YOUR FILES</span>
+      <div className="panelHeading" onClick={() => setIsMobileOpen(!isMobileOpen)} style={{ cursor: isMobile ? 'pointer' : 'default', marginBottom: isMobile && !isMobileOpen ? 0 : 24 }}>
+        <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          YOUR FILES 
+          {isMobile && (
+            <span style={{ display: 'inline-block', transform: isMobileOpen ? 'rotate(180deg)' : 'none', transition: 'transform 0.2s' }}>▾</span>
+          )}
+        </span>
         <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
           <span>{files.length}</span>
           {files.length > 0 && (
-            <button onClick={downloadAll} aria-label="Download All ZIP" style={{ background: 'transparent', padding: '4px', cursor: 'pointer', color: 'var(--accent-primary)' }}>
+            <button onClick={(e) => { e.stopPropagation(); downloadAll(); }} aria-label="Download All ZIP" style={{ background: 'transparent', padding: '4px', cursor: 'pointer', color: 'var(--accent-primary)' }}>
               <Download size={14} />
             </button>
           )}
         </div>
       </div>
-      <div className="fileList">
-        <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
-          <SortableContext items={files.map(f => f.id)} strategy={verticalListSortingStrategy}>
-            <AnimatePresence initial={false}>
-              {files.map((file) => (
-                <SortableQueueItem key={file.id} file={file} activeId={activeId} />
-              ))}
-            </AnimatePresence>
-          </SortableContext>
-        </DndContext>
-      </div>
-      <div style={{ marginTop: 14, display: 'flex', gap: 8, flexDirection: 'column' }}>
-        <div style={{ display: 'flex', gap: 8 }}>
-          <div style={{ flex: 1, minWidth: 0 }}><Upload compact /></div>
-          <button 
-            className="uploadCompact" 
-            onClick={() => setShowScanModal(true)} 
-            style={{ cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 6, justifyContent: 'center', padding: '0 12px' }}
-          >
-            <Camera size={16} /> Scan & Combine
-          </button>
-        </div>
-      </div>
+      
+      {(!isMobile || isMobileOpen) && (
+        <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }}>
+          <div className="fileList">
+            <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
+              <SortableContext items={files.map(f => f.id)} strategy={verticalListSortingStrategy}>
+                <AnimatePresence initial={false}>
+                  {files.map((file) => (
+                    <SortableQueueItem key={file.id} file={file} activeId={activeId} />
+                  ))}
+                </AnimatePresence>
+              </SortableContext>
+            </DndContext>
+          </div>
+          <div style={{ marginTop: 14, display: 'flex', gap: 8, flexDirection: 'column' }}>
+            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+              <div style={{ flex: 1, minWidth: '100%' }}><Upload compact /></div>
+              <button 
+                className="uploadCompact" 
+                onClick={() => setShowScanModal(true)} 
+                style={{ cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 6, justifyContent: 'center', padding: '16px', minWidth: '100%' }}
+              >
+                <Camera size={16} /> Scan & Combine
+              </button>
+            </div>
+          </div>
+        </motion.div>
+      )}
       {showScanModal && <ScanCombineModal onClose={() => setShowScanModal(false)} />}
     </aside>
   )

@@ -158,7 +158,7 @@ export function OrganizeView() {
 
   return (
     <div className="toolWorkspace">
-      <div className="workspace" style={{ display: 'block', padding: '30px 40px', overflowY: 'auto' }}>
+      <div className="workspace workspace-scroll">
         <div className="viewerTop" style={{ marginBottom: 40 }}>
           <div>
             <span className="eyebrow">ACTIVE DOCUMENT</span>

@@ -91,7 +91,7 @@ export function ConvertView() {
 
   return (
     <div className="toolWorkspace">
-      <div className="workspace" style={{ display: 'block', padding: '30px 40px', overflowY: 'auto' }}>
+      <div className="workspace workspace-scroll">
         <div className="viewerTop" style={{ marginBottom: 40, borderBottom: '1px solid rgba(255,255,255,0.1)', paddingBottom: 20 }}>
           <div>
             <span className="eyebrow">ACTIVE DOCUMENT</span>

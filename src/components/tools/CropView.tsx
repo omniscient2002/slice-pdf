@@ -73,7 +73,7 @@ export function CropView() {
 
   return (
     <div className="toolWorkspace">
-      <div className="workspace" style={{ gridTemplateColumns: '300px 1fr' }}>
+      <div className="workspace workspace-sidebar-left">
         <Queue files={files} activeId={activeId} />
         <CropViewer current={current} mainRef={mainRef} options={options} setOptions={setOptions} />
       </div>

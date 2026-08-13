@@ -139,7 +139,7 @@ export function CompressView() {
 
   return (
     <div className="toolWorkspace">
-      <div className="workspace" style={{ gridTemplateColumns: '1fr 1fr' }}>
+      <div className="workspace workspace-split-2">
         <Queue files={files} activeId={activeId} />
         <CompressOptions current={current} level={level} setLevel={setLevel} />
       </div>

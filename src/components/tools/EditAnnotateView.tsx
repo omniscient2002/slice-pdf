@@ -176,7 +176,7 @@ export function EditAnnotateView() {
 
   return (
     <div className="toolWorkspace">
-      <div className="workspace" style={{ display: 'grid', gridTemplateColumns: '250px 250px 1fr' }}>
+      <div className="workspace workspace-edit">
         
         <Queue files={files} activeId={activeId} />
         

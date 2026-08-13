@@ -72,7 +72,7 @@ export function StampsView() {
 
   return (
     <div className="toolWorkspace">
-      <div className="workspace" style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', padding: '40px' }}>
+      <div className="workspace workspace-center">
         
         <div style={{ background: 'var(--bg-surface)', padding: 40, borderRadius: 'var(--radius)', border: '1px solid rgba(255,255,255,0.05)', maxWidth: 400, width: '100%', textAlign: 'center' }}>
           

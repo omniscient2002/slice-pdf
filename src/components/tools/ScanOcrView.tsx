@@ -109,7 +109,7 @@ export function ScanOcrView() {
 
   return (
     <div className="toolWorkspace">
-      <div className="workspace scanWorkspace">
+      <div className="workspace workspace-sidebar">
         
         {/* Camera Viewport */}
         <div className="cameraViewport" style={{ background: 'var(--black, #000)', display: 'flex', flexDirection: 'column', position: 'relative' }}>

@@ -63,11 +63,13 @@ export function SplitView() {
   )
 
   return (
-    <div className="toolWorkspace">
-      <div className="workspace">
+    <div className="toolWorkspace workspace-split-container">
+      <div className="workspace workspace-split">
         <Queue files={files} activeId={activeId} />
-        <Viewer current={current} mainRef={mainRef} />
-        <Editor current={current} />
+        <div className="split-content-area">
+          <Viewer current={current} mainRef={mainRef} />
+          <Editor current={current} />
+        </div>
       </div>
       <footer className="toolFooter">
         <Upload compact />
