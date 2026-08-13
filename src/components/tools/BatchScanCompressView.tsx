@@ -216,27 +216,39 @@ export function BatchScanCompressView() {
             </div>
           )}
 
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr auto 1fr', alignItems: 'center', gap: 16 }}>
             <button
               onClick={stageCurrentDocument}
               disabled={currentPages.length === 0}
               style={{
-                background: currentPages.length > 0 ? 'var(--surface-orange)' : '#333',
-                color: currentPages.length > 0 ? 'var(--text-orange)' : '#666',
-                padding: '12px 20px', borderRadius: 8, fontWeight: 600
+                background: currentPages.length > 0 ? 'var(--surface-orange)' : 'rgba(255,255,255,0.1)',
+                color: currentPages.length > 0 ? 'var(--text-orange)' : 'rgba(255,255,255,0.5)',
+                padding: '12px 16px', borderRadius: 12, fontWeight: 600,
+                border: 'none', cursor: 'pointer', justifySelf: 'start',
+                transition: 'all 0.2s cubic-bezier(0.16, 1, 0.3, 1)',
+                opacity: currentPages.length === 0 ? 0.7 : 1,
+                transform: 'scale(1)'
               }}
+              onPointerDown={e => e.currentTarget.style.transform = 'scale(0.95)'}
+              onPointerUp={e => e.currentTarget.style.transform = 'scale(1)'}
+              onPointerLeave={e => e.currentTarget.style.transform = 'scale(1)'}
             >
-              Stage Doc ({currentPages.length} pages)
+              Stage ({currentPages.length})
             </button>
 
             <button
               onClick={capturePage}
               style={{
-                width: 72, height: 72, borderRadius: '50%', background: '#fff',
-                border: '4px solid #ccc', display: 'grid', placeItems: 'center'
+                width: 72, height: 72, borderRadius: '50%', background: 'rgba(255,255,255,0.2)',
+                border: '3px solid #fff', display: 'grid', placeItems: 'center',
+                padding: 0, cursor: 'pointer', justifySelf: 'center',
+                transition: 'transform 0.1s cubic-bezier(0.16, 1, 0.3, 1)'
               }}
+              onPointerDown={e => e.currentTarget.style.transform = 'scale(0.9)'}
+              onPointerUp={e => e.currentTarget.style.transform = 'scale(1)'}
+              onPointerLeave={e => e.currentTarget.style.transform = 'scale(1)'}
             >
-              <div style={{ width: 56, height: 56, borderRadius: '50%', border: '2px solid #000' }} />
+              <div style={{ width: 56, height: 56, borderRadius: '50%', background: '#fff', pointerEvents: 'none' }} />
             </button>
 
             <button
@@ -244,8 +256,14 @@ export function BatchScanCompressView() {
               disabled={stagedDocs.length === 0 && currentPages.length === 0}
               style={{
                 background: 'var(--accent-primary, #fff)', color: '#000',
-                padding: '12px 20px', borderRadius: 8, fontWeight: 600
+                padding: '12px 24px', borderRadius: 12, fontWeight: 600,
+                border: 'none', cursor: 'pointer', justifySelf: 'end',
+                transition: 'all 0.2s cubic-bezier(0.16, 1, 0.3, 1)',
+                opacity: (stagedDocs.length === 0 && currentPages.length === 0) ? 0.5 : 1
               }}
+              onPointerDown={e => e.currentTarget.style.transform = 'scale(0.95)'}
+              onPointerUp={e => e.currentTarget.style.transform = 'scale(1)'}
+              onPointerLeave={e => e.currentTarget.style.transform = 'scale(1)'}
             >
               Done
             </button>
