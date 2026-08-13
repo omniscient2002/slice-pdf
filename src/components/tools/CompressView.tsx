@@ -27,45 +27,40 @@ function CompressOptions({
         <span>COMPRESSION LEVEL</span>
       </div>
       
-      <div className="splitList" style={{ padding: '16px', display: 'flex', flexDirection: 'column', gap: '12px' }}>
-        <label style={{ display: 'flex', gap: '8px', cursor: 'pointer', alignItems: 'center' }}>
-          <input 
-            type="radio" 
-            name="compression" 
-            checked={level === 'low'} 
-            onChange={() => setLevel('low')} 
-          />
-          <div>
-            <div style={{ fontWeight: 600 }}>Low Compression</div>
-            <div style={{ fontSize: '0.85em', color: 'var(--text-secondary)' }}>Highest quality, minimal size reduction. (Lossless cleanup)</div>
-          </div>
-        </label>
-
-        <label style={{ display: 'flex', gap: '8px', cursor: 'pointer', alignItems: 'center' }}>
-          <input 
-            type="radio" 
-            name="compression" 
-            checked={level === 'medium'} 
-            onChange={() => setLevel('medium')} 
-          />
-          <div>
-            <div style={{ fontWeight: 600 }}>Medium Compression</div>
-            <div style={{ fontSize: '0.85em', color: 'var(--text-secondary)' }}>Good quality, noticeable size reduction. (Rasterized at 1.5x)</div>
-          </div>
-        </label>
-
-        <label style={{ display: 'flex', gap: '8px', cursor: 'pointer', alignItems: 'center' }}>
-          <input 
-            type="radio" 
-            name="compression" 
-            checked={level === 'high'} 
-            onChange={() => setLevel('high')} 
-          />
-          <div>
-            <div style={{ fontWeight: 600 }}>High Compression</div>
-            <div style={{ fontSize: '0.85em', color: 'var(--text-secondary)' }}>Lower quality, maximum size reduction. (Rasterized at 1.0x)</div>
-          </div>
-        </label>
+      <div style={{ padding: '24px', display: 'flex', flexDirection: 'column', gap: '16px' }}>
+        {[
+          { id: 'low' as const, title: 'Low Compression', desc: 'Highest quality, minimal size reduction. (Lossless cleanup)' },
+          { id: 'medium' as const, title: 'Medium Compression', desc: 'Good quality, noticeable size reduction. (Rasterized at 1.5x)' },
+          { id: 'high' as const, title: 'High Compression', desc: 'Lower quality, maximum size reduction. (Rasterized at 1.0x)' }
+        ].map(opt => (
+          <label 
+            key={opt.id}
+            style={{ 
+              display: 'flex', gap: '16px', cursor: 'pointer', alignItems: 'center',
+              padding: '16px', borderRadius: 'var(--radius)',
+              background: level === opt.id ? 'var(--bg-elevated)' : 'transparent',
+              border: level === opt.id ? '2px solid var(--accent-primary)' : '2px solid var(--border-color)',
+              transition: 'all 0.2s ease'
+            }}
+          >
+            <div style={{
+              width: 20, height: 20, borderRadius: '50%', flexShrink: 0,
+              border: level === opt.id ? '6px solid var(--accent-primary)' : '2px solid var(--text-muted)',
+              background: 'transparent'
+            }} />
+            <div style={{ flex: 1 }}>
+              <div style={{ fontWeight: 600, color: level === opt.id ? 'var(--text-primary)' : 'var(--text-secondary)' }}>{opt.title}</div>
+              <div style={{ fontSize: '0.85em', color: 'var(--text-secondary)', marginTop: 4, lineHeight: 1.4 }}>{opt.desc}</div>
+            </div>
+            <input 
+              type="radio" 
+              name="compression" 
+              checked={level === opt.id} 
+              onChange={() => setLevel(opt.id)} 
+              style={{ display: 'none' }}
+            />
+          </label>
+        ))}
       </div>
 
       <div className="preview">
