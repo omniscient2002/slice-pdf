@@ -258,7 +258,12 @@ export function BatchScanCompressView() {
         <div style={{ padding: '100px 5% 24px', maxWidth: 800, margin: '0 auto', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
           {compressProgress === 0 ? (
             <div style={{ width: '100%' }}>
-              <h2 style={{ marginBottom: 8 }}>Target Compression</h2>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 16, marginBottom: 8 }}>
+                <button className="secondary" onClick={() => setStage('CAPTURE')} style={{ padding: '8px 12px' }}>
+                  ← Back
+                </button>
+                <h2 style={{ margin: 0 }}>Target Compression</h2>
+              </div>
             <p style={{ color: 'var(--text-secondary)', marginBottom: 24 }}>
               You have {stagedDocs.length} document{stagedDocs.length !== 1 ? 's' : ''} staged. Set the maximum file size you want for each.
             </p>
@@ -307,7 +312,12 @@ export function BatchScanCompressView() {
     return (
       <div style={{ width: '100%', minHeight: '100dvh', background: 'var(--bg-base)' }}>
         <div style={{ padding: '100px 5% 24px', maxWidth: 800, margin: '0 auto' }}>
-          <h2 style={{ marginBottom: 24 }}>Review & Rename</h2>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 16, marginBottom: 24 }}>
+            <button className="secondary" onClick={() => { setCompressProgress(0); setStage('COMPRESSING') }} style={{ padding: '8px 12px' }}>
+              ← Back
+            </button>
+            <h2 style={{ margin: 0 }}>Review & Rename</h2>
+          </div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
           {stagedDocs.map((doc) => (
             <RenameRow 
