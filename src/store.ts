@@ -1,6 +1,15 @@
 import { create } from 'zustand'
 import type { PdfFile, SplitResult, ToolId } from './types'
 
+export interface StagedDoc {
+  id: string
+  imageUrls: string[]
+  pdfBytes?: Uint8Array
+  finalName: string
+  finalSize?: number
+  targetKb: number
+}
+
 interface PdfState {
   files: PdfFile[]
   activeId: string | null
@@ -23,6 +32,15 @@ interface PdfState {
   updateFile: (id: string, newFile: PdfFile) => void
   toggleTheme: () => void
   reset: () => void
+  
+  batchScan: {
+    stage: 'CAPTURE' | 'COMPRESSING' | 'RENAME_REVIEW' | 'SUCCESS'
+    currentPages: string[]
+    stagedDocs: StagedDoc[]
+    compressProgress: number
+  }
+  setBatchScanState: (patch: Partial<PdfState['batchScan']>) => void
+  resetBatchScan: () => void
 }
 
 const getInitialTheme = (): 'dark' | 'light' => {
@@ -43,6 +61,12 @@ export const usePdfStore = create<PdfState>((set) => ({
   activeTool: 'dashboard',
   points: {},
   results: [],
+  batchScan: {
+    stage: 'CAPTURE',
+    currentPages: [],
+    stagedDocs: [],
+    compressProgress: 0
+  },
   
   add: (newFiles) => set((s) => { 
     return { 
@@ -109,4 +133,12 @@ export const usePdfStore = create<PdfState>((set) => ({
   reset: () => set((s) => {
     return { files: [], activeId: null, points: {}, results: [] }
   }),
+  
+  setBatchScanState: (patch) => set((s) => ({
+    batchScan: { ...s.batchScan, ...patch }
+  })),
+  
+  resetBatchScan: () => set({
+    batchScan: { stage: 'CAPTURE', currentPages: [], stagedDocs: [], compressProgress: 0 }
+  })
 }))

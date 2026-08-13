@@ -4,16 +4,7 @@ import { buildTargetCompressedPdf, packagePdfsToZip } from '../../services/pdfBa
 import { download } from '../../services/fileHelpers'
 import { usePdfStore } from '../../store'
 
-type Stage = 'CAPTURE' | 'COMPRESSING' | 'RENAME_REVIEW' | 'SUCCESS'
-
-interface StagedDoc {
-  id: string
-  imageUrls: string[]
-  pdfBytes?: Uint8Array
-  finalName: string
-  finalSize?: number
-  targetKb: number
-}
+import type { StagedDoc } from '../../store'
 
 function RenameRow({ 
   doc, 
@@ -86,24 +77,14 @@ function RenameRow({
 }
 
 export function BatchScanCompressView() {
-  const setTool = usePdfStore(s => s.setTool)
-  
-  const [stage, setStage] = useState<Stage>('CAPTURE')
+  const { setTool, batchScan, setBatchScanState, resetBatchScan } = usePdfStore()
+  const { stage, currentPages, stagedDocs, compressProgress } = batchScan
   
   // Camera state
   const videoRef = useRef<HTMLVideoElement>(null)
   const [stream, setStream] = useState<MediaStream | null>(null)
   const [flash, setFlash] = useState(false)
   
-  // Capture Queue (images for the *current* document being scanned)
-  const [currentPages, setCurrentPages] = useState<string[]>([])
-  
-  // Staging Queue (completed documents ready for compression)
-  const [stagedDocs, setStagedDocs] = useState<StagedDoc[]>([])
-  
-  // Compression Settings
-  const [compressProgress, setCompressProgress] = useState(0)
-
   // Start/Stop Camera
   useEffect(() => {
     if (stage === 'CAPTURE') {
@@ -135,23 +116,24 @@ export function BatchScanCompressView() {
     
     // Store as medium quality jpeg to save memory
     const dataUrl = canvas.toDataURL('image/jpeg', 0.8)
-    setCurrentPages(prev => [...prev, dataUrl])
+    setBatchScanState({ currentPages: [...currentPages, dataUrl] })
   }
 
   const stageCurrentDocument = () => {
     if (currentPages.length === 0) return
-    setStagedDocs(prev => [...prev, {
-      id: Math.random().toString(36).substring(7),
-      imageUrls: currentPages,
-      finalName: `Document_${prev.length + 1}`,
-      targetKb: 250
-    }])
-    setCurrentPages([])
+    setBatchScanState({
+      stagedDocs: [...stagedDocs, {
+        id: Math.random().toString(36).substring(7),
+        imageUrls: currentPages,
+        finalName: `Document_${stagedDocs.length + 1}`,
+        targetKb: 240
+      }],
+      currentPages: []
+    })
   }
 
   const startCompression = async () => {
-    setStage('COMPRESSING')
-    setCompressProgress(0)
+    setBatchScanState({ stage: 'COMPRESSING', compressProgress: 0 })
     
     const updatedDocs = [...stagedDocs]
     for (let i = 0; i < updatedDocs.length; i++) {
@@ -159,17 +141,15 @@ export function BatchScanCompressView() {
       const pdfBytes = await buildTargetCompressedPdf(doc.imageUrls, doc.targetKb)
       doc.pdfBytes = pdfBytes
       doc.finalSize = pdfBytes.length
-      setCompressProgress(Math.round(((i + 1) / updatedDocs.length) * 100))
+      setBatchScanState({ compressProgress: Math.round(((i + 1) / updatedDocs.length) * 100) })
     }
-    
-    setStagedDocs(updatedDocs)
     
     // Free up object URLs / memory, but KEEP the first image as a thumbnail for Stage 3!
     updatedDocs.forEach(d => {
       d.imageUrls = d.imageUrls.length > 0 ? [d.imageUrls[0]] : []
     })
     
-    setStage('RENAME_REVIEW')
+    setBatchScanState({ stagedDocs: updatedDocs, stage: 'RENAME_REVIEW' })
   }
 
   const downloadAll = async () => {
@@ -179,7 +159,7 @@ export function BatchScanCompressView() {
     }))
     const zipBytes = await packagePdfsToZip(files)
     await download('scanned_documents.zip', zipBytes, 'application/zip')
-    setStage('SUCCESS')
+    setBatchScanState({ stage: 'SUCCESS' })
   }
 
   if (stage === 'CAPTURE') {
@@ -246,7 +226,7 @@ export function BatchScanCompressView() {
               </button>
 
               <button 
-                onClick={() => setStage('COMPRESSING')}
+                onClick={() => setBatchScanState({ stage: 'COMPRESSING' })}
                 disabled={stagedDocs.length === 0 && currentPages.length === 0}
                 style={{ 
                   background: 'var(--accent-primary, #fff)', color: '#000', 
@@ -268,7 +248,7 @@ export function BatchScanCompressView() {
           {compressProgress === 0 ? (
             <div style={{ width: '100%' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 16, marginBottom: 8, flexWrap: 'wrap' }}>
-                <button className="secondary" onClick={() => setStage('CAPTURE')} style={{ padding: '8px 12px', fontSize: 13 }}>
+                <button className="secondary" onClick={() => setBatchScanState({ stage: 'CAPTURE' })} style={{ padding: '8px 12px', fontSize: 13 }}>
                   ← Camera
                 </button>
                 <h2 style={{ margin: 0, marginLeft: 'auto' }}>Target Compression</h2>
@@ -287,7 +267,12 @@ export function BatchScanCompressView() {
                     <input 
                       type="number" 
                       value={doc.targetKb} 
-                      onChange={e => setStagedDocs(prev => prev.map(d => d.id === doc.id ? { ...d, targetKb: Number(e.target.value) } : d))}
+                      onChange={e => {
+                        const newKb = Number(e.target.value)
+                        setBatchScanState({
+                          stagedDocs: stagedDocs.map(d => d.id === doc.id ? { ...d, targetKb: newKb } : d)
+                        })
+                      }}
                       style={{ width: 60, background: 'transparent', border: 'none', color: '#fff', fontSize: 16, outline: 'none', textAlign: 'right' }}
                     />
                     <span style={{ color: 'var(--text-muted)' }}>KB</span>
@@ -322,10 +307,10 @@ export function BatchScanCompressView() {
       <div style={{ width: '100%', minHeight: '100dvh', background: 'var(--bg-base)' }}>
         <div style={{ padding: '100px 5% 24px', maxWidth: 800, margin: '0 auto' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 16, marginBottom: 24, flexWrap: 'wrap' }}>
-            <button className="secondary" onClick={() => setStage('CAPTURE')} style={{ padding: '8px 12px', fontSize: 13 }}>
+            <button className="secondary" onClick={() => setBatchScanState({ stage: 'CAPTURE' })} style={{ padding: '8px 12px', fontSize: 13 }}>
               ← Camera
             </button>
-            <button className="secondary" onClick={() => { setCompressProgress(0); setStage('COMPRESSING') }} style={{ padding: '8px 12px', fontSize: 13 }}>
+            <button className="secondary" onClick={() => setBatchScanState({ compressProgress: 0, stage: 'COMPRESSING' })} style={{ padding: '8px 12px', fontSize: 13 }}>
               ← Settings
             </button>
             <h2 style={{ margin: 0, marginLeft: 'auto' }}>Review & Rename</h2>
@@ -335,8 +320,8 @@ export function BatchScanCompressView() {
             <RenameRow 
               key={doc.id}
               doc={doc}
-              onRename={(val) => setStagedDocs(prev => prev.map(d => d.id === doc.id ? { ...d, finalName: val } : d))}
-              onDelete={() => setStagedDocs(prev => prev.filter(d => d.id !== doc.id))}
+              onRename={(val) => setBatchScanState({ stagedDocs: stagedDocs.map(d => d.id === doc.id ? { ...d, finalName: val } : d) })}
+              onDelete={() => setBatchScanState({ stagedDocs: stagedDocs.filter(d => d.id !== doc.id) })}
               onEnterPress={() => {
                 const inputs = document.querySelectorAll<HTMLInputElement>('.rename-input')
                 if (inputs[i + 1]) inputs[i + 1].focus()
@@ -362,10 +347,12 @@ export function BatchScanCompressView() {
         <h2>All Done!</h2>
         <p>Your documents have been compressed and packaged.</p>
         <div style={{ marginTop: 32, display: 'flex', gap: 16, justifyContent: 'center' }}>
-          <button className="primary" onClick={() => setTool('dashboard')}>Back to Home</button>
+          <button className="primary" onClick={() => {
+            resetBatchScan()
+            setTool('dashboard')
+          }}>Back to Home</button>
           <button className="secondary" onClick={() => {
-            setStagedDocs([])
-            setStage('CAPTURE')
+            resetBatchScan()
           }}>Scan More</button>
         </div>
       </div>
