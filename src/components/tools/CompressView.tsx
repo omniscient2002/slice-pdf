@@ -22,7 +22,7 @@ function CompressOptions({
   if (!current) return null
 
   return (
-    <aside className="editor" style={{ display: 'block' }}>
+    <aside>
       <div className="panelHeading">
         <span>COMPRESSION LEVEL</span>
       </div>
@@ -161,15 +161,20 @@ export function CompressView() {
   return (
     <div className="toolWorkspace">
       <div className="workspace workspace-split-2">
-        <Queue files={files} activeId={activeId} />
-        <CompressOptions current={current} level={level} setLevel={setLevel} />
-        <div style={{ display: 'flex', gap: 12, marginTop: 40, flexWrap: 'wrap', justifyContent: 'center' }}>
-          <button className="secondary" onClick={() => startOver()}>Clear files</button>
+        <div style={{ display: 'flex', flexDirection: 'column' }}>
+          <Queue files={files} activeId={activeId} />
+          <div style={{ display: 'flex', gap: 12, marginTop: 40, flexWrap: 'wrap', padding: '0 24px' }}>
+            <button className="secondary" onClick={() => startOver()}>Clear files</button>
+          </div>
+        </div>
+        <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', width: '100%', padding: '40px' }}>
+          <div style={{ width: '100%', maxWidth: '400px', background: 'var(--bg-surface)', border: '1px solid var(--border-color)', borderRadius: 'var(--radius)', overflow: 'hidden' }}>
+            <CompressOptions current={current} level={level} setLevel={setLevel} />
+          </div>
         </div>
       </div>
-      <footer className="toolFooter">
-        <div />
-        <div className="footerActions">
+      <footer className="toolFooter" style={{ justifyContent: 'center' }}>
+        <div className="footerActions" style={{ width: '100%', justifyContent: 'center' }}>
           <button className="primary" onClick={processAll} disabled={working}>
             {working ? <LoaderCircle className="spin" /> : <Minimize2 />}
             {working ? 'Compressing…' : 'Compress PDFs'}

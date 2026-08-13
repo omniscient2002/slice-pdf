@@ -99,9 +99,8 @@ export function SplitView() {
           <Editor current={current} />
         </div>
       </div>
-      <footer className="toolFooter">
-        <div />
-        <div className="footerActions">
+      <footer className="toolFooter" style={{ justifyContent: 'center' }}>
+        <div className="footerActions" style={{ width: '100%', justifyContent: 'center' }}>
           <button className="secondary" onClick={downloadAll} disabled={!results.length}>
             <Download /> ZIP
           </button>

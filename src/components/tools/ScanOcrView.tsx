@@ -187,9 +187,8 @@ export function ScanOcrView() {
         </div>
       </div>
 
-      <footer className="toolFooter">
-        <div />
-        <div className="footerActions">
+      <footer className="toolFooter" style={{ justifyContent: 'center' }}>
+        <div className="footerActions" style={{ width: '100%', justifyContent: 'center' }}>
           <button className="primary" onClick={processDocument} disabled={working || pages.length === 0}>
             {working ? <LoaderCircle className="spin" /> : <Camera />}
             {working ? (progressMsg || 'Processing OCR...') : 'Generate Searchable PDF'}

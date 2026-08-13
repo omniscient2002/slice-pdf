@@ -342,9 +342,8 @@ export function EditAnnotateView() {
         </div>
       </div>
 
-      <footer className="toolFooter">
-        <div />
-        <div className="footerActions">
+      <footer className="toolFooter" style={{ justifyContent: 'center' }}>
+        <div className="footerActions" style={{ width: '100%', justifyContent: 'center' }}>
           <button className="primary" onClick={processAnnotations} disabled={working || annotations.length === 0}>
             {working ? <LoaderCircle className="spin" /> : <Check />}
             {working ? 'Flattening...' : 'Apply to File'}

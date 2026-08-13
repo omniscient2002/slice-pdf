@@ -129,9 +129,9 @@ export function MetaView() {
         <Queue files={files} activeId={activeId} />
         <MetaSettings current={current} meta={meta} setMeta={setMeta} />
       </div>
-      <footer className="toolFooter">
+      <footer className="toolFooter" style={{ justifyContent: 'center' }}>
         <Upload compact />
-        <div className="footerActions">
+        <div className="footerActions" style={{ width: '100%', justifyContent: 'center' }}>
           <button className="secondary" onClick={() => { startOver(); setTool('dashboard') }}>Back to Home</button>
           <button className="secondary" onClick={startOver}>Clear files</button>
           <button className="secondary" onClick={downloadAll} disabled={!results.length}>

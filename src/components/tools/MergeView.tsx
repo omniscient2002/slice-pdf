@@ -155,9 +155,8 @@ export function MergeView() {
         </div>
       </div>
 
-      <footer className="toolFooter">
-        <div />
-        <div className="footerActions">
+      <footer className="toolFooter" style={{ justifyContent: 'center' }}>
+        <div className="footerActions" style={{ width: '100%', justifyContent: 'center' }}>
           <button className="primary" onClick={processMerge} disabled={working || files.length < 2}>
             {working ? <LoaderCircle className="spin" /> : <MergeIcon />}
             {working ? 'Merging…' : 'Merge PDFs'}
