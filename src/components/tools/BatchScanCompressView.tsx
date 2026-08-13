@@ -176,7 +176,7 @@ export function BatchScanCompressView() {
 
   if (stage === 'CAPTURE') {
     return (
-      <div style={{ background: '#000', position: 'relative', width: '100%', height: '100dvh', display: 'flex', flexDirection: 'column' }}>
+      <div style={{ background: '#000', position: 'relative', width: '100%', flex: 1, display: 'flex', flexDirection: 'column' }}>
         {/* Header */}
           <div style={{ position: 'absolute', top: 0, left: 0, right: 0, padding: 16, zIndex: 10, display: 'flex', justifyContent: 'space-between' }}>
             <button className="secondary" onClick={() => setTool('dashboard')} style={{ background: 'rgba(0,0,0,0.5)', color: '#fff', border: 'none' }}>
@@ -255,7 +255,7 @@ export function BatchScanCompressView() {
 
   if (stage === 'COMPRESSING') {
     return (
-      <div style={{ width: '100%', minHeight: '100dvh', background: 'var(--bg-base)' }}>
+      <div style={{ width: '100%', flex: 1, background: 'var(--bg-base)', overflowY: 'auto' }}>
         <div style={{ padding: '100px 5% 24px', maxWidth: 800, margin: '0 auto', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
           {compressProgress === 0 ? (
             <div style={{ width: '100%' }}>
@@ -317,7 +317,7 @@ export function BatchScanCompressView() {
 
   if (stage === 'RENAME_REVIEW') {
     return (
-      <div style={{ width: '100%', minHeight: '100dvh', background: 'var(--bg-base)' }}>
+      <div style={{ width: '100%', flex: 1, background: 'var(--bg-base)', overflowY: 'auto' }}>
         <div style={{ padding: '100px 5% 24px', maxWidth: 800, margin: '0 auto' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 16, marginBottom: 24, flexWrap: 'wrap' }}>
             <button className="secondary" onClick={() => setBatchScanState({ compressProgress: 0, stage: 'COMPRESSING' })} style={{ padding: '8px 12px', fontSize: 13 }}>
@@ -351,7 +351,7 @@ export function BatchScanCompressView() {
   }
 
   return (
-    <div style={{ width: '100%', minHeight: '100dvh', background: 'var(--bg-base)' }}>
+    <div style={{ width: '100%', flex: 1, background: 'var(--bg-base)', overflowY: 'auto' }}>
       <div className="toolHero" style={{ paddingTop: 140 }}>
         <CheckCircle size={48} color="var(--color-accent)" style={{ marginBottom: 24 }} />
         <h2>All Done!</h2>
