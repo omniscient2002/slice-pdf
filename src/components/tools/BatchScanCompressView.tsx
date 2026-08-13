@@ -15,6 +15,67 @@ interface StagedDoc {
   targetKb: number
 }
 
+function RenameRow({ 
+  doc, 
+  onRename, 
+  onDelete 
+}: { 
+  doc: StagedDoc, 
+  onRename: (val: string) => void, 
+  onDelete: () => void 
+}) {
+  const [localName, setLocalName] = useState(doc.finalName)
+  
+  // Prevent memory leaks and re-renders by memoizing the blob URL
+  const previewUrl = useRef<string>('')
+  useEffect(() => {
+    if (doc.pdfBytes) {
+      previewUrl.current = URL.createObjectURL(new Blob([doc.pdfBytes], { type: 'application/pdf' }))
+    }
+    return () => {
+      if (previewUrl.current) URL.revokeObjectURL(previewUrl.current)
+    }
+  }, [doc.pdfBytes])
+
+  return (
+    <div style={{ display: 'flex', gap: 16, background: 'var(--bg-surface)', padding: 16, borderRadius: 12, alignItems: 'center' }}>
+      <button 
+        onClick={() => { if (previewUrl.current) window.open(previewUrl.current, '_blank') }}
+        style={{ position: 'relative', width: 48, height: 60, borderRadius: 8, overflow: 'hidden', border: '2px solid var(--border-color)', padding: 0 }}
+        title="Click to preview PDF"
+      >
+        {doc.imageUrls && doc.imageUrls.length > 0 ? (
+          <img src={doc.imageUrls[0]} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+        ) : (
+          <div style={{ width: '100%', height: '100%', background: '#fff' }} />
+        )}
+        <div style={{ position: 'absolute', inset: 0, display: 'grid', placeItems: 'center', background: 'rgba(0,0,0,0.3)' }}>
+          <span style={{ color: '#fff', fontSize: 10, fontWeight: 'bold' }}>PREVIEW</span>
+        </div>
+      </button>
+      <div style={{ flex: 1 }}>
+        <input 
+          type="text" 
+          value={localName}
+          onChange={e => setLocalName(e.target.value)}
+          onBlur={() => onRename(localName)}
+          style={{ background: 'rgba(255,255,255,0.05)', border: '1px solid var(--border-subtle)', padding: '8px 12px', borderRadius: 6, color: 'var(--text-primary)', fontSize: 16, outline: 'none', width: '100%', marginBottom: 8 }}
+          placeholder="Document Name"
+        />
+        <div style={{ fontSize: 13, color: 'var(--color-accent)', fontWeight: 500 }}>
+          {(doc.finalSize! / 1024).toFixed(1)} KB
+        </div>
+      </div>
+      <button 
+        onClick={onDelete}
+        style={{ color: 'var(--color-danger)', padding: 8 }}
+      >
+        <Trash2 size={20} />
+      </button>
+    </div>
+  )
+}
+
 export function BatchScanCompressView() {
   const setTool = usePdfStore(s => s.setTool)
   
@@ -247,50 +308,14 @@ export function BatchScanCompressView() {
       <div className="workspace" style={{ padding: '24px 5%', maxWidth: 800, margin: '0 auto' }}>
         <h2 style={{ marginBottom: 24 }}>Review & Rename</h2>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-          {stagedDocs.map((doc, i) => {
-            // Create a preview URL for the generated PDF
-            const previewUrl = doc.pdfBytes ? URL.createObjectURL(new Blob([doc.pdfBytes], { type: 'application/pdf' })) : ''
-            
-            return (
-              <div key={doc.id} style={{ display: 'flex', gap: 16, background: 'var(--bg-surface)', padding: 16, borderRadius: 12, alignItems: 'center' }}>
-                <button 
-                  onClick={() => { if (previewUrl) window.open(previewUrl, '_blank') }}
-                  style={{ position: 'relative', width: 48, height: 60, borderRadius: 8, overflow: 'hidden', border: '2px solid var(--border-color)', padding: 0 }}
-                  title="Click to preview PDF"
-                >
-                  {doc.imageUrls && doc.imageUrls.length > 0 ? (
-                    <img src={doc.imageUrls[0]} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-                  ) : (
-                    <div style={{ width: '100%', height: '100%', background: '#fff' }} />
-                  )}
-                  <div style={{ position: 'absolute', inset: 0, display: 'grid', placeItems: 'center', background: 'rgba(0,0,0,0.3)' }}>
-                    <span style={{ color: '#fff', fontSize: 10, fontWeight: 'bold' }}>PREVIEW</span>
-                  </div>
-                </button>
-                <div style={{ flex: 1 }}>
-                  <input 
-                    type="text" 
-                    value={doc.finalName}
-                    onChange={e => {
-                      const val = e.target.value
-                      setStagedDocs(prev => prev.map(d => d.id === doc.id ? { ...d, finalName: val } : d))
-                    }}
-                    style={{ background: 'rgba(255,255,255,0.05)', border: '1px solid var(--border-subtle)', padding: '8px 12px', borderRadius: 6, color: 'var(--text-primary)', fontSize: 16, outline: 'none', width: '100%', marginBottom: 8 }}
-                    placeholder="Document Name"
-                  />
-                  <div style={{ fontSize: 13, color: 'var(--color-accent)', fontWeight: 500 }}>
-                    {(doc.finalSize! / 1024).toFixed(1)} KB
-                  </div>
-                </div>
-                <button 
-                  onClick={() => setStagedDocs(prev => prev.filter(d => d.id !== doc.id))}
-                  style={{ color: 'var(--color-danger)', padding: 8 }}
-                >
-                  <Trash2 size={20} />
-                </button>
-              </div>
-            )
-          })}
+          {stagedDocs.map((doc) => (
+            <RenameRow 
+              key={doc.id}
+              doc={doc}
+              onRename={(val) => setStagedDocs(prev => prev.map(d => d.id === doc.id ? { ...d, finalName: val } : d))}
+              onDelete={() => setStagedDocs(prev => prev.filter(d => d.id !== doc.id))}
+            />
+          ))}
         </div>
         
         <div style={{ marginTop: 32, display: 'flex', gap: 16, justifyContent: 'flex-end' }}>
