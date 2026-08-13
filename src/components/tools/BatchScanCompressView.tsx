@@ -12,6 +12,7 @@ interface StagedDoc {
   pdfBytes?: Uint8Array
   finalName: string
   finalSize?: number
+  targetKb: number
 }
 
 export function BatchScanCompressView() {
@@ -31,7 +32,6 @@ export function BatchScanCompressView() {
   const [stagedDocs, setStagedDocs] = useState<StagedDoc[]>([])
   
   // Compression Settings
-  const [targetKb, setTargetKb] = useState<number>(250)
   const [compressProgress, setCompressProgress] = useState(0)
 
   // Start/Stop Camera
@@ -73,7 +73,8 @@ export function BatchScanCompressView() {
     setStagedDocs(prev => [...prev, {
       id: Math.random().toString(36).substring(7),
       imageUrls: currentPages,
-      finalName: `Document_${prev.length + 1}`
+      finalName: `Document_${prev.length + 1}`,
+      targetKb: 250
     }])
     setCurrentPages([])
   }
@@ -85,7 +86,7 @@ export function BatchScanCompressView() {
     const updatedDocs = [...stagedDocs]
     for (let i = 0; i < updatedDocs.length; i++) {
       const doc = updatedDocs[i]
-      const pdfBytes = await buildTargetCompressedPdf(doc.imageUrls, targetKb)
+      const pdfBytes = await buildTargetCompressedPdf(doc.imageUrls, doc.targetKb)
       doc.pdfBytes = pdfBytes
       doc.finalSize = pdfBytes.length
       setCompressProgress(Math.round(((i + 1) / updatedDocs.length) * 100))
@@ -93,9 +94,9 @@ export function BatchScanCompressView() {
     
     setStagedDocs(updatedDocs)
     
-    // Free up object URLs / memory
+    // Free up object URLs / memory, but KEEP the first image as a thumbnail for Stage 3!
     updatedDocs.forEach(d => {
-      d.imageUrls = []
+      d.imageUrls = d.imageUrls.length > 0 ? [d.imageUrls[0]] : []
     })
     
     setStage('RENAME_REVIEW')
@@ -194,26 +195,37 @@ export function BatchScanCompressView() {
 
   if (stage === 'COMPRESSING') {
     return (
-      <div className="workspace" style={{ justifyContent: 'center', alignItems: 'center', padding: 24 }}>
+      <div className="workspace" style={{ padding: '24px 5%', maxWidth: 800, margin: '0 auto' }}>
         {compressProgress === 0 ? (
-          <div style={{ maxWidth: 400, width: '100%', background: 'var(--bg-surface)', padding: 32, borderRadius: 16, textAlign: 'center' }}>
-            <h2>Target Compression</h2>
+          <div>
+            <h2 style={{ marginBottom: 8 }}>Target Compression</h2>
             <p style={{ color: 'var(--text-secondary)', marginBottom: 24 }}>
-              Set the maximum file size you want for each document. The app will aggressively compress them to fit.
+              You have {stagedDocs.length} document{stagedDocs.length !== 1 ? 's' : ''} staged. Set the maximum file size you want for each.
             </p>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 32, background: 'var(--bg-base)', padding: 16, borderRadius: 8 }}>
-              <input 
-                type="number" 
-                value={targetKb} 
-                onChange={e => setTargetKb(Number(e.target.value))}
-                style={{ flex: 1, background: 'transparent', border: 'none', color: '#fff', fontSize: 24, outline: 'none' }}
-              />
-              <span style={{ color: 'var(--text-muted)' }}>KB</span>
+            
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 16, marginBottom: 32 }}>
+              {stagedDocs.map(doc => (
+                <div key={doc.id} style={{ display: 'flex', gap: 16, background: 'var(--bg-surface)', padding: 16, borderRadius: 12, alignItems: 'center' }}>
+                  <img src={doc.imageUrls[0]} style={{ width: 40, height: 40, objectFit: 'cover', borderRadius: 8 }} />
+                  <div style={{ flex: 1, color: 'var(--text-primary)' }}>{doc.finalName}</div>
+                  
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 8, background: 'var(--bg-base)', padding: '8px 12px', borderRadius: 8 }}>
+                    <input 
+                      type="number" 
+                      value={doc.targetKb} 
+                      onChange={e => setStagedDocs(prev => prev.map(d => d.id === doc.id ? { ...d, targetKb: Number(e.target.value) } : d))}
+                      style={{ width: 60, background: 'transparent', border: 'none', color: '#fff', fontSize: 16, outline: 'none', textAlign: 'right' }}
+                    />
+                    <span style={{ color: 'var(--text-muted)' }}>KB</span>
+                  </div>
+                </div>
+              ))}
             </div>
+
             <button className="primary" onClick={() => {
               if (currentPages.length > 0) stageCurrentDocument()
               setTimeout(startCompression, 100)
-            }} style={{ width: '100%' }}>
+            }} style={{ width: '100%', padding: 16 }}>
               Start Compression
             </button>
           </div>
@@ -237,18 +249,12 @@ export function BatchScanCompressView() {
         <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
           {stagedDocs.map((doc, i) => (
             <div key={doc.id} style={{ display: 'flex', gap: 16, background: 'var(--bg-surface)', padding: 16, borderRadius: 12, alignItems: 'center' }}>
-              <div style={{ width: 40, height: 40, background: 'var(--bg-base)', borderRadius: 8, display: 'grid', placeItems: 'center', color: 'var(--text-secondary)' }}>
-                {i + 1}
-              </div>
+              <img src={doc.imageUrls[0]} style={{ width: 40, height: 40, objectFit: 'cover', borderRadius: 8 }} />
               <div style={{ flex: 1 }}>
                 <input 
                   type="text" 
                   value={doc.finalName}
-                  onChange={e => {
-                    const newDocs = [...stagedDocs]
-                    newDocs[i].finalName = e.target.value
-                    setStagedDocs(newDocs)
-                  }}
+                  onChange={e => setStagedDocs(prev => prev.map(d => d.id === doc.id ? { ...d, finalName: e.target.value } : d))}
                   style={{ background: 'transparent', border: 'none', color: 'var(--text-primary)', fontSize: 16, outline: 'none', width: '100%', marginBottom: 4 }}
                 />
                 <div style={{ fontSize: 12, color: 'var(--color-accent)' }}>
