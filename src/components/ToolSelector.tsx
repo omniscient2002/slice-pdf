@@ -65,6 +65,14 @@ export function ToolSelector() {
         className="tool-gallery"
       >
         <ToolTile 
+          title="Merge Documents" 
+          description="Combine multiple files seamlessly."
+          icon={<Files size={24} strokeWidth={2.5} />}
+          toolId="merge"
+          className="merge"
+        />
+
+        <ToolTile 
           title="Split PDF" 
           description="Extract individual pages or cut documents precisely."
           icon={<Scissors size={24} strokeWidth={2.5} />}
@@ -72,22 +80,6 @@ export function ToolSelector() {
           className="split"
         />
         
-        <ToolTile 
-          title="Merge Documents" 
-          description="Combine multiple files seamlessly."
-          icon={<Files size={24} strokeWidth={2.5} />}
-          toolId="merge"
-          className="merge"
-        />
-        
-        <ToolTile 
-          title="Organize" 
-          description="Reorder or remove pages."
-          icon={<ArrowLeftRight size={24} strokeWidth={2.5} />}
-          toolId="organize"
-          className="organize"
-        />
-
         <ToolTile 
           title="Compress" 
           description="Reduce file size quickly."
@@ -105,14 +97,6 @@ export function ToolSelector() {
         />
 
         <ToolTile 
-          title="Stamps & Marks" 
-          description="Add page numbers and labels."
-          icon={<Stamp size={24} strokeWidth={2.5} />}
-          toolId="stamps"
-          className="stamps"
-        />
-
-        <ToolTile 
           title="Edit Document" 
           description="Add text, shapes, and ink annotations."
           icon={<Edit3 size={24} strokeWidth={2.5} />}
@@ -121,11 +105,43 @@ export function ToolSelector() {
         />
 
         <ToolTile 
+          title="Organize" 
+          description="Reorder or remove pages."
+          icon={<ArrowLeftRight size={24} strokeWidth={2.5} />}
+          toolId="organize"
+          className="organize"
+        />
+
+        <ToolTile 
           title="Sign & Forms" 
           description="Sign documents and create fillable fields."
           icon={<PenTool size={24} strokeWidth={2.5} />}
           toolId="forms"
           className="forms"
+        />
+
+        <ToolTile 
+          title="Crop Canvas" 
+          description="Trim margins and adjust document layout."
+          icon={<Crop size={24} strokeWidth={2.5} />}
+          toolId="crop"
+          className="crop"
+        />
+
+        <ToolTile 
+          title="Stamps & Marks" 
+          description="Add page numbers and labels."
+          icon={<Stamp size={24} strokeWidth={2.5} />}
+          toolId="stamps"
+          className="stamps"
+        />
+
+        <ToolTile 
+          title="Protect" 
+          description="Encrypt files and redact text."
+          icon={<Shield size={24} strokeWidth={2.5} />}
+          toolId="security"
+          className="security"
         />
 
         <ToolTile 
@@ -142,22 +158,6 @@ export function ToolSelector() {
           icon={<Wrench size={24} strokeWidth={2.5} />}
           toolId="repair"
           className="repair"
-        />
-
-        <ToolTile 
-          title="Protect" 
-          description="Encrypt files and redact text."
-          icon={<Shield size={24} strokeWidth={2.5} />}
-          toolId="security"
-          className="security"
-        />
-
-        <ToolTile 
-          title="Crop Canvas" 
-          description="Trim margins and adjust document layout."
-          icon={<Crop size={24} strokeWidth={2.5} />}
-          toolId="crop"
-          className="crop"
         />
       </motion.div>
     </div>

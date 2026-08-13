@@ -845,6 +845,19 @@ input:focus-visible {
 }
 
 /* Friendly Upload Area */
+.upload-container {
+  display: flex;
+  gap: 12px;
+  width: 100%;
+  flex-direction: column;
+}
+
+@media (min-width: 640px) {
+  .upload-container {
+    flex-direction: row;
+  }
+}
+
 .upload {
   width: 100%;
   border: 2px dashed var(--border-color);

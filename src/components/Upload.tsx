@@ -70,7 +70,7 @@ export function Upload({ compact = false }: { compact?: boolean }) {
   }
 
   return (
-    <div style={{ display: 'flex', gap: 12, width: '100%' }}>
+    <div className="upload-container">
       <button {...getRootProps()} className={`upload ${compact ? 'uploadCompact' : ''} ${isDragActive ? 'dragging' : ''}`} style={{ flex: 1 }}>
         <input {...getInputProps()} accept=".pdf,application/pdf" />
         {loading ? <LoaderCircle className="spin" strokeWidth={2.5} /> : <UploadCloud size={compact ? 20 : 32} strokeWidth={2.5} />}
