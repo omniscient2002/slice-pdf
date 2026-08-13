@@ -398,85 +398,68 @@ input:focus-visible {
 }
 
 /* Specific Tool Overrides */
+
+/* Grid Column Assignments */
 .tool-tile.split, .tool-tile.merge {
   grid-column: span 6;
+}
+.tool-tile.compress, .tool-tile.convert, .tool-tile.edit,
+.tool-tile.organize, .tool-tile.forms, .tool-tile.crop,
+.tool-tile.stamps, .tool-tile.security, .tool-tile.scan {
+  grid-column: span 4;
+}
+.tool-tile.repair {
+  grid-column: span 12;
+}
+
+/* Color Assignments - Alternating Pattern */
+.tool-tile.merge, .tool-tile.forms {
+  background: var(--surface-merge);
+  border-color: var(--border-merge);
+}
+.tool-tile.merge:hover, .tool-tile.forms:hover { border-color: var(--accent-merge); }
+.tool-tile.merge .tool-tile-icon, .tool-tile.forms .tool-tile-icon { background: var(--accent-merge); color: var(--icon-text-merge); }
+.tool-tile.merge h3, .tool-tile.forms h3 { color: var(--text-merge); }
+
+.tool-tile.split, .tool-tile.crop {
   background: var(--surface-split);
   border-color: var(--border-split);
 }
-.tool-tile.split:hover, .tool-tile.merge:hover {
-  border-color: var(--accent-split);
-}
-.tool-tile.split .tool-tile-icon, .tool-tile.merge .tool-tile-icon {
-  background: var(--accent-split);
-  color: var(--icon-text-split);
-}
-.tool-tile.split h3, .tool-tile.merge h3 {
-  color: var(--text-split);
-}
+.tool-tile.split:hover, .tool-tile.crop:hover { border-color: var(--accent-split); }
+.tool-tile.split .tool-tile-icon, .tool-tile.crop .tool-tile-icon { background: var(--accent-split); color: var(--icon-text-split); }
+.tool-tile.split h3, .tool-tile.crop h3 { color: var(--text-split); }
 
-.tool-tile.compress, .tool-tile.convert, .tool-tile.edit {
-  grid-column: span 4;
+.tool-tile.compress, .tool-tile.stamps {
   background: var(--surface-mint);
   border-color: var(--border-mint);
 }
-.tool-tile.compress:hover, .tool-tile.convert:hover, .tool-tile.edit:hover {
-  border-color: var(--accent-mint);
-}
-.tool-tile.compress .tool-tile-icon, .tool-tile.convert .tool-tile-icon, .tool-tile.edit .tool-tile-icon {
-  background: var(--accent-mint);
-  color: var(--icon-text-mint);
-}
-.tool-tile.compress h3, .tool-tile.convert h3, .tool-tile.edit h3 {
-  color: var(--text-mint);
-}
+.tool-tile.compress:hover, .tool-tile.stamps:hover { border-color: var(--accent-mint); }
+.tool-tile.compress .tool-tile-icon, .tool-tile.stamps .tool-tile-icon { background: var(--accent-mint); color: var(--icon-text-mint); }
+.tool-tile.compress h3, .tool-tile.stamps h3 { color: var(--text-mint); }
 
-.tool-tile.organize, .tool-tile.forms, .tool-tile.crop {
-  grid-column: span 4;
+.tool-tile.convert, .tool-tile.security {
   background: var(--surface-butter);
   border-color: var(--border-butter);
 }
-.tool-tile.organize:hover, .tool-tile.forms:hover, .tool-tile.crop:hover {
-  border-color: var(--accent-butter);
-}
-.tool-tile.organize .tool-tile-icon, .tool-tile.forms .tool-tile-icon, .tool-tile.crop .tool-tile-icon {
-  background: var(--accent-butter);
-  color: var(--icon-text-butter);
-}
-.tool-tile.organize h3, .tool-tile.forms h3, .tool-tile.crop h3 {
-  color: var(--text-butter);
-}
+.tool-tile.convert:hover, .tool-tile.security:hover { border-color: var(--accent-butter); }
+.tool-tile.convert .tool-tile-icon, .tool-tile.security .tool-tile-icon { background: var(--accent-butter); color: var(--icon-text-butter); }
+.tool-tile.convert h3, .tool-tile.security h3 { color: var(--text-butter); }
 
-.tool-tile.stamps, .tool-tile.security, .tool-tile.scan {
-  grid-column: span 4;
+.tool-tile.edit, .tool-tile.scan {
   background: var(--surface-lavender);
   border-color: var(--border-lavender);
 }
-.tool-tile.stamps:hover, .tool-tile.security:hover, .tool-tile.scan:hover {
-  border-color: var(--accent-lavender);
-}
-.tool-tile.stamps .tool-tile-icon, .tool-tile.security .tool-tile-icon, .tool-tile.scan .tool-tile-icon {
-  background: var(--accent-lavender);
-  color: var(--icon-text-lavender);
-}
-.tool-tile.stamps h3, .tool-tile.security h3, .tool-tile.scan h3 {
-  color: var(--text-lavender);
-}
+.tool-tile.edit:hover, .tool-tile.scan:hover { border-color: var(--accent-lavender); }
+.tool-tile.edit .tool-tile-icon, .tool-tile.scan .tool-tile-icon { background: var(--accent-lavender); color: var(--icon-text-lavender); }
+.tool-tile.edit h3, .tool-tile.scan h3 { color: var(--text-lavender); }
 
-.tool-tile.repair {
-  grid-column: span 12;
+.tool-tile.organize, .tool-tile.repair {
   background: var(--surface-orange);
   border-color: var(--border-orange);
 }
-.tool-tile.repair:hover {
-  border-color: var(--accent-orange);
-}
-.tool-tile.repair .tool-tile-icon {
-  background: var(--accent-orange);
-  color: var(--icon-text-orange);
-}
-.tool-tile.repair h3 {
-  color: var(--text-orange);
-}
+.tool-tile.organize:hover, .tool-tile.repair:hover { border-color: var(--accent-orange); }
+.tool-tile.organize .tool-tile-icon, .tool-tile.repair .tool-tile-icon { background: var(--accent-orange); color: var(--icon-text-orange); }
+.tool-tile.organize h3, .tool-tile.repair h3 { color: var(--text-orange); }
 
 /* Responsive adjustments for gallery */
 @media (max-width: 1024px) {
