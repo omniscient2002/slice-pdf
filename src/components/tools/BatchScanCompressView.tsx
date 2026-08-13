@@ -18,6 +18,7 @@ function RenameRow({
   onEnterPress: () => void
 }) {
   const [localName, setLocalName] = useState(doc.finalName)
+  const [isDeleting, setIsDeleting] = useState(false)
   
   // Prevent memory leaks and re-renders by memoizing the blob URL
   const previewUrl = useRef<string>('')
@@ -31,7 +32,15 @@ function RenameRow({
   }, [doc.pdfBytes])
 
   return (
-    <div style={{ display: 'flex', gap: 16, background: 'var(--bg-surface)', padding: 16, borderRadius: 12, alignItems: 'center' }}>
+    <div 
+      className="stage-doc-card"
+      style={{ 
+        display: 'flex', gap: 16, background: 'var(--bg-surface)', padding: 16, borderRadius: 12, alignItems: 'center',
+        opacity: isDeleting ? 0 : 1,
+        transform: isDeleting ? 'scale(0.95) translateX(20px)' : 'scale(1) translateX(0)',
+        transition: 'all 0.3s cubic-bezier(0.16, 1, 0.3, 1)'
+      }}
+    >
       <button 
         onClick={() => { if (previewUrl.current) window.open(previewUrl.current, '_blank') }}
         style={{ position: 'relative', width: 48, height: 60, borderRadius: 8, overflow: 'hidden', border: '2px solid var(--border-color)', padding: 0 }}
@@ -67,8 +76,11 @@ function RenameRow({
         </div>
       </div>
       <button 
-        onClick={onDelete}
-        style={{ color: 'var(--color-danger)', padding: 8 }}
+        onClick={() => {
+          setIsDeleting(true)
+          setTimeout(onDelete, 300)
+        }}
+        style={{ color: 'var(--color-danger)', padding: 8, cursor: 'pointer' }}
       >
         <Trash2 size={20} />
       </button>
@@ -259,12 +271,13 @@ export function BatchScanCompressView() {
             
             <div style={{ display: 'flex', flexDirection: 'column', gap: 16, marginBottom: 32 }}>
               {stagedDocs.map(doc => (
-                <div key={doc.id} style={{ display: 'flex', gap: 16, background: 'var(--bg-surface)', padding: 16, borderRadius: 12, alignItems: 'center' }}>
+                <div key={doc.id} className="stage-doc-card" style={{ display: 'flex', gap: 16, background: 'var(--bg-surface)', padding: 16, borderRadius: 12, alignItems: 'center' }}>
                   <img src={doc.imageUrls[0]} style={{ width: 40, height: 40, objectFit: 'cover', borderRadius: 8 }} />
                   <div style={{ flex: 1, color: 'var(--text-primary)' }}>{doc.finalName}</div>
                   
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8, background: 'var(--bg-base)', padding: '8px 12px', borderRadius: 8 }}>
                     <input 
+                      className="no-spin"
                       type="number" 
                       value={doc.targetKb} 
                       onChange={e => {
@@ -307,9 +320,6 @@ export function BatchScanCompressView() {
       <div style={{ width: '100%', minHeight: '100dvh', background: 'var(--bg-base)' }}>
         <div style={{ padding: '100px 5% 24px', maxWidth: 800, margin: '0 auto' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 16, marginBottom: 24, flexWrap: 'wrap' }}>
-            <button className="secondary" onClick={() => setBatchScanState({ stage: 'CAPTURE' })} style={{ padding: '8px 12px', fontSize: 13 }}>
-              ← Camera
-            </button>
             <button className="secondary" onClick={() => setBatchScanState({ compressProgress: 0, stage: 'COMPRESSING' })} style={{ padding: '8px 12px', fontSize: 13 }}>
               ← Settings
             </button>
