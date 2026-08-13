@@ -17,7 +17,7 @@ export function ScanOcrView() {
   const videoRef = useRef<HTMLVideoElement>(null)
   const [pages, setPages] = useState<ScannedPage[]>([])
   
-  const [activeFilter, setActiveFilter] = useState<FilterType>('none')
+  const [activeFilter, setActiveFilter] = useState<FilterType>('contrast')
   const [flash, setFlash] = useState(false)
 
   // Start camera when component mounts
