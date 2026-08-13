@@ -87,12 +87,8 @@ export function SplitView() {
   return (
     <div className="toolWorkspace workspace-split-container">
       <div className="workspace workspace-split">
-        <div style={{ display: 'flex', flexDirection: 'column' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
           <Queue files={files} activeId={activeId} />
-          <div style={{ display: 'flex', gap: 12, marginTop: 40, flexWrap: 'wrap', padding: '0 24px' }}>
-            <button className="secondary" onClick={startOver}>Clear files</button>
-            <button className="secondary" onClick={() => { startOver(); setTool('dashboard') }}>Back to Home</button>
-          </div>
         </div>
         <div className="split-content-area">
           <Viewer current={current} mainRef={mainRef} />
@@ -101,9 +97,8 @@ export function SplitView() {
       </div>
       <footer className="toolFooter" style={{ justifyContent: 'center' }}>
         <div className="footerActions" style={{ width: '100%', justifyContent: 'center' }}>
-          <button className="secondary" onClick={downloadAll} disabled={!results.length}>
-            <Download /> ZIP
-          </button>
+          <button className="secondary" onClick={() => { startOver(); setTool('dashboard') }}>Back to Home</button>
+          <button className="secondary" onClick={startOver}>Clear files</button>
           <button className="primary" onClick={processAll} disabled={working}>
             {working ? <LoaderCircle className="spin" /> : <Scissors />}
             {working ? 'Splitting…' : 'Split all PDFs'}

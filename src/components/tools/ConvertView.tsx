@@ -130,17 +130,16 @@ export function ConvertView() {
             </button>
           ))}
         </div>
-        <div style={{ display: 'flex', gap: 12, marginTop: 40, flexWrap: 'wrap', justifyContent: 'center' }}>
-          <button className="secondary" onClick={() => reset()}>Clear file</button>
-        </div>
         </div>
       </div>
 
       <footer className="toolFooter" style={{ justifyContent: 'center' }}>
         <div className="footerActions" style={{ width: '100%', justifyContent: 'center' }}>
+          <button className="secondary" onClick={() => { reset(); setTool('dashboard') }}>Back to Home</button>
+          <button className="secondary" onClick={() => reset()}>Clear files</button>
           <button className="primary" onClick={handleConvert} disabled={working}>
             {working ? <LoaderCircle className="spin" /> : <ArrowRight />}
-            {working ? `Converting... ${Math.round(progress * 100)}%` : 'Convert File'}
+            {working ? `Converting... ${Math.round(progress * 100)}%` : 'Convert Files'}
           </button>
         </div>
       </footer>

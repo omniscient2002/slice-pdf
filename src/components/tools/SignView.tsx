@@ -99,11 +99,11 @@ export function SignView() {
             <Check size={32} className="success-tick" />
           </div>
           <h2>Document Ready!</h2>
-          <p>Your PDF has been processed.</p>
-          <div style={{ display: 'flex', gap: 12, justifyContent: 'center', marginTop: 32 }}>
+          <p>Your PDF has been successfully {mode === 'flatten' ? 'flattened' : 'signed'}.</p>
+          <div style={{ display: 'flex', gap: 12, justifyContent: 'center', marginTop: 32, flexWrap: 'wrap' }}>
             <button className="secondary" onClick={() => setResult(null)}>← Back to Editor</button>
             <button className="secondary" onClick={() => { setTool('dashboard') }}>Back to Home</button>
-            <button className="secondary" onClick={() => { setResult(null) }}>Start Over</button>
+            <button className="secondary" onClick={() => { setResult(null) }}>Process Another</button>
             <button className="primary" onClick={() => download(result.name, result.bytes, result.type)}>
               <Download size={18} style={{ marginRight: 8 }} /> Download PDF
             </button>
@@ -148,15 +148,15 @@ export function SignView() {
         
         <div style={{ background: 'var(--bg-surface)', borderLeft: '1px solid var(--border-color)', padding: 20, display: 'flex', flexDirection: 'column' }}>
           
-          <div style={{ display: 'flex', background: 'var(--bg-elevated)', border: '1px solid var(--border-color)', borderRadius: 'var(--radius-sm)', padding: 4, marginBottom: 30 }}>
+          <div style={{ display: 'flex', background: 'var(--bg-base)', borderRadius: 'var(--radius-sm)', padding: 4, marginBottom: 30 }}>
             <button 
-              style={{ flex: 1, padding: '10px 0', borderRadius: 'var(--radius-sm)', background: mode === 'sign' ? 'var(--color-accent)' : 'transparent', color: mode === 'sign' ? 'var(--color-accent-text)' : 'var(--text-primary)', fontWeight: mode === 'sign' ? 600 : 400 }}
+              style={{ flex: 1, padding: '10px 0', borderRadius: 'var(--radius-sm)', background: mode === 'sign' ? 'var(--bg-elevated)' : 'transparent', border: mode === 'sign' ? '1px solid var(--accent-primary)' : '1px solid transparent', color: mode === 'sign' ? 'var(--text-primary)' : 'var(--text-secondary)', fontWeight: 500, fontSize: 14 }}
               onClick={() => setMode('sign')}
             >
               Sign
             </button>
             <button 
-              style={{ flex: 1, padding: '10px 0', borderRadius: 'var(--radius-sm)', background: mode === 'flatten' ? 'var(--color-accent)' : 'transparent', color: mode === 'flatten' ? 'var(--color-accent-text)' : 'var(--text-primary)', fontWeight: mode === 'flatten' ? 600 : 400 }}
+              style={{ flex: 1, padding: '10px 0', borderRadius: 'var(--radius-sm)', background: mode === 'flatten' ? 'var(--bg-elevated)' : 'transparent', border: mode === 'flatten' ? '1px solid var(--accent-primary)' : '1px solid transparent', color: mode === 'flatten' ? 'var(--text-primary)' : 'var(--text-secondary)', fontWeight: 500, fontSize: 14 }}
               onClick={() => setMode('flatten')}
             >
               Flatten

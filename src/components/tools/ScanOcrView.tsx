@@ -126,16 +126,21 @@ export function ScanOcrView() {
             <div style={{ margin: 'auto', color: 'var(--text-muted)' }}>Requesting camera access...</div>
           )}
           
-          <div style={{ position: 'fixed', bottom: 120, left: 0, right: 0, display: 'flex', justifyContent: 'center', gap: 20, zIndex: 100 }}>
+          <div style={{ position: 'absolute', bottom: 32, left: 0, right: 0, display: 'flex', justifyContent: 'center', gap: 20, zIndex: 100 }}>
             <button 
               onClick={captureFrame}
+              aria-label="Capture page"
               style={{ 
-                width: 70, height: 70, borderRadius: '50%', background: 'var(--white)', 
-                border: '6px solid #6366f1', display: 'grid', placeItems: 'center',
-                boxShadow: 'none', cursor: 'pointer'
+                width: 72, height: 72, borderRadius: '50%', background: 'var(--white)', 
+                border: '6px solid var(--accent-primary)', display: 'grid', placeItems: 'center',
+                boxShadow: '0 4px 12px rgba(0,0,0,0.3)', cursor: 'pointer',
+                transition: 'transform 0.2s cubic-bezier(0.4, 0, 0.2, 1)'
               }}
+              onPointerDown={(e) => (e.currentTarget.style.transform = 'scale(0.95)')}
+              onPointerUp={(e) => (e.currentTarget.style.transform = 'scale(1)')}
+              onPointerLeave={(e) => (e.currentTarget.style.transform = 'scale(1)')}
             >
-              <Camera color="#6366f1" size={30} />
+              <Camera color="var(--accent-primary)" size={28} />
             </button>
           </div>
         </div>

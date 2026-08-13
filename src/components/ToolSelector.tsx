@@ -17,29 +17,30 @@ interface ToolTileProps {
 
 const listContainer: Variants = {
   hidden: { opacity: 0 },
-  show: { opacity: 1, transition: { staggerChildren: 0.05, delayChildren: 0.1 } }
+  show: { opacity: 1, transition: { staggerChildren: 0.04, delayChildren: 0.08 } }
 }
 
 const tileItem: Variants = {
-  hidden: { opacity: 0, y: 16 },
-  show: { opacity: 1, y: 0, transition: { type: 'spring', stiffness: 260, damping: 20 } }
+  hidden: { opacity: 0, y: 12 },
+  show: { opacity: 1, y: 0, transition: { type: 'spring', stiffness: 300, damping: 24 } }
 }
 
 function ToolTile({ title, description, icon, toolId, className }: ToolTileProps) {
   const setTool = usePdfStore((s) => s.setTool)
   
   return (
-    <motion.div 
+    <motion.button 
       variants={tileItem}
       className={`tool-tile ${className}`}
       onClick={() => setTool(toolId)}
+      aria-label={`${title}: ${description}`}
     >
       <div className="tool-tile-icon">
         {icon}
       </div>
       <h3>{title}</h3>
       <p>{description}</p>
-    </motion.div>
+    </motion.button>
   )
 }
 
@@ -48,13 +49,13 @@ export function ToolSelector() {
     <div className="dashboard-container">
       <motion.div 
         className="dashboard-header"
-        initial={{ opacity: 0, y: 20 }}
+        initial={{ opacity: 0, y: 16 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+        transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
       >
-        <h1>PDF tools, beautifully simple.</h1>
+        <h1>PDF tools,{'\n'}beautifully simple.</h1>
         <p>
-          Your personal digital paper atelier. Select a tool below to begin.
+          Private, fast, and entirely in your browser. Your files never leave this device.
         </p>
       </motion.div>
       
@@ -65,97 +66,97 @@ export function ToolSelector() {
         className="tool-gallery"
       >
         <ToolTile 
-          title="Merge Documents" 
-          description="Combine multiple files seamlessly."
-          icon={<Files size={24} strokeWidth={2.5} />}
+          title="Merge" 
+          description="Combine multiple PDFs into one."
+          icon={<Files size={20} strokeWidth={2.5} />}
           toolId="merge"
           className="merge"
         />
 
         <ToolTile 
-          title="Split PDF" 
-          description="Extract individual pages or cut documents precisely."
-          icon={<Scissors size={24} strokeWidth={2.5} />}
+          title="Split" 
+          description="Extract pages or cut at specific points."
+          icon={<Scissors size={20} strokeWidth={2.5} />}
           toolId="split"
           className="split"
         />
         
         <ToolTile 
           title="Compress" 
-          description="Reduce file size quickly."
-          icon={<Minimize2 size={24} strokeWidth={2.5} />}
+          description="Reduce file size while keeping quality."
+          icon={<Minimize2 size={20} strokeWidth={2.5} />}
           toolId="compress"
           className="compress"
         />
         
         <ToolTile 
           title="Convert" 
-          description="Transform to or from PDF formats."
-          icon={<FileType2 size={24} strokeWidth={2.5} />}
+          description="PDF to Word, Excel, images, and more."
+          icon={<FileType2 size={20} strokeWidth={2.5} />}
           toolId="convert"
           className="convert"
         />
 
         <ToolTile 
-          title="Edit Document" 
-          description="Add text, shapes, and ink annotations."
-          icon={<Edit3 size={24} strokeWidth={2.5} />}
+          title="Edit" 
+          description="Add text, shapes, and annotations."
+          icon={<Edit3 size={20} strokeWidth={2.5} />}
           toolId="edit"
           className="edit"
         />
 
         <ToolTile 
           title="Organize" 
-          description="Reorder or remove pages."
-          icon={<ArrowLeftRight size={24} strokeWidth={2.5} />}
+          description="Reorder, rotate, or remove pages."
+          icon={<ArrowLeftRight size={20} strokeWidth={2.5} />}
           toolId="organize"
           className="organize"
         />
 
         <ToolTile 
           title="Sign & Forms" 
-          description="Sign documents and create fillable fields."
-          icon={<PenTool size={24} strokeWidth={2.5} />}
+          description="Draw signatures and flatten form fields."
+          icon={<PenTool size={20} strokeWidth={2.5} />}
           toolId="forms"
           className="forms"
         />
 
         <ToolTile 
-          title="Crop Canvas" 
-          description="Trim margins and adjust document layout."
-          icon={<Crop size={24} strokeWidth={2.5} />}
+          title="Crop" 
+          description="Trim margins and resize pages."
+          icon={<Crop size={20} strokeWidth={2.5} />}
           toolId="crop"
           className="crop"
         />
 
         <ToolTile 
-          title="Stamps & Marks" 
-          description="Add page numbers and labels."
-          icon={<Stamp size={24} strokeWidth={2.5} />}
+          title="Stamps" 
+          description="Add page numbers, watermarks, and labels."
+          icon={<Stamp size={20} strokeWidth={2.5} />}
           toolId="stamps"
           className="stamps"
         />
 
         <ToolTile 
           title="Protect" 
-          description="Encrypt files and redact text."
-          icon={<Shield size={24} strokeWidth={2.5} />}
+          description="Encrypt or unlock password-protected PDFs."
+          icon={<Shield size={20} strokeWidth={2.5} />}
           toolId="security"
           className="security"
         />
 
         <ToolTile 
           title="Scan & OCR" 
-          description="Capture paper and extract text."
-          icon={<ScanLine size={24} strokeWidth={2.5} />}
+          description="Capture paper and make it searchable."
+          icon={<ScanLine size={20} strokeWidth={2.5} />}
           toolId="scan"
           className="scan"
         />
 
         <ToolTile 
           title="Repair" 
-          description="Fix corrupted documents and metadata."
-          icon={<Wrench size={24} strokeWidth={2.5} />}
+          description="Fix corrupted PDFs and clean metadata."
+          icon={<Wrench size={20} strokeWidth={2.5} />}
           toolId="repair"
           className="repair"
         />

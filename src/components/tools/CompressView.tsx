@@ -161,11 +161,8 @@ export function CompressView() {
   return (
     <div className="toolWorkspace">
       <div className="workspace workspace-split-2">
-        <div style={{ display: 'flex', flexDirection: 'column' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
           <Queue files={files} activeId={activeId} />
-          <div style={{ display: 'flex', gap: 12, marginTop: 40, flexWrap: 'wrap', padding: '0 24px' }}>
-            <button className="secondary" onClick={() => startOver()}>Clear files</button>
-          </div>
         </div>
         <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', width: '100%', padding: '40px' }}>
           <div style={{ width: '100%', maxWidth: '400px', background: 'var(--bg-surface)', border: '1px solid var(--border-color)', borderRadius: 'var(--radius)', overflow: 'hidden' }}>
@@ -175,6 +172,8 @@ export function CompressView() {
       </div>
       <footer className="toolFooter" style={{ justifyContent: 'center' }}>
         <div className="footerActions" style={{ width: '100%', justifyContent: 'center' }}>
+          <button className="secondary" onClick={() => { startOver(); setTool('dashboard') }}>Back to Home</button>
+          <button className="secondary" onClick={startOver}>Clear files</button>
           <button className="primary" onClick={processAll} disabled={working}>
             {working ? <LoaderCircle className="spin" /> : <Minimize2 />}
             {working ? 'Compressing…' : 'Compress PDFs'}

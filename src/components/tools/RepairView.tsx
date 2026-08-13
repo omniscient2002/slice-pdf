@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
 import JSZip from 'jszip'
-import { Download, FilePlus2, LoaderCircle, Wrench, X } from 'lucide-react'
+import { Download, FilePlus2, LoaderCircle, Wrench, X, Check } from 'lucide-react'
 import { toast } from 'sonner'
 import { download } from '../../services/fileHelpers'
 import { repairPdf } from '../../services/pdfRepair'
@@ -54,6 +54,28 @@ export function RepairView() {
     reset()
   }
 
+  if (results.length > 0) {
+    return (
+      <div className="toolEmptyState">
+        <div className="toolHero">
+          <div className="success-icon-container">
+            <Check size={32} className="success-tick" />
+          </div>
+          <h2>Repair Complete!</h2>
+          <p>Your PDFs have been successfully repaired.</p>
+          <div style={{ display: 'flex', gap: 12, justifyContent: 'center', marginTop: 32, flexWrap: 'wrap' }}>
+            <button className="secondary" onClick={() => setResults([])}>← Back to Editor</button>
+            <button className="secondary" onClick={() => { setTool('dashboard') }}>Back to Home</button>
+            <button className="secondary" onClick={() => { setResults([]); startOver(); }}>Repair Another</button>
+            <button className="primary" onClick={downloadAll}>
+              <Download size={18} style={{ marginRight: 8 }} /> Download
+            </button>
+          </div>
+        </div>
+      </div>
+    )
+  }
+
   if (!files.length) return (
     <div className="toolEmptyState">
       <div className="toolHero">
@@ -74,43 +96,12 @@ export function RepairView() {
         <div className="footerActions" style={{ width: '100%', justifyContent: 'center' }}>
           <button className="secondary" onClick={() => { startOver(); setTool('dashboard') }}>Back to Home</button>
           <button className="secondary" onClick={startOver}>Clear files</button>
-          <button className="secondary" onClick={downloadAll} disabled={!results.length}>
-            <Download /> Download
-          </button>
           <button className="primary" onClick={processAll} disabled={working}>
             {working ? <LoaderCircle className="spin" /> : <Wrench />}
             {working ? 'Repairing…' : 'Repair PDFs'}
           </button>
         </div>
       </footer>
-
-      {current && resultsOpen && currentResults.length > 0 && (
-        <section className="results">
-          <div className="resultsHeader">
-            <div>
-              <span className="eyebrow">READY TO DOWNLOAD</span>
-              <h2>Output for {current.name}</h2>
-            </div>
-            <button className="closeResults" onClick={() => setResultsOpen(false)} aria-label="Close downloads">
-              <X />
-            </button>
-          </div>
-          {currentResults.map((result) => (
-            <button key={result.id} onClick={() => download(result.name, result.bytes)}>
-              <FilePlus2 />
-              <span>
-                {result.name}
-              </span>
-              <Download />
-            </button>
-          ))}
-        </section>
-      )}
-      {current && !resultsOpen && currentResults.length > 0 && (
-        <button className="downloadsTab" onClick={() => setResultsOpen(true)}>
-          <Download /> Downloads ({currentResults.length})
-        </button>
-      )}
     </div>
   )
 }
