@@ -40,7 +40,9 @@ function CompressOptions({
               padding: '16px', borderRadius: 'var(--radius)',
               background: level === opt.id ? 'var(--bg-elevated)' : 'transparent',
               border: level === opt.id ? '2px solid var(--accent-primary)' : '2px solid var(--border-color)',
-              transition: 'all 0.2s ease'
+              boxShadow: level === opt.id ? '0 4px 16px rgba(0,0,0,0.2)' : 'none',
+              transform: level === opt.id ? 'scale(1.02)' : 'scale(1)',
+              transition: 'all 0.2s cubic-bezier(0.16, 1, 0.3, 1)'
             }}
           >
             <div style={{
