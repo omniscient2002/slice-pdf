@@ -216,13 +216,13 @@ input:focus-visible {
 
 /* Navigation */
 .main-header {
-  position: absolute;
-  top: 0;
+  position: relative;
   width: 100%;
   z-index: 10;
   display: flex;
   flex-direction: column;
-  background: transparent;
+  background: var(--bg-base);
+  border-bottom: 1px solid var(--border-color);
 }
 
 .header-top {
@@ -240,6 +240,10 @@ input:focus-visible {
 
 @media (min-width: 768px) {
   .main-header {
+    position: absolute;
+    top: 0;
+    background: transparent;
+    border-bottom: none;
     flex-direction: row;
     align-items: center;
     justify-content: space-between;
