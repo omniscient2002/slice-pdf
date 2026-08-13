@@ -306,7 +306,7 @@ export function BatchScanCompressView() {
                             stagedDocs: stagedDocs.map(d => d.id === doc.id ? { ...d, targetKb: newKb } : d)
                           })
                         }}
-                        style={{ width: 60, background: 'transparent', border: 'none', color: '#fff', fontSize: 16, outline: 'none', textAlign: 'right' }}
+                        style={{ width: 60, background: 'transparent', border: 'none', color: 'var(--text-primary)', fontSize: 16, outline: 'none', textAlign: 'right' }}
                       />
                       <span style={{ color: 'var(--text-muted)' }}>KB</span>
                     </div>
