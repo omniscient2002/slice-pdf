@@ -188,7 +188,7 @@ export function BatchScanCompressView() {
           </div>
 
           {/* Camera Feed */}
-          <div style={{ flex: 1, position: 'relative' }}>
+          <div style={{ flex: 1, position: 'relative', minHeight: 0 }}>
             {stream ? (
               <video 
                 ref={videoRef} autoPlay playsInline muted
@@ -204,7 +204,7 @@ export function BatchScanCompressView() {
           </div>
 
           {/* Bottom Controls */}
-          <div style={{ padding: '24px 16px', background: '#111', display: 'flex', flexDirection: 'column', gap: 16 }}>
+          <div style={{ padding: '24px 16px', background: '#111', display: 'flex', flexDirection: 'column', gap: 16, flexShrink: 0 }}>
             {/* Current Doc Pages */}
             {currentPages.length > 0 && (
               <div style={{ display: 'flex', gap: 8, overflowX: 'auto', paddingBottom: 8 }}>
