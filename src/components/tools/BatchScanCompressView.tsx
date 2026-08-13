@@ -175,8 +175,8 @@ export function BatchScanCompressView() {
 
   if (stage === 'CAPTURE') {
     return (
-      <div className="workspace" style={{ padding: 0, height: '100dvh', background: '#000' }}>
-        <div style={{ position: 'relative', flex: 1, display: 'flex', flexDirection: 'column' }}>
+      <div className="toolWorkspace" style={{ background: '#000' }}>
+        <div className="workspace" style={{ padding: 0, position: 'relative', display: 'flex', flexDirection: 'column' }}>
           {/* Header */}
           <div style={{ position: 'absolute', top: 0, left: 0, right: 0, padding: 16, zIndex: 10, display: 'flex', justifyContent: 'space-between' }}>
             <button className="secondary" onClick={() => setTool('dashboard')} style={{ background: 'rgba(0,0,0,0.5)', color: '#fff', border: 'none' }}>
@@ -256,10 +256,11 @@ export function BatchScanCompressView() {
 
   if (stage === 'COMPRESSING') {
     return (
-      <div className="workspace" style={{ padding: '24px 5%', maxWidth: 800, margin: '0 auto' }}>
-        {compressProgress === 0 ? (
-          <div>
-            <h2 style={{ marginBottom: 8 }}>Target Compression</h2>
+      <div className="toolWorkspace">
+        <div className="workspace" style={{ padding: '24px 5%', maxWidth: 800, margin: '0 auto' }}>
+          {compressProgress === 0 ? (
+            <div>
+              <h2 style={{ marginBottom: 8 }}>Target Compression</h2>
             <p style={{ color: 'var(--text-secondary)', marginBottom: 24 }}>
               You have {stagedDocs.length} document{stagedDocs.length !== 1 ? 's' : ''} staged. Set the maximum file size you want for each.
             </p>
@@ -296,18 +297,20 @@ export function BatchScanCompressView() {
             <div style={{ width: 300, height: 8, background: 'var(--bg-surface)', borderRadius: 4, overflow: 'hidden' }}>
               <div style={{ width: `${compressProgress}%`, height: '100%', background: 'var(--color-accent)', transition: 'width 0.3s' }} />
             </div>
-            <p style={{ marginTop: 16, color: 'var(--text-secondary)' }}>{compressProgress}%</p>
-          </div>
-        )}
+              <p style={{ marginTop: 16, color: 'var(--text-secondary)' }}>{compressProgress}%</p>
+            </div>
+          )}
+        </div>
       </div>
     )
   }
 
   if (stage === 'RENAME_REVIEW') {
     return (
-      <div className="workspace" style={{ padding: '24px 5%', maxWidth: 800, margin: '0 auto' }}>
-        <h2 style={{ marginBottom: 24 }}>Review & Rename</h2>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+      <div className="toolWorkspace">
+        <div className="workspace" style={{ padding: '24px 5%', maxWidth: 800, margin: '0 auto' }}>
+          <h2 style={{ marginBottom: 24 }}>Review & Rename</h2>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
           {stagedDocs.map((doc) => (
             <RenameRow 
               key={doc.id}
@@ -318,20 +321,22 @@ export function BatchScanCompressView() {
           ))}
         </div>
         
-        <div style={{ marginTop: 32, display: 'flex', gap: 16, justifyContent: 'flex-end' }}>
-          <button className="primary" onClick={downloadAll}>
-            Package & Download ZIP
-          </button>
+          <div style={{ marginTop: 32, display: 'flex', gap: 16, justifyContent: 'flex-end' }}>
+            <button className="primary" onClick={downloadAll}>
+              Package & Download ZIP
+            </button>
+          </div>
         </div>
       </div>
     )
   }
 
   return (
-    <div className="workspace toolEmptyState">
-      <div className="toolHero">
-        <CheckCircle size={48} color="var(--color-accent)" style={{ marginBottom: 24 }} />
-        <h2>All Done!</h2>
+    <div className="toolWorkspace">
+      <div className="workspace toolEmptyState">
+        <div className="toolHero">
+          <CheckCircle size={48} color="var(--color-accent)" style={{ marginBottom: 24 }} />
+          <h2>All Done!</h2>
         <p>Your documents have been compressed and packaged.</p>
         <div style={{ marginTop: 32, display: 'flex', gap: 16, justifyContent: 'center' }}>
           <button className="primary" onClick={() => setTool('dashboard')}>Back to Home</button>
@@ -340,6 +345,7 @@ export function BatchScanCompressView() {
             setStage('CAPTURE')
           }}>Scan More</button>
         </div>
+      </div>
       </div>
     </div>
   )
