@@ -247,28 +247,50 @@ export function BatchScanCompressView() {
       <div className="workspace" style={{ padding: '24px 5%', maxWidth: 800, margin: '0 auto' }}>
         <h2 style={{ marginBottom: 24 }}>Review & Rename</h2>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-          {stagedDocs.map((doc, i) => (
-            <div key={doc.id} style={{ display: 'flex', gap: 16, background: 'var(--bg-surface)', padding: 16, borderRadius: 12, alignItems: 'center' }}>
-              <img src={doc.imageUrls[0]} style={{ width: 40, height: 40, objectFit: 'cover', borderRadius: 8 }} />
-              <div style={{ flex: 1 }}>
-                <input 
-                  type="text" 
-                  value={doc.finalName}
-                  onChange={e => setStagedDocs(prev => prev.map(d => d.id === doc.id ? { ...d, finalName: e.target.value } : d))}
-                  style={{ background: 'transparent', border: 'none', color: 'var(--text-primary)', fontSize: 16, outline: 'none', width: '100%', marginBottom: 4 }}
-                />
-                <div style={{ fontSize: 12, color: 'var(--color-accent)' }}>
-                  {(doc.finalSize! / 1024).toFixed(1)} KB
+          {stagedDocs.map((doc, i) => {
+            // Create a preview URL for the generated PDF
+            const previewUrl = doc.pdfBytes ? URL.createObjectURL(new Blob([doc.pdfBytes], { type: 'application/pdf' })) : ''
+            
+            return (
+              <div key={doc.id} style={{ display: 'flex', gap: 16, background: 'var(--bg-surface)', padding: 16, borderRadius: 12, alignItems: 'center' }}>
+                <button 
+                  onClick={() => { if (previewUrl) window.open(previewUrl, '_blank') }}
+                  style={{ position: 'relative', width: 48, height: 60, borderRadius: 8, overflow: 'hidden', border: '2px solid var(--border-color)', padding: 0 }}
+                  title="Click to preview PDF"
+                >
+                  {doc.imageUrls && doc.imageUrls.length > 0 ? (
+                    <img src={doc.imageUrls[0]} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                  ) : (
+                    <div style={{ width: '100%', height: '100%', background: '#fff' }} />
+                  )}
+                  <div style={{ position: 'absolute', inset: 0, display: 'grid', placeItems: 'center', background: 'rgba(0,0,0,0.3)' }}>
+                    <span style={{ color: '#fff', fontSize: 10, fontWeight: 'bold' }}>PREVIEW</span>
+                  </div>
+                </button>
+                <div style={{ flex: 1 }}>
+                  <input 
+                    type="text" 
+                    value={doc.finalName}
+                    onChange={e => {
+                      const val = e.target.value
+                      setStagedDocs(prev => prev.map(d => d.id === doc.id ? { ...d, finalName: val } : d))
+                    }}
+                    style={{ background: 'rgba(255,255,255,0.05)', border: '1px solid var(--border-subtle)', padding: '8px 12px', borderRadius: 6, color: 'var(--text-primary)', fontSize: 16, outline: 'none', width: '100%', marginBottom: 8 }}
+                    placeholder="Document Name"
+                  />
+                  <div style={{ fontSize: 13, color: 'var(--color-accent)', fontWeight: 500 }}>
+                    {(doc.finalSize! / 1024).toFixed(1)} KB
+                  </div>
                 </div>
+                <button 
+                  onClick={() => setStagedDocs(prev => prev.filter(d => d.id !== doc.id))}
+                  style={{ color: 'var(--color-danger)', padding: 8 }}
+                >
+                  <Trash2 size={20} />
+                </button>
               </div>
-              <button 
-                onClick={() => setStagedDocs(prev => prev.filter(d => d.id !== doc.id))}
-                style={{ color: 'var(--color-danger)' }}
-              >
-                <Trash2 size={20} />
-              </button>
-            </div>
-          ))}
+            )
+          })}
         </div>
         
         <div style={{ marginTop: 32, display: 'flex', gap: 16, justifyContent: 'flex-end' }}>
