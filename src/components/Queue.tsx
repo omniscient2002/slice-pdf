@@ -1,11 +1,10 @@
 import { useState } from 'react'
-import { FileText, X, GripVertical, Camera, Download } from 'lucide-react'
+import { FileText, X, GripVertical, Download } from 'lucide-react'
 import { toast } from 'sonner'
 import JSZip from 'jszip'
 import { usePdfStore } from '../store'
 import { forgetPreview } from '../PagePreview'
 import { Upload } from './Upload'
-import { ScanCombineModal } from './tools/ScanCombineModal'
 import { download } from '../services/fileHelpers'
 import type { PdfFile } from '../types'
 import { motion, AnimatePresence } from 'framer-motion'
@@ -66,7 +65,6 @@ function SortableQueueItem({ file, activeId }: { file: PdfFile; activeId: string
 
 export function Queue({ files, activeId }: { files: PdfFile[]; activeId: string | null }) {
   const { reorderFiles, setTool } = usePdfStore()
-  const [showScanModal, setShowScanModal] = useState(false)
   
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
@@ -131,18 +129,10 @@ export function Queue({ files, activeId }: { files: PdfFile[]; activeId: string 
           <div style={{ marginTop: 14, display: 'flex', gap: 8, flexDirection: 'column' }}>
             <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
               <div style={{ flex: 1, minWidth: '100%' }}><Upload compact /></div>
-              <button 
-                className="uploadCompact" 
-                onClick={() => setShowScanModal(true)} 
-                style={{ cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 6, justifyContent: 'center', padding: '16px', minWidth: '100%' }}
-              >
-                <Camera size={16} /> Scan & Combine
-              </button>
             </div>
           </div>
         </motion.div>
       )}
-      {showScanModal && <ScanCombineModal onClose={() => setShowScanModal(false)} />}
     </aside>
   )
 }
