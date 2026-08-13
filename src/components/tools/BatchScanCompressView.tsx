@@ -176,7 +176,7 @@ export function BatchScanCompressView() {
 
   if (stage === 'CAPTURE') {
     return (
-      <div style={{ background: '#000', position: 'fixed', inset: 0, zIndex: 100, display: 'flex', flexDirection: 'column' }}>
+      <div style={{ background: '#000', position: 'fixed', inset: 0, zIndex: 100, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
         {/* Header */}
           <div style={{ position: 'absolute', top: 0, left: 0, right: 0, padding: 16, zIndex: 10, display: 'flex', justifyContent: 'space-between' }}>
             <button onClick={() => setTool('dashboard')} style={{ background: 'rgba(0,0,0,0.5)', color: '#fff', border: 'none', width: 40, height: 40, borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}>
@@ -204,7 +204,7 @@ export function BatchScanCompressView() {
           </div>
 
           {/* Bottom Controls */}
-          <div style={{ padding: '24px 16px', background: '#111', display: 'flex', flexDirection: 'column', gap: 16, flexShrink: 0 }}>
+          <div style={{ padding: '24px 16px 48px 16px', background: '#111', display: 'flex', flexDirection: 'column', gap: 16, flexShrink: 0 }}>
             {/* Current Doc Pages */}
             {currentPages.length > 0 && (
               <div style={{ display: 'flex', gap: 8, overflowX: 'auto', paddingBottom: 8 }}>
