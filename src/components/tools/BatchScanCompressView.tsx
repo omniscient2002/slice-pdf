@@ -18,11 +18,13 @@ interface StagedDoc {
 function RenameRow({ 
   doc, 
   onRename, 
-  onDelete 
+  onDelete,
+  onEnterPress
 }: { 
   doc: StagedDoc, 
   onRename: (val: string) => void, 
-  onDelete: () => void 
+  onDelete: () => void,
+  onEnterPress: () => void
 }) {
   const [localName, setLocalName] = useState(doc.finalName)
   
@@ -55,10 +57,17 @@ function RenameRow({
       </button>
       <div style={{ flex: 1 }}>
         <input 
+          className="rename-input"
           type="text" 
           value={localName}
           onChange={e => setLocalName(e.target.value)}
           onBlur={() => onRename(localName)}
+          onKeyDown={e => {
+            if (e.key === 'Enter') {
+              onRename(localName)
+              onEnterPress()
+            }
+          }}
           style={{ background: 'rgba(255,255,255,0.05)', border: '1px solid var(--border-subtle)', padding: '8px 12px', borderRadius: 6, color: 'var(--text-primary)', fontSize: 16, outline: 'none', width: '100%', marginBottom: 8 }}
           placeholder="Document Name"
         />
@@ -258,11 +267,11 @@ export function BatchScanCompressView() {
         <div style={{ padding: '100px 5% 24px', maxWidth: 800, margin: '0 auto', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
           {compressProgress === 0 ? (
             <div style={{ width: '100%' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 16, marginBottom: 8 }}>
-                <button className="secondary" onClick={() => setStage('CAPTURE')} style={{ padding: '8px 12px' }}>
-                  ← Back
+              <div style={{ display: 'flex', alignItems: 'center', gap: 16, marginBottom: 8, flexWrap: 'wrap' }}>
+                <button className="secondary" onClick={() => setStage('CAPTURE')} style={{ padding: '8px 12px', fontSize: 13 }}>
+                  ← Camera
                 </button>
-                <h2 style={{ margin: 0 }}>Target Compression</h2>
+                <h2 style={{ margin: 0, marginLeft: 'auto' }}>Target Compression</h2>
               </div>
             <p style={{ color: 'var(--text-secondary)', marginBottom: 24 }}>
               You have {stagedDocs.length} document{stagedDocs.length !== 1 ? 's' : ''} staged. Set the maximum file size you want for each.
@@ -312,22 +321,29 @@ export function BatchScanCompressView() {
     return (
       <div style={{ width: '100%', minHeight: '100dvh', background: 'var(--bg-base)' }}>
         <div style={{ padding: '100px 5% 24px', maxWidth: 800, margin: '0 auto' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 16, marginBottom: 24 }}>
-            <button className="secondary" onClick={() => { setCompressProgress(0); setStage('COMPRESSING') }} style={{ padding: '8px 12px' }}>
-              ← Back
+          <div style={{ display: 'flex', alignItems: 'center', gap: 16, marginBottom: 24, flexWrap: 'wrap' }}>
+            <button className="secondary" onClick={() => setStage('CAPTURE')} style={{ padding: '8px 12px', fontSize: 13 }}>
+              ← Camera
             </button>
-            <h2 style={{ margin: 0 }}>Review & Rename</h2>
+            <button className="secondary" onClick={() => { setCompressProgress(0); setStage('COMPRESSING') }} style={{ padding: '8px 12px', fontSize: 13 }}>
+              ← Settings
+            </button>
+            <h2 style={{ margin: 0, marginLeft: 'auto' }}>Review & Rename</h2>
           </div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-          {stagedDocs.map((doc) => (
+          {stagedDocs.map((doc, i) => (
             <RenameRow 
               key={doc.id}
               doc={doc}
               onRename={(val) => setStagedDocs(prev => prev.map(d => d.id === doc.id ? { ...d, finalName: val } : d))}
               onDelete={() => setStagedDocs(prev => prev.filter(d => d.id !== doc.id))}
+              onEnterPress={() => {
+                const inputs = document.querySelectorAll<HTMLInputElement>('.rename-input')
+                if (inputs[i + 1]) inputs[i + 1].focus()
+              }}
             />
           ))}
-        </div>
+          </div>
         
           <div style={{ marginTop: 32, display: 'flex', gap: 16, justifyContent: 'flex-end' }}>
             <button className="primary" onClick={downloadAll}>
