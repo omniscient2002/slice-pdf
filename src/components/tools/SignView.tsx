@@ -2,7 +2,7 @@ import { useState, useRef } from 'react'
 import { Download, PenTool, Eraser, LoaderCircle, Check, FileCheck } from 'lucide-react'
 import { toast } from 'sonner'
 import { flattenForm, signPdf } from '../../services/pdfForms'
-import { download } from '../../pdf'
+import { download } from '../../services/fileHelpers'
 import { usePdfStore } from '../../store'
 import { Upload } from '../Upload'
 import { PagePreview } from '../../PagePreview'
@@ -104,8 +104,8 @@ export function SignView() {
           <p>Your PDF has been processed.</p>
           <div style={{ display: 'flex', gap: 12, justifyContent: 'center', marginTop: 32 }}>
             <button className="secondary" onClick={() => setResult(null)}>← Back to Editor</button>
-            <button className="secondary" onClick={() => { reset(); setTool('dashboard') }}>Back to Home</button>
-            <button className="secondary" onClick={() => { reset(); setResult(null) }}>Start Over</button>
+            <button className="secondary" onClick={() => { setTool('dashboard') }}>Back to Home</button>
+            <button className="secondary" onClick={() => { setResult(null) }}>Start Over</button>
             <button className="primary" onClick={() => download(result.name, result.bytes, result.type)}>
               <Download size={18} style={{ marginRight: 8 }} /> Download PDF
             </button>

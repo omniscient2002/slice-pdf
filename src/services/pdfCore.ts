@@ -1,5 +1,24 @@
 import { PDFDocument, degrees } from 'pdf-lib'
-import type { PdfFile, ProcessedOutput } from '../types'
+import type { PdfFile, ProcessedOutput, SplitResult } from '../types'
+
+/**
+ * Splits a PDF file based on page boundary points.
+ */
+export async function splitPdf(item: PdfFile, points: number[], progress?: (value: number) => void): Promise<SplitResult[]> {
+  const source = await PDFDocument.load(await item.file.arrayBuffer())
+  const boundaries = [0, ...points, item.pages]
+  const results: SplitResult[] = []
+  for (let index = 0; index < boundaries.length - 1; index += 1) {
+    const start = boundaries[index] + 1; const end = boundaries[index + 1]
+    const output = await PDFDocument.create()
+    const copiedPages = await output.copyPages(source, Array.from({ length: end - start + 1 }, (_, page) => page + start - 1))
+    copiedPages.forEach((page) => output.addPage(page))
+    results.push({ id: crypto.randomUUID(), fileId: item.id, name: `${item.name.replace(/\.pdf$/i, '')}_pages_${start}-${end}.pdf`, start, end, bytes: await output.save() })
+    progress?.((index + 1) / (boundaries.length - 1))
+  }
+  return results
+}
+
 
 /**
  * Merges multiple PDFs into a single PDF.

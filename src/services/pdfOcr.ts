@@ -1,5 +1,3 @@
-import { createWorker } from 'tesseract.js'
-import { PDFDocument, rgb } from 'pdf-lib'
 import type { ProcessedOutput, ScannedPage } from '../types'
 
 export async function performOcr(
@@ -7,6 +5,9 @@ export async function performOcr(
   language: string = 'eng',
   progressCb?: (status: string, p: number) => void
 ): Promise<ProcessedOutput> {
+  const { createWorker } = await import('tesseract.js')
+  const { PDFDocument, rgb } = await import('pdf-lib')
+
   const worker = await createWorker(language, 1, {
     logger: (m: any) => {
       if (progressCb && m.status === 'recognizing text') {
@@ -40,7 +41,6 @@ export async function performOcr(
       // Calculate coordinates (Tesseract Y is from top, PDF-lib Y is from bottom)
       const x = bbox.x0
       const y = image.height - bbox.y1
-      const width = bbox.x1 - bbox.x0
       const height = bbox.y1 - bbox.y0
       
       // We make the text completely transparent

@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Download, Type, Hash, LoaderCircle, Check } from 'lucide-react'
 import { toast } from 'sonner'
 import { addWatermark, addPageNumbers } from '../../services/pdfFormat'
-import { download } from '../../pdf'
+import { download } from '../../services/fileHelpers'
 import { usePdfStore } from '../../store'
 import { Upload } from '../Upload'
 
@@ -47,8 +47,8 @@ export function StampsView() {
           <p>Your PDF has been successfully processed.</p>
           <div style={{ display: 'flex', gap: 12, justifyContent: 'center', marginTop: 32 }}>
             <button className="secondary" onClick={() => setResult(null)}>← Back to Editor</button>
-            <button className="secondary" onClick={() => { reset(); setTool('dashboard') }}>Back to Home</button>
-            <button className="secondary" onClick={() => { reset(); setResult(null) }}>Process Another</button>
+            <button className="secondary" onClick={() => { setTool('dashboard') }}>Back to Home</button>
+            <button className="secondary" onClick={() => { setResult(null) }}>Process Another</button>
             <button className="primary" onClick={() => download(result.name, result.bytes, result.type)}>
               <Download size={18} style={{ marginRight: 8 }} /> Download PDF
             </button>

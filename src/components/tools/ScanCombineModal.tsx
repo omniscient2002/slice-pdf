@@ -5,7 +5,7 @@ import { PDFDocument } from 'pdf-lib'
 import { applyFilterToImage, FilterType } from '../../services/pdfScan'
 import { usePdfStore } from '../../store'
 import type { ScannedPage } from '../../types'
-import { readPdf } from '../../pdf'
+import { readPdf } from '../../services/fileHelpers'
 
 export function ScanCombineModal({ onClose }: { onClose: () => void }) {
   const { files, activeId, updateFile } = usePdfStore()

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, RefObject } from 'react'
-import { CropOptions } from '../../utils/pdfCrop'
+import { CropOptions } from '../../services/pdfCrop'
 import { PagePreview } from '../../PagePreview'
 import type { PdfFile } from '../../types'
 import { motion } from 'framer-motion'

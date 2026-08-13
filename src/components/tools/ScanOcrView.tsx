@@ -3,7 +3,7 @@ import { Camera, Download, LoaderCircle, Check, Settings2, Trash2 } from 'lucide
 import { toast } from 'sonner'
 import { performOcr } from '../../services/pdfOcr'
 import { applyFilterToImage, FilterType } from '../../services/pdfScan'
-import { download } from '../../pdf'
+import { download } from '../../services/fileHelpers'
 import { usePdfStore } from '../../store'
 import type { ScannedPage } from '../../types'
 
@@ -96,8 +96,8 @@ export function ScanOcrView() {
           <p>Your searchable PDF is ready. Text has been extracted and overlaid.</p>
           <div style={{ display: 'flex', gap: 12, justifyContent: 'center', marginTop: 32 }}>
             <button className="secondary" onClick={() => setResult(null)}>← Back to Editor</button>
-            <button className="secondary" onClick={() => { reset(); setTool('dashboard') }}>Back to Home</button>
-            <button className="secondary" onClick={() => { reset(); setResult(null); setPages([]) }}>Scan Another</button>
+            <button className="secondary" onClick={() => { setTool('dashboard') }}>Back to Home</button>
+            <button className="secondary" onClick={() => { setResult(null); setPages([]) }}>Scan Another</button>
             <button className="primary" onClick={() => download(result.name, result.bytes, result.type)}>
               <Download size={18} style={{ marginRight: 8 }} /> Download Searchable PDF
             </button>

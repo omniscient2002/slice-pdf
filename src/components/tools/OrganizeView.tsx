@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react'
 import { Download, ArrowLeftRight, LoaderCircle, Check, RotateCw, Copy, Trash2 } from 'lucide-react'
 import { toast } from 'sonner'
 import { organizePdf } from '../../services/pdfCore'
-import { download } from '../../pdf'
+import { download } from '../../services/fileHelpers'
 import { usePdfStore } from '../../store'
 import { Upload } from '../Upload'
 import { PagePreview } from '../../PagePreview'
@@ -30,7 +30,7 @@ function SortablePageItem({
   onRemove: (id: string) => void
 }) {
   const { attributes, listeners, setNodeRef, transform, transition } = useSortable({ id: page.id })
-  const style = { transform: CSS.Transform.toString(transform), transition }
+  const style = { transform: CSS.Transform.toString(transform), transition, touchAction: 'none' as const }
 
   return (
     <div ref={setNodeRef} style={style} {...attributes} {...listeners} className="organizePageWrap">
@@ -69,7 +69,7 @@ export function OrganizeView() {
 
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
-    useSensor(TouchSensor, { activationConstraint: { delay: 200, tolerance: 5 } }),
+    useSensor(TouchSensor, { activationConstraint: { distance: 5 } }),
     useSensor(KeyboardSensor)
   )
 
@@ -133,8 +133,8 @@ export function OrganizeView() {
           <p>Your PDF has been successfully organized, rotated, and filtered.</p>
           <div style={{ display: 'flex', gap: 12, justifyContent: 'center', marginTop: 32 }}>
             <button className="secondary" onClick={() => setResult(null)}>← Back to Editor</button>
-            <button className="secondary" onClick={() => { reset(); setTool('dashboard') }}>Back to Home</button>
-            <button className="secondary" onClick={() => { reset(); setResult(null); setPages([]) }}>Start Over</button>
+            <button className="secondary" onClick={() => { setTool('dashboard') }}>Back to Home</button>
+            <button className="secondary" onClick={() => { setResult(null); setPages([]) }}>Start Over</button>
             <button className="primary" onClick={() => download(result.name, result.bytes)}>
               <Download size={18} style={{ marginRight: 8 }} /> Download PDF
             </button>
@@ -186,7 +186,7 @@ export function OrganizeView() {
         
         <div style={{ display: 'flex', gap: 12, marginTop: 40, flexWrap: 'wrap', justifyContent: 'center' }}>
           <Upload compact />
-          <button className="secondary" onClick={() => { reset(); setPages([]) }}>Clear file</button>
+          <button className="secondary" onClick={() => { setPages([]) }}>Clear file</button>
         </div>
       </div>
 

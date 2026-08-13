@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react'
 import { Download, Files as MergeIcon, LoaderCircle, Check, X } from 'lucide-react'
 import { toast } from 'sonner'
 import { mergePdfs } from '../../services/pdfCore'
-import { download } from '../../pdf'
+import { download } from '../../services/fileHelpers'
 import { usePdfStore } from '../../store'
 import { Upload } from '../Upload'
 import { SortableContext, verticalListSortingStrategy, useSortable } from '@dnd-kit/sortable'
@@ -53,7 +53,7 @@ export function MergeView() {
 
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
-    useSensor(TouchSensor, { activationConstraint: { delay: 200, tolerance: 5 } }),
+    useSensor(TouchSensor, { activationConstraint: { distance: 5 } }),
     useSensor(KeyboardSensor)
   )
 
@@ -103,8 +103,8 @@ export function MergeView() {
           <p>Your PDFs have been successfully merged into a single document.</p>
           <div style={{ display: 'flex', gap: 12, justifyContent: 'center', marginTop: 32 }}>
             <button className="secondary" onClick={() => setResult(null)}>← Back to Editor</button>
-            <button className="secondary" onClick={() => { reset(); setTool('dashboard') }}>Back to Home</button>
-            <button className="secondary" onClick={() => { reset(); setResult(null); setFileOrder([]) }}>Start Over</button>
+            <button className="secondary" onClick={() => { setTool('dashboard') }}>Back to Home</button>
+            <button className="secondary" onClick={() => { setResult(null); setFileOrder([]) }}>Start Over</button>
             <button className="primary" onClick={() => download(result.name, result.bytes)}>
               <Download size={18} style={{ marginRight: 8 }} /> Download PDF
             </button>
@@ -151,7 +151,7 @@ export function MergeView() {
              <Upload compact />
           </div>
           <div style={{ display: 'flex', gap: 12, marginTop: 40, flexWrap: 'wrap', justifyContent: 'center' }}>
-            <button className="secondary" onClick={() => { reset(); setFileOrder([]) }}>Clear files</button>
+            <button className="secondary" onClick={() => { setFileOrder([]) }}>Clear files</button>
           </div>
         </div>
       </div>

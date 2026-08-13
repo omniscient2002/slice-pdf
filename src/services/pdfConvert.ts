@@ -1,16 +1,4 @@
-import { PDFDocument } from 'pdf-lib'
-import * as pdfjsLib from 'pdfjs-dist'
-import JSZip from 'jszip'
-import { Document, Paragraph, TextRun, Packer } from 'docx'
-import * as mammoth from 'mammoth'
-import * as XLSX from 'xlsx'
-import PptxGenJS from 'pptxgenjs'
 import type { PdfFile, ProcessedOutput } from '../types'
-
-pdfjsLib.GlobalWorkerOptions.workerSrc = new URL(
-  'pdfjs-dist/build/pdf.worker.min.mjs',
-  import.meta.url
-).toString()
 
 export type ConversionType = 
   | 'pdf_to_word' | 'word_to_pdf' 
@@ -18,6 +6,17 @@ export type ConversionType =
   | 'pdf_to_ppt' | 'ppt_to_pdf'
   | 'pdf_to_jpg' | 'jpg_to_pdf'
   | 'pdf_to_html' | 'pdf_to_text'
+
+async function getPdfJs() {
+  const pdfjsLib = await import('pdfjs-dist')
+  if (!pdfjsLib.GlobalWorkerOptions.workerSrc) {
+    pdfjsLib.GlobalWorkerOptions.workerSrc = new URL(
+      'pdfjs-dist/build/pdf.worker.min.mjs',
+      import.meta.url
+    ).toString()
+  }
+  return pdfjsLib
+}
 
 export async function convertDocument(
   file: PdfFile | File, 
@@ -55,6 +54,7 @@ export async function convertDocument(
 // PDF -> Text
 // ---------------------------------------------------------
 async function pdfToText(file: File, baseName: string, progress?: (v: number) => void): Promise<ProcessedOutput> {
+  const pdfjsLib = await getPdfJs()
   const arrayBuffer = await file.arrayBuffer()
   const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise
   let fullText = ''
@@ -75,6 +75,7 @@ async function pdfToText(file: File, baseName: string, progress?: (v: number) =>
 // PDF -> Images (JPG)
 // ---------------------------------------------------------
 async function pdfToImages(file: File, baseName: string, progress?: (v: number) => void): Promise<ProcessedOutput[]> {
+  const pdfjsLib = await getPdfJs()
   const arrayBuffer = await file.arrayBuffer()
   const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise
   const outputs: ProcessedOutput[] = []
@@ -112,6 +113,7 @@ async function pdfToImages(file: File, baseName: string, progress?: (v: number) 
 // Image -> PDF
 // ---------------------------------------------------------
 async function imageToPdf(file: File, baseName: string): Promise<ProcessedOutput> {
+  const { PDFDocument } = await import('pdf-lib')
   const pdf = await PDFDocument.create()
   const arrayBuffer = await file.arrayBuffer()
   let image
@@ -136,15 +138,16 @@ async function imageToPdf(file: File, baseName: string): Promise<ProcessedOutput
 // PDF -> Word
 // ---------------------------------------------------------
 async function pdfToWord(file: File, baseName: string, progress?: (v: number) => void): Promise<ProcessedOutput> {
+  const pdfjsLib = await getPdfJs()
+  const { Document, Paragraph, TextRun, Packer } = await import('docx')
   const arrayBuffer = await file.arrayBuffer()
   const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise
-  const paragraphs: Paragraph[] = []
+  const paragraphs: any[] = []
   
   for (let i = 1; i <= pdf.numPages; i++) {
     const page = await pdf.getPage(i)
     const textContent = await page.getTextContent()
     
-    // Very basic layout extraction (clustering by Y roughly)
     let currentY: number | null = null
     let currentLine: string[] = []
     
@@ -163,7 +166,6 @@ async function pdfToWord(file: File, baseName: string, progress?: (v: number) =>
     }
     
     if (i < pdf.numPages) {
-      // Add page break
       paragraphs.push(new Paragraph({ pageBreakBefore: true }))
     }
     if (progress) progress(i / pdf.numPages)
@@ -184,16 +186,16 @@ async function pdfToWord(file: File, baseName: string, progress?: (v: number) =>
 // Word -> PDF
 // ---------------------------------------------------------
 async function wordToPdf(file: File, baseName: string, progress?: (v: number) => void): Promise<ProcessedOutput> {
+  const mammoth = await import('mammoth')
+  const { PDFDocument } = await import('pdf-lib')
   const arrayBuffer = await file.arrayBuffer()
   const result = await mammoth.extractRawText({ arrayBuffer })
   const text = result.value
   
   const pdf = await PDFDocument.create()
-  // Basic rendering: one long string wrapped
   const page = pdf.addPage([595.28, 841.89]) // A4
   const { width, height } = page.getSize()
   
-  // Render text (very simplified, no complex styling)
   page.drawText(text.substring(0, 3000), { x: 50, y: height - 50, size: 12, maxWidth: width - 100 })
   
   if (progress) progress(1)
@@ -210,6 +212,8 @@ async function wordToPdf(file: File, baseName: string, progress?: (v: number) =>
 // PDF -> Excel
 // ---------------------------------------------------------
 async function pdfToExcel(file: File, baseName: string, progress?: (v: number) => void): Promise<ProcessedOutput> {
+  const pdfjsLib = await getPdfJs()
+  const XLSX = await import('xlsx')
   const arrayBuffer = await file.arrayBuffer()
   const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise
   
@@ -219,19 +223,18 @@ async function pdfToExcel(file: File, baseName: string, progress?: (v: number) =
     const page = await pdf.getPage(i)
     const textContent = await page.getTextContent()
     
-    // Group items by Y coordinate to form rows
     const rowsMap = new Map<number, any[]>()
     for (const item of textContent.items as any[]) {
-      const y = Math.round(item.transform[5] / 10) * 10 // cluster every 10 units
+      const y = Math.round(item.transform[5] / 10) * 10
       if (!rowsMap.has(y)) rowsMap.set(y, [])
       rowsMap.get(y)!.push({ str: item.str, x: item.transform[4] })
     }
     
-    const sortedY = Array.from(rowsMap.keys()).sort((a, b) => b - a) // top to bottom
+    const sortedY = Array.from(rowsMap.keys()).sort((a, b) => b - a)
     const aoa: any[][] = []
     
     for (const y of sortedY) {
-      const rowItems = rowsMap.get(y)!.sort((a, b) => a.x - b.x) // left to right
+      const rowItems = rowsMap.get(y)!.sort((a, b) => a.x - b.x)
       aoa.push(rowItems.map(it => it.str))
     }
     
@@ -253,6 +256,8 @@ async function pdfToExcel(file: File, baseName: string, progress?: (v: number) =
 // Excel -> PDF
 // ---------------------------------------------------------
 async function excelToPdf(file: File, baseName: string, progress?: (v: number) => void): Promise<ProcessedOutput> {
+  const XLSX = await import('xlsx')
+  const { PDFDocument } = await import('pdf-lib')
   const arrayBuffer = await file.arrayBuffer()
   const wb = XLSX.read(arrayBuffer, { type: 'array' })
   
@@ -280,6 +285,8 @@ async function excelToPdf(file: File, baseName: string, progress?: (v: number) =
 // PDF -> PPT
 // ---------------------------------------------------------
 async function pdfToPpt(file: File, baseName: string, progress?: (v: number) => void): Promise<ProcessedOutput> {
+  const pdfjsLib = await getPdfJs()
+  const PptxGenJS = (await import('pptxgenjs')).default
   const arrayBuffer = await file.arrayBuffer()
   const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise
   const pptx = new PptxGenJS()
@@ -315,6 +322,7 @@ async function pdfToPpt(file: File, baseName: string, progress?: (v: number) => 
 // PDF -> HTML
 // ---------------------------------------------------------
 async function pdfToHtml(file: File, baseName: string, progress?: (v: number) => void): Promise<ProcessedOutput> {
+  const pdfjsLib = await getPdfJs()
   const arrayBuffer = await file.arrayBuffer()
   const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise
   
@@ -336,7 +344,7 @@ async function pdfToHtml(file: File, baseName: string, progress?: (v: number) =>
     for (const item of textContent.items as any[]) {
       const transform = item.transform
       const x = transform[4]
-      const y = viewport.height - transform[5] - transform[0] // crude Y inversion
+      const y = viewport.height - transform[5] - transform[0]
       const fontSize = transform[0]
       html += `<span style="left:${x}px; top:${y}px; font-size:${fontSize}px; font-family:${item.fontName}">${item.str}</span>`
     }
@@ -354,3 +362,4 @@ async function pdfToHtml(file: File, baseName: string, progress?: (v: number) =>
     type: 'text/html'
   }
 }
+

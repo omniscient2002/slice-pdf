@@ -6,7 +6,7 @@ import { usePdfStore } from '../store'
 import { forgetPreview } from '../PagePreview'
 import { Upload } from './Upload'
 import { ScanCombineModal } from './tools/ScanCombineModal'
-import { download } from '../pdf'
+import { download } from '../services/fileHelpers'
 import type { PdfFile } from '../types'
 import { motion, AnimatePresence } from 'framer-motion'
 import { DndContext, closestCenter, KeyboardSensor, PointerSensor, TouchSensor, useSensor, useSensors, DragEndEvent } from '@dnd-kit/core'
@@ -38,7 +38,7 @@ function SortableQueueItem({ file, activeId }: { file: PdfFile; activeId: string
       style={style}
       className={`fileItem ${activeId === file.id ? 'selected' : ''}`}
     >
-      <div className="fileSelect" style={{ paddingLeft: 4, cursor: isDragging ? 'grabbing' : 'grab' }} {...attributes} {...listeners}>
+      <div className="fileSelect" style={{ paddingLeft: 4, cursor: isDragging ? 'grabbing' : 'grab', touchAction: 'none' }} {...attributes} {...listeners}>
         <div style={{ padding: '8px 4px', color: 'var(--text-muted)', display: 'flex', alignItems: 'center' }}>
           <GripVertical size={14} />
         </div>
@@ -70,7 +70,7 @@ export function Queue({ files, activeId }: { files: PdfFile[]; activeId: string 
   
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
-    useSensor(TouchSensor, { activationConstraint: { delay: 200, tolerance: 5 } }),
+    useSensor(TouchSensor, { activationConstraint: { distance: 5 } }),
     useSensor(KeyboardSensor)
   )
 

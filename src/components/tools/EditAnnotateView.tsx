@@ -2,7 +2,7 @@ import { useState, useRef } from 'react'
 import { Download, Type, Square, Circle, PenTool, Highlighter, LoaderCircle, Check, X } from 'lucide-react'
 import { toast } from 'sonner'
 import { applyAnnotations } from '../../services/pdfEdit'
-import { download, readPdf } from '../../pdf'
+import { download, readPdf } from '../../services/fileHelpers'
 import { usePdfStore } from '../../store'
 import { Upload } from '../Upload'
 import { Queue } from '../Queue'
@@ -149,8 +149,8 @@ export function EditAnnotateView() {
           <p>Your annotations have been flattened into the PDF.</p>
           <div style={{ display: 'flex', gap: 12, justifyContent: 'center', marginTop: 32 }}>
             <button className="secondary" onClick={() => setResult(null)}>← Back to Editor</button>
-            <button className="secondary" onClick={() => { reset(); setTool('dashboard') }}>Back to Home</button>
-            <button className="secondary" onClick={() => { reset(); setResult(null); setAnnotations([]) }}>Annotate Another</button>
+            <button className="secondary" onClick={() => { setTool('dashboard') }}>Back to Home</button>
+            <button className="secondary" onClick={() => { setResult(null); setAnnotations([]) }}>Annotate Another</button>
             <button className="primary" onClick={() => download(result.name, result.bytes, result.type)}>
               <Download size={18} style={{ marginRight: 8 }} /> Download PDF
             </button>

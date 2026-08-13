@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Download, FileType2, LoaderCircle, Check, ArrowRight } from 'lucide-react'
 import { toast } from 'sonner'
 import { convertDocument, ConversionType } from '../../services/pdfConvert'
-import { download } from '../../pdf'
+import { download } from '../../services/fileHelpers'
 import { usePdfStore } from '../../store'
 import { Upload } from '../Upload'
 import JSZip from 'jszip'
@@ -65,8 +65,8 @@ export function ConvertView() {
           <p>Your file has been successfully converted.</p>
           <div style={{ display: 'flex', gap: 12, justifyContent: 'center', marginTop: 32 }}>
             <button className="secondary" onClick={() => setResults([])}>← Back to Editor</button>
-            <button className="secondary" onClick={() => { reset(); setTool('dashboard') }}>Back to Home</button>
-            <button className="secondary" onClick={() => { reset(); setResults([]) }}>Convert Another</button>
+            <button className="secondary" onClick={() => { setTool('dashboard') }}>Back to Home</button>
+            <button className="secondary" onClick={() => { setResults([]) }}>Convert Another</button>
             <button className="primary" onClick={handleDownload}>
               <Download size={18} style={{ marginRight: 8 }} /> 
               {results.length > 1 ? 'Download ZIP' : 'Download File'}
