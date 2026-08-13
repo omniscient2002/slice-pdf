@@ -7,6 +7,7 @@ interface PdfState {
   activeTool: ToolId
   points: Record<string, number[]>
   results: SplitResult[]
+  theme: 'dark' | 'light'
   
   add: (files: PdfFile[]) => void
   remove: (id: string) => void
@@ -19,10 +20,24 @@ interface PdfState {
   
   setStatus: (id: string, status: PdfFile['status']) => void
   setResults: (results: SplitResult[]) => void
+  updateFile: (id: string, newFile: PdfFile) => void
+  toggleTheme: () => void
   reset: () => void
 }
 
+const getInitialTheme = (): 'dark' | 'light' => {
+  if (typeof window !== 'undefined') {
+    const saved = localStorage.getItem('theme')
+    if (saved === 'dark' || saved === 'light') {
+      if (saved === 'light') document.documentElement.classList.add('light-theme')
+      return saved
+    }
+  }
+  return 'dark'
+}
+
 export const usePdfStore = create<PdfState>((set) => ({
+  theme: getInitialTheme(),
   files: [],
   activeId: null,
   activeTool: 'dashboard',
@@ -76,6 +91,21 @@ export const usePdfStore = create<PdfState>((set) => ({
   setStatus: (id, status) => set((s) => ({ files: s.files.map((f) => f.id === id ? { ...f, status } : f) })),
   setResults: (results) => set({ results }),
   
+  updateFile: (id, newFile) => set((s) => ({
+    files: s.files.map(f => f.id === id ? newFile : f)
+  })),
+
+  toggleTheme: () => set((s) => {
+    const newTheme = s.theme === 'dark' ? 'light' : 'dark'
+    if (newTheme === 'light') {
+      document.documentElement.classList.add('light-theme')
+    } else {
+      document.documentElement.classList.remove('light-theme')
+    }
+    localStorage.setItem('theme', newTheme)
+    return { theme: newTheme }
+  }),
+
   reset: () => set((s) => {
     return { files: [], activeId: null, points: {}, results: [] }
   }),

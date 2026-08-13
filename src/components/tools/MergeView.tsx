@@ -96,7 +96,7 @@ export function MergeView() {
     return (
       <div className="toolEmptyState">
         <div className="toolHero">
-          <div style={{ background: '#22c55e', color: 'white', width: 64, height: 64, borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 24px' }}>
+          <div style={{ background: 'var(--success)', color: 'white', width: 64, height: 64, borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 24px' }}>
             <Check size={32} />
           </div>
           <h2>Merge Complete!</h2>
@@ -132,7 +132,7 @@ export function MergeView() {
         <div style={{ width: '100%', maxWidth: 600 }}>
           <div style={{ textAlign: 'center', marginBottom: 30 }}>
             <h3>Arrange your files</h3>
-            <p style={{ color: '#94a3b8', fontSize: 14 }}>Drag and drop to reorder files. They will be merged from top to bottom.</p>
+            <p style={{ color: 'var(--text-secondary)', fontSize: 14 }}>Drag and drop to reorder files. They will be merged from top to bottom.</p>
           </div>
           
           <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>

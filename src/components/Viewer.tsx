@@ -43,7 +43,7 @@ export function Viewer({ current, mainRef }: { current: PdfFile | undefined, mai
               className="pageWrap" 
               key={page}
             >
-              <motion.div whileHover={{ y: -5, scale: 1.02, boxShadow: '0 20px 40px rgba(99, 102, 241, 0.15)' }} className="page">
+              <motion.div whileHover={{ y: -4, scale: 1.01, boxShadow: 'var(--shadow-lg)' }} className="page">
                 <PagePreview file={current.file} pageNumber={page} />
                 <small>PAGE {page}</small>
               </motion.div>
@@ -53,7 +53,8 @@ export function Viewer({ current, mainRef }: { current: PdfFile | undefined, mai
                   aria-label={`Split after page ${page}`} 
                   onClick={() => togglePoint(current.id, page)}
                 >
-                  {currentPoints.includes(page) ? <><Scissors /> Split after page {page}</> : <span />}
+                  <div className="boundary-line" />
+                  <div className="boundary-icon"><Scissors size={16} strokeWidth={2.5} /></div>
                 </button>
               )}
             </motion.div>

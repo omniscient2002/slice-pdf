@@ -58,7 +58,7 @@ export function ConvertView() {
     return (
       <div className="toolEmptyState">
         <div className="toolHero">
-          <div style={{ background: '#22c55e', color: 'white', width: 64, height: 64, borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 24px' }}>
+          <div style={{ background: 'var(--success)', color: 'white', width: 64, height: 64, borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 24px' }}>
             <Check size={32} />
           </div>
           <h2>Conversion Complete!</h2>
@@ -108,16 +108,16 @@ export function ConvertView() {
               onClick={() => setSelectedType(opt.id)}
               style={{
                 display: 'flex', alignItems: 'center', gap: 16, padding: '20px', 
-                background: selectedType === opt.id ? '#252544' : 'rgba(255,255,255,0.03)',
-                border: `1px solid ${selectedType === opt.id ? '#6366f1' : 'rgba(255,255,255,0.1)'}`,
-                borderRadius: 12, textAlign: 'left',
+                background: selectedType === opt.id ? 'var(--bg-elevated)' : 'var(--bg-subtle)',
+                border: `1px solid ${selectedType === opt.id ? 'var(--accent-primary)' : 'var(--border-strong)'}`,
+                borderRadius: 'var(--radius)', textAlign: 'left',
                 boxShadow: selectedType === opt.id ? 'inset 4px 0 #6366f1' : 'none'
               }}
             >
               <div style={{ fontSize: 24 }}>{opt.icon}</div>
               <div>
                 <strong style={{ display: 'block', marginBottom: 4 }}>{opt.label}</strong>
-                <small style={{ color: '#94a3b8' }}>{opt.desc}</small>
+                <small style={{ color: 'var(--text-secondary)' }}>{opt.desc}</small>
               </div>
             </button>
           ))}

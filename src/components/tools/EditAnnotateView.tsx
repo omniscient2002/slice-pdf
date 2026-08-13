@@ -2,16 +2,17 @@ import { useState, useRef } from 'react'
 import { Download, Type, Square, Circle, PenTool, Highlighter, LoaderCircle, Check, X } from 'lucide-react'
 import { toast } from 'sonner'
 import { applyAnnotations } from '../../services/pdfEdit'
-import { download } from '../../pdf'
+import { download, readPdf } from '../../pdf'
 import { usePdfStore } from '../../store'
 import { Upload } from '../Upload'
+import { Queue } from '../Queue'
 import { PagePreview } from '../../PagePreview'
 import type { AnnotationItem } from '../../types'
 
 type ToolMode = 'none' | 'text' | 'rect' | 'circle' | 'highlight' | 'draw'
 
 export function EditAnnotateView() {
-  const { files, activeId, reset, setTool } = usePdfStore()
+  const { files, activeId, reset, setTool, updateFile } = usePdfStore()
   const [working, setWorking] = useState(false)
   const [result, setResult] = useState<any>(null)
   
@@ -20,7 +21,7 @@ export function EditAnnotateView() {
   const [currentPage, setCurrentPage] = useState(1)
   const [mode, setMode] = useState<ToolMode>('none')
   const [annotations, setAnnotations] = useState<AnnotationItem[]>([])
-  const [color, setColor] = useState('#ef4444')
+  const [color, setColor] = useState('var(--danger)')
   
   // Interactive overlay state
   const overlayRef = useRef<HTMLDivElement>(null)
@@ -118,8 +119,17 @@ export function EditAnnotateView() {
     setWorking(true)
     try {
       const output = await applyAnnotations(current, annotations)
-      setResult(output)
-      toast.success('Annotations applied successfully!')
+      
+      const newPdfFile = { 
+        ...current, 
+        file: new File([output.bytes as any], output.name, { type: output.type }),
+        size: output.bytes.length,
+        pages: await readPdf(new File([output.bytes as any], output.name, { type: output.type }))
+      }
+      
+      updateFile(current.id, newPdfFile)
+      setAnnotations([])
+      toast.success('Annotations applied and saved!')
     } catch (e) {
       console.error(e)
       toast.error('Failed to apply annotations.')
@@ -132,7 +142,7 @@ export function EditAnnotateView() {
     return (
       <div className="toolEmptyState">
         <div className="toolHero">
-          <div style={{ background: '#22c55e', color: 'white', width: 64, height: 64, borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 24px' }}>
+          <div style={{ background: 'var(--success)', color: 'white', width: 64, height: 64, borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 24px' }}>
             <Check size={32} />
           </div>
           <h2>Document Ready!</h2>
@@ -166,10 +176,12 @@ export function EditAnnotateView() {
 
   return (
     <div className="toolWorkspace">
-      <div className="workspace" style={{ display: 'grid', gridTemplateColumns: '250px 1fr' }}>
+      <div className="workspace" style={{ display: 'grid', gridTemplateColumns: '250px 250px 1fr' }}>
+        
+        <Queue files={files} activeId={activeId} />
         
         {/* Toolbar */}
-        <div style={{ background: '#18181b', borderRight: '1px solid rgba(255,255,255,0.05)', padding: 20 }}>
+        <div style={{ background: 'var(--bg-surface)', borderRight: '1px solid rgba(255,255,255,0.05)', padding: 20 }}>
           <h3 style={{ margin: '0 0 16px 0', fontSize: 14 }}>Tools</h3>
           
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
@@ -207,7 +219,7 @@ export function EditAnnotateView() {
 
           <h3 style={{ margin: '24px 0 16px 0', fontSize: 14 }}>Color</h3>
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-            {['#ef4444', '#3b82f6', '#22c55e', '#eab308', '#000000', '#ffffff'].map(c => (
+            {['var(--danger)', '#3b82f6', 'var(--success)', 'var(--warning)', '#000000', 'var(--white)'].map(c => (
               <button 
                 key={c}
                 onClick={() => setColor(c)}
@@ -223,18 +235,18 @@ export function EditAnnotateView() {
           <h3 style={{ margin: '24px 0 16px 0', fontSize: 14 }}>Annotations ({annotations.length})</h3>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
             {annotations.map(ann => (
-              <div key={ann.id} style={{ display: 'flex', justifyContent: 'space-between', background: 'rgba(255,255,255,0.05)', padding: '6px 10px', borderRadius: 6, fontSize: 12 }}>
+              <div key={ann.id} style={{ display: 'flex', justifyContent: 'space-between', background: 'var(--border-subtle)', padding: '6px 10px', borderRadius: 'var(--radius)', fontSize: 12 }}>
                 <span>{ann.type} (Pg {ann.pageIndex})</span>
-                <button onClick={() => setAnnotations(prev => prev.filter(a => a.id !== ann.id))} style={{ color: '#ef4444', padding: 0, background: 'transparent' }}><X size={14} /></button>
+                <button onClick={() => setAnnotations(prev => prev.filter(a => a.id !== ann.id))} style={{ color: 'var(--danger)', padding: 0, background: 'transparent' }}><X size={14} /></button>
               </div>
             ))}
           </div>
         </div>
 
         {/* Canvas Area */}
-        <div style={{ display: 'flex', flexDirection: 'column', background: '#09090b', overflow: 'hidden' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', background: 'var(--bg-base)', overflow: 'hidden' }}>
           
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '12px 24px', background: 'rgba(15, 15, 17, 0.95)', borderBottom: '1px solid rgba(255,255,255,0.05)' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '12px 24px', background: 'var(--bg-glass)', borderBottom: '1px solid rgba(255,255,255,0.05)' }}>
             <span className="eyebrow">{current.name}</span>
             <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
               <button disabled={currentPage <= 1} onClick={() => setCurrentPage(p => p - 1)} className="secondary" style={{ padding: '4px 12px' }}>Prev</button>
@@ -247,7 +259,7 @@ export function EditAnnotateView() {
             <div 
               style={{ 
                 position: 'relative', 
-                boxShadow: '0 10px 30px rgba(0,0,0,0.5)',
+                boxShadow: 'none',
                 cursor: mode !== 'none' ? 'crosshair' : 'default'
               }}
             >
@@ -335,7 +347,7 @@ export function EditAnnotateView() {
         <div className="footerActions">
           <button className="primary" onClick={processAnnotations} disabled={working || annotations.length === 0}>
             {working ? <LoaderCircle className="spin" /> : <Check />}
-            {working ? 'Flattening Annotations...' : 'Apply & Download'}
+            {working ? 'Flattening...' : 'Apply to File'}
           </button>
         </div>
       </footer>

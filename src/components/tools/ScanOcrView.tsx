@@ -89,7 +89,7 @@ export function ScanOcrView() {
     return (
       <div className="toolEmptyState">
         <div className="toolHero">
-          <div style={{ background: '#22c55e', color: 'white', width: 64, height: 64, borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 24px' }}>
+          <div style={{ background: 'var(--success)', color: 'white', width: 64, height: 64, borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 24px' }}>
             <Check size={32} />
           </div>
           <h2>Document Scanned!</h2>
@@ -109,10 +109,10 @@ export function ScanOcrView() {
 
   return (
     <div className="toolWorkspace">
-      <div className="workspace" style={{ display: 'grid', gridTemplateColumns: '1fr 300px' }}>
+      <div className="workspace scanWorkspace">
         
         {/* Camera Viewport */}
-        <div style={{ background: '#000', display: 'flex', flexDirection: 'column', position: 'relative' }}>
+        <div className="cameraViewport" style={{ background: 'var(--black, #000)', display: 'flex', flexDirection: 'column', position: 'relative' }}>
           {stream ? (
              <video 
                ref={videoRef} 
@@ -124,16 +124,16 @@ export function ScanOcrView() {
                }}
              />
           ) : (
-            <div style={{ margin: 'auto', color: '#64748b' }}>Requesting camera access...</div>
+            <div style={{ margin: 'auto', color: 'var(--text-muted)' }}>Requesting camera access...</div>
           )}
           
           <div style={{ position: 'absolute', bottom: 30, left: 0, right: 0, display: 'flex', justifyContent: 'center', gap: 20 }}>
             <button 
               onClick={captureFrame}
               style={{ 
-                width: 70, height: 70, borderRadius: '50%', background: '#fff', 
+                width: 70, height: 70, borderRadius: '50%', background: 'var(--white)', 
                 border: '6px solid #6366f1', display: 'grid', placeItems: 'center',
-                boxShadow: '0 10px 25px rgba(0,0,0,0.5)', cursor: 'pointer'
+                boxShadow: 'none', cursor: 'pointer'
               }}
             >
               <Camera color="#6366f1" size={30} />
@@ -142,7 +142,7 @@ export function ScanOcrView() {
         </div>
 
         {/* Sidebar */}
-        <div style={{ background: '#18181b', borderLeft: '1px solid rgba(255,255,255,0.05)', display: 'flex', flexDirection: 'column' }}>
+        <div className="scanSidebar" style={{ background: 'var(--bg-surface)', borderLeft: '1px solid rgba(255,255,255,0.05)', display: 'flex', flexDirection: 'column' }}>
           
           <div style={{ padding: 20, borderBottom: '1px solid rgba(255,255,255,0.05)' }}>
             <h3 style={{ margin: '0 0 16px 0', fontSize: 14, display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -154,8 +154,8 @@ export function ScanOcrView() {
                   key={f}
                   onClick={() => setActiveFilter(f)}
                   style={{
-                    padding: '6px 12px', fontSize: 12, borderRadius: 6,
-                    background: activeFilter === f ? '#6366f1' : 'rgba(255,255,255,0.05)',
+                    padding: '6px 12px', fontSize: 12, borderRadius: 'var(--radius)',
+                    background: activeFilter === f ? 'var(--accent-primary)' : 'var(--border-subtle)',
                     border: '1px solid rgba(255,255,255,0.1)'
                   }}
                 >
@@ -169,14 +169,14 @@ export function ScanOcrView() {
             <h3 style={{ margin: '0 0 16px 0', fontSize: 14 }}>Scanned Pages ({pages.length})</h3>
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
               {pages.map((page, i) => (
-                <div key={page.id} style={{ position: 'relative', background: '#27272a', borderRadius: 8, overflow: 'hidden' }}>
+                <div key={page.id} style={{ position: 'relative', background: 'var(--bg-elevated)', borderRadius: 'var(--radius)', overflow: 'hidden' }}>
                   <img src={page.imageData} alt={`Page ${i+1}`} style={{ width: '100%', display: 'block' }} />
                   <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, background: 'rgba(0,0,0,0.6)', padding: '4px 8px', fontSize: 10 }}>
                     Page {i+1}
                   </div>
                   <button 
                     onClick={() => removePage(page.id)}
-                    style={{ position: 'absolute', top: 4, right: 4, background: '#ef4444', padding: 4, borderRadius: 4 }}
+                    style={{ position: 'absolute', top: 4, right: 4, background: 'var(--danger)', padding: 4, borderRadius: 'var(--radius)' }}
                   >
                     <Trash2 size={12} />
                   </button>

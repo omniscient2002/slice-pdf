@@ -22,26 +22,26 @@ export function HelpView() {
   ]
 
   return (
-    <div style={{ maxWidth: 800, margin: '0 auto', padding: '60px 20px' }}>
+    <div className="helpContainer">
       <motion.div variants={container} initial="hidden" animate="show">
         <motion.h1 variants={item} style={{ fontSize: 42, marginBottom: 8 }}>Welcome to Slice.</motion.h1>
-        <motion.p variants={item} style={{ fontSize: 20, color: '#94a3b8', marginBottom: 40 }}>Your Complete Client-Side PDF Super Suite.</motion.p>
+        <motion.p variants={item} style={{ fontSize: 20, color: 'var(--text-secondary)', marginBottom: 40 }}>Your Complete Client-Side PDF Super Suite.</motion.p>
         
-        <motion.div variants={item} style={{ background: 'rgba(34, 197, 94, 0.1)', border: '1px solid rgba(34, 197, 94, 0.2)', padding: 24, borderRadius: 12, marginBottom: 40 }}>
-          <p style={{ margin: 0, color: '#22c55e', lineHeight: 1.6 }}>
+        <motion.div variants={item} style={{ background: 'var(--surface-mint)', border: '1px solid var(--border-mint)', padding: 24, borderRadius: 'var(--radius-md)', marginBottom: 40 }}>
+          <p style={{ margin: 0, color: 'var(--text-mint)', lineHeight: 1.6, fontWeight: 500 }}>
             <strong>Privacy-First Architecture.</strong> All 54 of our tools process your documents entirely locally in your browser—your files are never uploaded to any server.
           </p>
         </motion.div>
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
           {features.map((feature, i) => (
-            <motion.div key={i} variants={item} style={{ display: 'flex', gap: 20, background: '#18181b', padding: 24, borderRadius: 12, border: '1px solid rgba(255,255,255,0.05)' }}>
-              <div style={{ color: '#6366f1' }}>
+            <motion.div key={i} variants={item} className="helpSection" style={{ display: 'flex', gap: 20, margin: 0 }}>
+              <div style={{ color: 'var(--accent-merge)' }}>
                 {feature.icon}
               </div>
               <div>
-                <h3 style={{ margin: '0 0 8px 0' }}>{feature.title}</h3>
-                <p style={{ margin: 0, color: '#94a3b8', lineHeight: 1.5 }}>{feature.desc}</p>
+                <h3 style={{ margin: '0 0 8px 0', fontSize: 20 }}>{feature.title}</h3>
+                <p style={{ margin: 0, color: 'var(--text-secondary)', lineHeight: 1.5 }}>{feature.desc}</p>
               </div>
             </motion.div>
           ))}

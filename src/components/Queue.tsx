@@ -1,8 +1,12 @@
-import { FileText, X, GripVertical, Camera } from 'lucide-react'
+import { useState } from 'react'
+import { FileText, X, GripVertical, Camera, Download } from 'lucide-react'
 import { toast } from 'sonner'
+import JSZip from 'jszip'
 import { usePdfStore } from '../store'
 import { forgetPreview } from '../PagePreview'
 import { Upload } from './Upload'
+import { ScanCombineModal } from './tools/ScanCombineModal'
+import { download } from '../pdf'
 import type { PdfFile } from '../types'
 import { motion, AnimatePresence } from 'framer-motion'
 import { DndContext, closestCenter, KeyboardSensor, PointerSensor, TouchSensor, useSensor, useSensors, DragEndEvent } from '@dnd-kit/core'
@@ -34,22 +38,26 @@ function SortableQueueItem({ file, activeId }: { file: PdfFile; activeId: string
       style={style}
       className={`fileItem ${activeId === file.id ? 'selected' : ''}`}
     >
-      <div className="fileSelect" style={{ paddingLeft: 4 }}>
-        <div {...attributes} {...listeners} style={{ padding: '8px 4px', cursor: 'grab', color: '#64748b', display: 'flex', alignItems: 'center' }}>
+      <div className="fileSelect" style={{ paddingLeft: 4, cursor: isDragging ? 'grabbing' : 'grab' }} {...attributes} {...listeners}>
+        <div style={{ padding: '8px 4px', color: 'var(--text-muted)', display: 'flex', alignItems: 'center' }}>
           <GripVertical size={14} />
         </div>
-        <button style={{ flex: 1, display: 'flex', alignItems: 'center', gap: 9, textAlign: 'left', background: 'transparent', padding: '6px 0', minWidth: 0 }} onClick={() => active(file.id)} aria-label={`Select ${file.name}`}>
-          <FileText style={{ flexShrink: 0 }} />
-          <span style={{ minWidth: 0, flex: 1 }}>
-            <b style={{ display: 'block', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{file.name}</b>
-            <small style={{ display: 'block', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', color: '#64748b', fontSize: 10, marginTop: 4 }}>
+        <button 
+          style={{ flex: 1, display: 'flex', alignItems: 'center', gap: 9, textAlign: 'left', background: 'transparent', padding: '6px 0', minWidth: 0, cursor: 'pointer', color: 'inherit' }} 
+          onClick={(e) => { e.stopPropagation(); active(file.id); }} 
+          aria-label={`Select ${file.name}`}
+          onPointerDown={(e) => e.stopPropagation()}
+        >
+          <FileText style={{ flexShrink: 0, opacity: 0.5 }} />
+          <span className="fileSelect">
+            <b>{file.name}</b>
+            <small>
               {file.pages} pages · {formatBytes(file.size)}
             </small>
           </span>
-          <i className={file.status} style={{ width: 6, height: 6, borderRadius: '50%', flexShrink: 0, background: file.status === 'error' ? '#ef4444' : file.status === 'processing' ? '#eab308' : '#22c55e' }} />
         </button>
-        <button className="removeFile" aria-label={`Remove ${file.name}`} title={`Remove ${file.name}`} onClick={removeFile}>
-          <X />
+        <button className="removeFile" aria-label={`Remove ${file.name}`} title={`Remove ${file.name}`} onClick={removeFile} onPointerDown={(e) => e.stopPropagation()}>
+          <X size={16} />
         </button>
       </div>
     </motion.div>
@@ -58,6 +66,7 @@ function SortableQueueItem({ file, activeId }: { file: PdfFile; activeId: string
 
 export function Queue({ files, activeId }: { files: PdfFile[]; activeId: string | null }) {
   const { reorderFiles, setTool } = usePdfStore()
+  const [showScanModal, setShowScanModal] = useState(false)
   
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
@@ -74,11 +83,28 @@ export function Queue({ files, activeId }: { files: PdfFile[]; activeId: string 
     }
   }
 
+  async function downloadAll() {
+    if (!files.length) return toast.message('No files to download.')
+    const zip = new JSZip()
+    for (const f of files) {
+      zip.file(f.name, f.file)
+    }
+    const zipBytes = await zip.generateAsync({ type: 'uint8array' })
+    download('all-files.zip', new Uint8Array(zipBytes), 'application/zip')
+  }
+
   return (
     <aside className="queue">
       <div className="panelHeading">
         <span>YOUR FILES</span>
-        <span>{files.length}</span>
+        <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+          <span>{files.length}</span>
+          {files.length > 0 && (
+            <button onClick={downloadAll} aria-label="Download All ZIP" style={{ background: 'transparent', padding: '4px', cursor: 'pointer', color: 'var(--accent-primary)' }}>
+              <Download size={14} />
+            </button>
+          )}
+        </div>
       </div>
       <div className="fileList">
         <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
@@ -91,16 +117,19 @@ export function Queue({ files, activeId }: { files: PdfFile[]; activeId: string 
           </SortableContext>
         </DndContext>
       </div>
-      <div style={{ marginTop: 14, display: 'flex', gap: 8 }}>
-        <div style={{ flex: 1, minWidth: 0 }}><Upload compact /></div>
-        <button 
-          className="uploadCompact" 
-          onClick={() => setTool('scan')} 
-          style={{ cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 6, justifyContent: 'center', padding: '0 12px' }}
-        >
-          <Camera size={16} /> Scan
-        </button>
+      <div style={{ marginTop: 14, display: 'flex', gap: 8, flexDirection: 'column' }}>
+        <div style={{ display: 'flex', gap: 8 }}>
+          <div style={{ flex: 1, minWidth: 0 }}><Upload compact /></div>
+          <button 
+            className="uploadCompact" 
+            onClick={() => setShowScanModal(true)} 
+            style={{ cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 6, justifyContent: 'center', padding: '0 12px' }}
+          >
+            <Camera size={16} /> Scan & Combine
+          </button>
+        </div>
       </div>
+      {showScanModal && <ScanCombineModal onClose={() => setShowScanModal(false)} />}
     </aside>
   )
 }

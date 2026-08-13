@@ -126,7 +126,7 @@ export function OrganizeView() {
     return (
       <div className="toolEmptyState">
         <div className="toolHero">
-          <div style={{ background: '#22c55e', color: 'white', width: 64, height: 64, borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 24px' }}>
+          <div style={{ background: 'var(--success)', color: 'white', width: 64, height: 64, borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 24px' }}>
             <Check size={32} />
           </div>
           <h2>Document Ready!</h2>

@@ -87,7 +87,7 @@ export function CropViewer({
     left: `${options.leftPercent * 100}%`,
     right: `${options.rightPercent * 100}%`,
     border: '2px solid #3b82f6',
-    boxShadow: '0 0 0 9999px rgba(0, 0, 0, 0.5)',
+    boxShadow: 'none',
     cursor: 'move',
     touchAction: 'none'
   }

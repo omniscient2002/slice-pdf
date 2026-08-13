@@ -42,7 +42,7 @@ export function ProtectView() {
     return (
       <div className="toolEmptyState">
         <div className="toolHero">
-          <div style={{ background: '#22c55e', color: 'white', width: 64, height: 64, borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 24px' }}>
+          <div style={{ background: 'var(--success)', color: 'white', width: 64, height: 64, borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 24px' }}>
             <Check size={32} />
           </div>
           <h2>Document Ready!</h2>
@@ -76,17 +76,17 @@ export function ProtectView() {
     <div className="toolWorkspace">
       <div className="workspace" style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', padding: '40px' }}>
         
-        <div style={{ background: '#18181b', padding: 40, borderRadius: 16, border: '1px solid rgba(255,255,255,0.05)', maxWidth: 400, width: '100%', textAlign: 'center' }}>
+        <div style={{ background: 'var(--bg-surface)', padding: 40, borderRadius: 'var(--radius)', border: '1px solid rgba(255,255,255,0.05)', maxWidth: 400, width: '100%', textAlign: 'center' }}>
           
-          <div style={{ display: 'flex', background: 'rgba(255,255,255,0.05)', borderRadius: 8, padding: 4, marginBottom: 30 }}>
+          <div style={{ display: 'flex', background: 'var(--border-subtle)', borderRadius: 'var(--radius)', padding: 4, marginBottom: 30 }}>
             <button 
-              style={{ flex: 1, padding: '10px 0', borderRadius: 4, background: mode === 'protect' ? '#252544' : 'transparent', border: mode === 'protect' ? '1px solid #6366f1' : '1px solid transparent', color: mode === 'protect' ? 'white' : '#94a3b8' }}
+              style={{ flex: 1, padding: '10px 0', borderRadius: 'var(--radius)', background: mode === 'protect' ? 'var(--bg-elevated)' : 'transparent', border: mode === 'protect' ? '1px solid #6366f1' : '1px solid transparent', color: mode === 'protect' ? 'white' : 'var(--text-secondary)' }}
               onClick={() => setMode('protect')}
             >
               Protect
             </button>
             <button 
-              style={{ flex: 1, padding: '10px 0', borderRadius: 4, background: mode === 'unlock' ? '#252544' : 'transparent', border: mode === 'unlock' ? '1px solid #6366f1' : '1px solid transparent', color: mode === 'unlock' ? 'white' : '#94a3b8' }}
+              style={{ flex: 1, padding: '10px 0', borderRadius: 'var(--radius)', background: mode === 'unlock' ? 'var(--bg-elevated)' : 'transparent', border: mode === 'unlock' ? '1px solid #6366f1' : '1px solid transparent', color: mode === 'unlock' ? 'white' : 'var(--text-secondary)' }}
               onClick={() => setMode('unlock')}
             >
               Unlock
@@ -94,7 +94,7 @@ export function ProtectView() {
           </div>
 
           <h3 style={{ marginBottom: 12 }}>{mode === 'protect' ? 'Set a password' : 'Enter the password'}</h3>
-          <p style={{ color: '#94a3b8', fontSize: 13, marginBottom: 24 }}>
+          <p style={{ color: 'var(--text-secondary)', fontSize: 13, marginBottom: 24 }}>
             {mode === 'protect' 
               ? 'This password will be required to open and view the PDF.' 
               : 'You must provide the correct password to decrypt this file.'}
@@ -105,7 +105,7 @@ export function ProtectView() {
             value={password}
             onChange={e => setPassword(e.target.value)}
             placeholder="Password"
-            style={{ width: '100%', padding: '12px 16px', borderRadius: 8, border: '1px solid rgba(255,255,255,0.1)', background: 'rgba(0,0,0,0.2)', color: 'white', marginBottom: 24 }}
+            style={{ width: '100%', padding: '12px 16px', borderRadius: 'var(--radius)', border: '1px solid rgba(255,255,255,0.1)', background: 'rgba(0,0,0,0.2)', color: 'white', marginBottom: 24 }}
           />
 
           <button className="primary" style={{ width: '100%', justifyContent: 'center' }} onClick={processSecurity} disabled={working}>

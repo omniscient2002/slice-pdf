@@ -97,7 +97,7 @@ export function SignView() {
     return (
       <div className="toolEmptyState">
         <div className="toolHero">
-          <div style={{ background: '#22c55e', color: 'white', width: 64, height: 64, borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 24px' }}>
+          <div style={{ background: 'var(--success)', color: 'white', width: 64, height: 64, borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 24px' }}>
             <Check size={32} />
           </div>
           <h2>Document Ready!</h2>
@@ -131,8 +131,8 @@ export function SignView() {
     <div className="toolWorkspace">
       <div className="workspace" style={{ display: 'grid', gridTemplateColumns: '1fr 320px' }}>
         
-        <div style={{ display: 'flex', flexDirection: 'column', background: '#09090b', overflow: 'hidden' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '12px 24px', background: 'rgba(15, 15, 17, 0.95)', borderBottom: '1px solid rgba(255,255,255,0.05)' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', background: 'var(--bg-base)', overflow: 'hidden' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '12px 24px', background: 'var(--bg-glass)', borderBottom: '1px solid rgba(255,255,255,0.05)' }}>
             <span className="eyebrow">{current.name}</span>
             <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
               <button disabled={currentPage <= 1} onClick={() => setCurrentPage(p => p - 1)} className="secondary" style={{ padding: '4px 12px' }}>Prev</button>
@@ -142,23 +142,23 @@ export function SignView() {
           </div>
 
           <div style={{ flex: 1, padding: 40, overflowY: 'auto', display: 'grid', placeItems: 'center' }}>
-            <div style={{ boxShadow: '0 10px 30px rgba(0,0,0,0.5)' }}>
+            <div style={{ boxShadow: 'none' }}>
               <PagePreview file={current.file} pageNumber={currentPage} />
             </div>
           </div>
         </div>
         
-        <div style={{ background: '#18181b', borderLeft: '1px solid rgba(255,255,255,0.05)', padding: 20, display: 'flex', flexDirection: 'column' }}>
+        <div style={{ background: 'var(--bg-surface)', borderLeft: '1px solid rgba(255,255,255,0.05)', padding: 20, display: 'flex', flexDirection: 'column' }}>
           
-          <div style={{ display: 'flex', background: 'rgba(255,255,255,0.05)', borderRadius: 8, padding: 4, marginBottom: 30 }}>
+          <div style={{ display: 'flex', background: 'var(--border-subtle)', borderRadius: 'var(--radius)', padding: 4, marginBottom: 30 }}>
             <button 
-              style={{ flex: 1, padding: '10px 0', borderRadius: 4, background: mode === 'sign' ? '#252544' : 'transparent', border: mode === 'sign' ? '1px solid #6366f1' : '1px solid transparent', color: mode === 'sign' ? 'white' : '#94a3b8' }}
+              style={{ flex: 1, padding: '10px 0', borderRadius: 'var(--radius)', background: mode === 'sign' ? 'var(--bg-elevated)' : 'transparent', border: mode === 'sign' ? '1px solid #6366f1' : '1px solid transparent', color: mode === 'sign' ? 'white' : 'var(--text-secondary)' }}
               onClick={() => setMode('sign')}
             >
               Sign
             </button>
             <button 
-              style={{ flex: 1, padding: '10px 0', borderRadius: 4, background: mode === 'flatten' ? '#252544' : 'transparent', border: mode === 'flatten' ? '1px solid #6366f1' : '1px solid transparent', color: mode === 'flatten' ? 'white' : '#94a3b8' }}
+              style={{ flex: 1, padding: '10px 0', borderRadius: 'var(--radius)', background: mode === 'flatten' ? 'var(--bg-elevated)' : 'transparent', border: mode === 'flatten' ? '1px solid #6366f1' : '1px solid transparent', color: mode === 'flatten' ? 'white' : 'var(--text-secondary)' }}
               onClick={() => setMode('flatten')}
             >
               Flatten
@@ -168,9 +168,9 @@ export function SignView() {
           {mode === 'sign' ? (
             <div>
               <h3 style={{ margin: '0 0 16px 0', fontSize: 14 }}>Draw your signature</h3>
-              <p style={{ color: '#94a3b8', fontSize: 13, marginBottom: 16 }}>Draw inside the box. It will be stamped at the bottom of the current page.</p>
+              <p style={{ color: 'var(--text-secondary)', fontSize: 13, marginBottom: 16 }}>Draw inside the box. It will be stamped at the bottom of the current page.</p>
               
-              <div style={{ background: 'white', borderRadius: 8, overflow: 'hidden', border: '2px solid #334155' }}>
+              <div style={{ background: 'white', borderRadius: 'var(--radius)', overflow: 'hidden', border: '2px solid #334155' }}>
                 <canvas 
                   width={280}
                   height={150}
@@ -202,7 +202,7 @@ export function SignView() {
           ) : (
             <div>
               <h3 style={{ margin: '0 0 16px 0', fontSize: 14 }}>Flatten Form</h3>
-              <p style={{ color: '#94a3b8', fontSize: 13, marginBottom: 16 }}>
+              <p style={{ color: 'var(--text-secondary)', fontSize: 13, marginBottom: 16 }}>
                 If this document contains an interactive form, flattening will bake the filled fields directly into the document so they can no longer be edited.
               </p>
             </div>
