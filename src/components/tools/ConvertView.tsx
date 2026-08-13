@@ -136,9 +136,8 @@ export function ConvertView() {
         </div>
       </div>
 
-      <footer className="toolFooter">
-        <div />
-        <div className="footerActions">
+      <footer className="toolFooter" style={{ justifyContent: 'center' }}>
+        <div className="footerActions" style={{ width: '100%', justifyContent: 'center' }}>
           <button className="primary" onClick={handleConvert} disabled={working}>
             {working ? <LoaderCircle className="spin" /> : <ArrowRight />}
             {working ? `Converting... ${Math.round(progress * 100)}%` : 'Convert File'}
