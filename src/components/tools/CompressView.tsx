@@ -39,7 +39,7 @@ function CompressOptions({
               display: 'flex', gap: '16px', cursor: 'pointer', alignItems: 'center',
               padding: '16px', borderRadius: 'var(--radius)',
               background: level === opt.id ? 'var(--bg-elevated)' : 'transparent',
-              border: level === opt.id ? '2px solid var(--accent-primary)' : '2px solid var(--border-color)',
+              border: level === opt.id ? '2px solid var(--color-accent)' : '2px solid var(--border-color)',
               boxShadow: level === opt.id ? '0 4px 16px rgba(0,0,0,0.2)' : 'none',
               transform: level === opt.id ? 'scale(1.02)' : 'scale(1)',
               transition: 'all 0.2s cubic-bezier(0.16, 1, 0.3, 1)'
@@ -47,7 +47,7 @@ function CompressOptions({
           >
             <div style={{
               width: 20, height: 20, borderRadius: '50%', flexShrink: 0,
-              border: level === opt.id ? '6px solid var(--accent-primary)' : '2px solid var(--text-muted)',
+              border: level === opt.id ? '6px solid var(--color-accent)' : '2px solid var(--text-muted)',
               background: 'transparent'
             }} />
             <div style={{ flex: 1 }}>
