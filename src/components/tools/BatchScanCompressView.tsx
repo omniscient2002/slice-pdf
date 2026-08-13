@@ -1,0 +1,293 @@
+import { useState, useRef, useEffect } from 'react'
+import { Camera, ChevronRight, CheckCircle, Package, Plus, Trash2, X } from 'lucide-react'
+import { buildTargetCompressedPdf, packagePdfsToZip } from '../../services/pdfBatchScan'
+import { download } from '../../services/fileHelpers'
+import { usePdfStore } from '../../store'
+
+type Stage = 'CAPTURE' | 'COMPRESSING' | 'RENAME_REVIEW' | 'SUCCESS'
+
+interface StagedDoc {
+  id: string
+  imageUrls: string[]
+  pdfBytes?: Uint8Array
+  finalName: string
+  finalSize?: number
+}
+
+export function BatchScanCompressView() {
+  const setTool = usePdfStore(s => s.setTool)
+  
+  const [stage, setStage] = useState<Stage>('CAPTURE')
+  
+  // Camera state
+  const videoRef = useRef<HTMLVideoElement>(null)
+  const [stream, setStream] = useState<MediaStream | null>(null)
+  const [flash, setFlash] = useState(false)
+  
+  // Capture Queue (images for the *current* document being scanned)
+  const [currentPages, setCurrentPages] = useState<string[]>([])
+  
+  // Staging Queue (completed documents ready for compression)
+  const [stagedDocs, setStagedDocs] = useState<StagedDoc[]>([])
+  
+  // Compression Settings
+  const [targetKb, setTargetKb] = useState<number>(250)
+  const [compressProgress, setCompressProgress] = useState(0)
+
+  // Start/Stop Camera
+  useEffect(() => {
+    if (stage === 'CAPTURE') {
+      navigator.mediaDevices.getUserMedia({ 
+        video: { facingMode: 'environment', width: { ideal: 1920 }, height: { ideal: 1080 } } 
+      }).then(s => setStream(s)).catch(err => console.error(err))
+    }
+    return () => {
+      if (stream) stream.getTracks().forEach(t => t.stop())
+    }
+  }, [stage])
+
+  useEffect(() => {
+    if (videoRef.current && stream) {
+      videoRef.current.srcObject = stream
+    }
+  }, [stream])
+
+  const capturePage = () => {
+    if (!videoRef.current) return
+    const canvas = document.createElement('canvas')
+    canvas.width = videoRef.current.videoWidth
+    canvas.height = videoRef.current.videoHeight
+    const ctx = canvas.getContext('2d')!
+    ctx.drawImage(videoRef.current, 0, 0)
+    
+    setFlash(true)
+    setTimeout(() => setFlash(false), 200)
+    
+    // Store as medium quality jpeg to save memory
+    const dataUrl = canvas.toDataURL('image/jpeg', 0.8)
+    setCurrentPages(prev => [...prev, dataUrl])
+  }
+
+  const stageCurrentDocument = () => {
+    if (currentPages.length === 0) return
+    setStagedDocs(prev => [...prev, {
+      id: Math.random().toString(36).substring(7),
+      imageUrls: currentPages,
+      finalName: `Document_${prev.length + 1}`
+    }])
+    setCurrentPages([])
+  }
+
+  const startCompression = async () => {
+    setStage('COMPRESSING')
+    setCompressProgress(0)
+    
+    const updatedDocs = [...stagedDocs]
+    for (let i = 0; i < updatedDocs.length; i++) {
+      const doc = updatedDocs[i]
+      const pdfBytes = await buildTargetCompressedPdf(doc.imageUrls, targetKb)
+      doc.pdfBytes = pdfBytes
+      doc.finalSize = pdfBytes.length
+      setCompressProgress(Math.round(((i + 1) / updatedDocs.length) * 100))
+    }
+    
+    setStagedDocs(updatedDocs)
+    
+    // Free up object URLs / memory
+    updatedDocs.forEach(d => {
+      d.imageUrls = []
+    })
+    
+    setStage('RENAME_REVIEW')
+  }
+
+  const downloadAll = async () => {
+    const files = stagedDocs.map(d => ({
+      name: d.finalName,
+      bytes: d.pdfBytes!
+    }))
+    const zipBytes = await packagePdfsToZip(files)
+    await download('scanned_documents.zip', zipBytes, 'application/zip')
+    setStage('SUCCESS')
+  }
+
+  if (stage === 'CAPTURE') {
+    return (
+      <div className="workspace" style={{ padding: 0, height: '100dvh', background: '#000' }}>
+        <div style={{ position: 'relative', flex: 1, display: 'flex', flexDirection: 'column' }}>
+          {/* Header */}
+          <div style={{ position: 'absolute', top: 0, left: 0, right: 0, padding: 16, zIndex: 10, display: 'flex', justifyContent: 'space-between' }}>
+            <button className="secondary" onClick={() => setTool('dashboard')} style={{ background: 'rgba(0,0,0,0.5)', color: '#fff', border: 'none' }}>
+              <X size={20} />
+            </button>
+            <div style={{ background: 'rgba(0,0,0,0.5)', color: '#fff', padding: '8px 16px', borderRadius: 20 }}>
+              {stagedDocs.length} Docs Staged
+            </div>
+          </div>
+
+          {/* Camera Feed */}
+          <div style={{ flex: 1, position: 'relative' }}>
+            {stream ? (
+              <video 
+                ref={videoRef} autoPlay playsInline muted
+                style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+              />
+            ) : (
+              <div style={{ color: '#fff', textAlign: 'center', marginTop: '50vh' }}>Loading camera...</div>
+            )}
+            <div style={{ 
+              position: 'absolute', inset: 0, background: '#fff', 
+              opacity: flash ? 0.8 : 0, transition: flash ? 'none' : 'opacity 0.4s', pointerEvents: 'none' 
+            }} />
+          </div>
+
+          {/* Bottom Controls */}
+          <div style={{ padding: '24px 16px', background: '#111', display: 'flex', flexDirection: 'column', gap: 16 }}>
+            {/* Current Doc Pages */}
+            {currentPages.length > 0 && (
+              <div style={{ display: 'flex', gap: 8, overflowX: 'auto', paddingBottom: 8 }}>
+                {currentPages.map((p, i) => (
+                  <img key={i} src={p} style={{ width: 40, height: 60, objectFit: 'cover', borderRadius: 4, border: '1px solid #333' }} />
+                ))}
+              </div>
+            )}
+
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <button 
+                onClick={stageCurrentDocument}
+                disabled={currentPages.length === 0}
+                style={{ 
+                  background: currentPages.length > 0 ? 'var(--surface-orange)' : '#333', 
+                  color: currentPages.length > 0 ? 'var(--text-orange)' : '#666',
+                  padding: '12px 20px', borderRadius: 8, fontWeight: 600 
+                }}
+              >
+                Stage Doc ({currentPages.length} pages)
+              </button>
+
+              <button 
+                onClick={capturePage}
+                style={{
+                  width: 72, height: 72, borderRadius: '50%', background: '#fff',
+                  border: '4px solid #ccc', display: 'grid', placeItems: 'center'
+                }}
+              >
+                <div style={{ width: 56, height: 56, borderRadius: '50%', border: '2px solid #000' }} />
+              </button>
+
+              <button 
+                onClick={() => setStage('COMPRESSING')}
+                disabled={stagedDocs.length === 0 && currentPages.length === 0}
+                style={{ 
+                  background: 'var(--accent-primary, #fff)', color: '#000', 
+                  padding: '12px 20px', borderRadius: 8, fontWeight: 600 
+                }}
+              >
+                Done
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    )
+  }
+
+  if (stage === 'COMPRESSING') {
+    return (
+      <div className="workspace" style={{ justifyContent: 'center', alignItems: 'center', padding: 24 }}>
+        {compressProgress === 0 ? (
+          <div style={{ maxWidth: 400, width: '100%', background: 'var(--bg-surface)', padding: 32, borderRadius: 16, textAlign: 'center' }}>
+            <h2>Target Compression</h2>
+            <p style={{ color: 'var(--text-secondary)', marginBottom: 24 }}>
+              Set the maximum file size you want for each document. The app will aggressively compress them to fit.
+            </p>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 32, background: 'var(--bg-base)', padding: 16, borderRadius: 8 }}>
+              <input 
+                type="number" 
+                value={targetKb} 
+                onChange={e => setTargetKb(Number(e.target.value))}
+                style={{ flex: 1, background: 'transparent', border: 'none', color: '#fff', fontSize: 24, outline: 'none' }}
+              />
+              <span style={{ color: 'var(--text-muted)' }}>KB</span>
+            </div>
+            <button className="primary" onClick={() => {
+              if (currentPages.length > 0) stageCurrentDocument()
+              setTimeout(startCompression, 100)
+            }} style={{ width: '100%' }}>
+              Start Compression
+            </button>
+          </div>
+        ) : (
+          <div style={{ textAlign: 'center' }}>
+            <h2 style={{ marginBottom: 16 }}>Compressing...</h2>
+            <div style={{ width: 300, height: 8, background: 'var(--bg-surface)', borderRadius: 4, overflow: 'hidden' }}>
+              <div style={{ width: `${compressProgress}%`, height: '100%', background: 'var(--color-accent)', transition: 'width 0.3s' }} />
+            </div>
+            <p style={{ marginTop: 16, color: 'var(--text-secondary)' }}>{compressProgress}%</p>
+          </div>
+        )}
+      </div>
+    )
+  }
+
+  if (stage === 'RENAME_REVIEW') {
+    return (
+      <div className="workspace" style={{ padding: '24px 5%', maxWidth: 800, margin: '0 auto' }}>
+        <h2 style={{ marginBottom: 24 }}>Review & Rename</h2>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+          {stagedDocs.map((doc, i) => (
+            <div key={doc.id} style={{ display: 'flex', gap: 16, background: 'var(--bg-surface)', padding: 16, borderRadius: 12, alignItems: 'center' }}>
+              <div style={{ width: 40, height: 40, background: 'var(--bg-base)', borderRadius: 8, display: 'grid', placeItems: 'center', color: 'var(--text-secondary)' }}>
+                {i + 1}
+              </div>
+              <div style={{ flex: 1 }}>
+                <input 
+                  type="text" 
+                  value={doc.finalName}
+                  onChange={e => {
+                    const newDocs = [...stagedDocs]
+                    newDocs[i].finalName = e.target.value
+                    setStagedDocs(newDocs)
+                  }}
+                  style={{ background: 'transparent', border: 'none', color: 'var(--text-primary)', fontSize: 16, outline: 'none', width: '100%', marginBottom: 4 }}
+                />
+                <div style={{ fontSize: 12, color: 'var(--color-accent)' }}>
+                  {(doc.finalSize! / 1024).toFixed(1)} KB
+                </div>
+              </div>
+              <button 
+                onClick={() => setStagedDocs(prev => prev.filter(d => d.id !== doc.id))}
+                style={{ color: 'var(--color-danger)' }}
+              >
+                <Trash2 size={20} />
+              </button>
+            </div>
+          ))}
+        </div>
+        
+        <div style={{ marginTop: 32, display: 'flex', gap: 16, justifyContent: 'flex-end' }}>
+          <button className="primary" onClick={downloadAll}>
+            Package & Download ZIP
+          </button>
+        </div>
+      </div>
+    )
+  }
+
+  return (
+    <div className="workspace toolEmptyState">
+      <div className="toolHero">
+        <CheckCircle size={48} color="var(--color-accent)" style={{ marginBottom: 24 }} />
+        <h2>All Done!</h2>
+        <p>Your documents have been compressed and packaged.</p>
+        <div style={{ marginTop: 32, display: 'flex', gap: 16, justifyContent: 'center' }}>
+          <button className="primary" onClick={() => setTool('dashboard')}>Back to Home</button>
+          <button className="secondary" onClick={() => {
+            setStagedDocs([])
+            setStage('CAPTURE')
+          }}>Scan More</button>
+        </div>
+      </div>
+    </div>
+  )
+}

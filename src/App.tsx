@@ -18,6 +18,7 @@ const ToolViews: Record<string, React.ComponentType> = {
   crop: lazy(() => import('./components/tools/CropView').then(m => ({ default: m.CropView }))),
   repair: lazy(() => import('./components/tools/RepairView').then(m => ({ default: m.RepairView }))),
   meta: lazy(() => import('./components/tools/MetaView').then(m => ({ default: m.MetaView }))),
+  batchScan: lazy(() => import('./components/tools/BatchScanCompressView').then(m => ({ default: m.BatchScanCompressView }))),
   help: lazy(() => import('./components/HelpView').then(m => ({ default: m.HelpView })))
 }
 

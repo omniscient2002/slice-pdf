@@ -7,6 +7,7 @@ export type ToolId =
   | 'convert' | 'scan' | 'edit'
   | 'security' | 'forms' | 'stamps'
   | 'compress' | 'crop' | 'repair' | 'meta'
+  | 'batchScan'
 
 export interface PdfFile {
   id: string

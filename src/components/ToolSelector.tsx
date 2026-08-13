@@ -3,7 +3,7 @@ import { ToolId } from '../types'
 import { 
   Scissors, Files, ArrowLeftRight, FileType2, 
   ScanLine, Edit3, Shield, PenTool, 
-  Stamp, Minimize2, Crop, Wrench 
+  Stamp, Minimize2, Crop, Wrench, Package
 } from 'lucide-react'
 import { motion, Variants } from 'framer-motion'
 
@@ -159,6 +159,14 @@ export function ToolSelector() {
           icon={<Wrench size={20} strokeWidth={2.5} />}
           toolId="repair"
           className="repair"
+        />
+
+        <ToolTile 
+          title="Batch Scan & Zip" 
+          description="Scan multiple docs, auto-compress, and ZIP."
+          icon={<Package size={20} strokeWidth={2.5} />}
+          toolId="batchScan"
+          className="batchScan"
         />
       </motion.div>
     </div>
