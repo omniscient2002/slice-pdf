@@ -63,7 +63,6 @@ export function SignView() {
       if (mode === 'flatten') {
         const output = await flattenForm(current)
         setResult(output)
-        toast.success('Form flattened successfully!')
       } else {
         const canvas = sigCanvasRef.current
         if (!canvas) throw new Error('No signature pad')
@@ -83,7 +82,6 @@ export function SignView() {
         // A more advanced UI would let them drag the signature
         const output = await signPdf(current, sigDataUrl, currentPage - 1, 300, 700, 250, 100)
         setResult(output)
-        toast.success('Signature stamped!')
       }
     } catch (e: any) {
       console.error(e)
@@ -97,8 +95,8 @@ export function SignView() {
     return (
       <div className="toolEmptyState">
         <div className="toolHero">
-          <div style={{ background: 'var(--success)', color: 'white', width: 64, height: 64, borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 24px' }}>
-            <Check size={32} />
+          <div className="success-icon-container">
+            <Check size={32} className="success-tick" />
           </div>
           <h2>Document Ready!</h2>
           <p>Your PDF has been processed.</p>
@@ -148,17 +146,17 @@ export function SignView() {
           </div>
         </div>
         
-        <div style={{ background: 'var(--bg-surface)', borderLeft: '1px solid rgba(255,255,255,0.05)', padding: 20, display: 'flex', flexDirection: 'column' }}>
+        <div style={{ background: 'var(--bg-surface)', borderLeft: '1px solid var(--border-color)', padding: 20, display: 'flex', flexDirection: 'column' }}>
           
-          <div style={{ display: 'flex', background: 'var(--border-subtle)', borderRadius: 'var(--radius)', padding: 4, marginBottom: 30 }}>
+          <div style={{ display: 'flex', background: 'var(--bg-elevated)', border: '1px solid var(--border-color)', borderRadius: 'var(--radius-sm)', padding: 4, marginBottom: 30 }}>
             <button 
-              style={{ flex: 1, padding: '10px 0', borderRadius: 'var(--radius)', background: mode === 'sign' ? 'var(--bg-elevated)' : 'transparent', border: mode === 'sign' ? '1px solid #6366f1' : '1px solid transparent', color: mode === 'sign' ? 'white' : 'var(--text-secondary)' }}
+              style={{ flex: 1, padding: '10px 0', borderRadius: 'var(--radius-sm)', background: mode === 'sign' ? 'var(--color-accent)' : 'transparent', color: mode === 'sign' ? 'var(--color-accent-text)' : 'var(--text-primary)', fontWeight: mode === 'sign' ? 600 : 400 }}
               onClick={() => setMode('sign')}
             >
               Sign
             </button>
             <button 
-              style={{ flex: 1, padding: '10px 0', borderRadius: 'var(--radius)', background: mode === 'flatten' ? 'var(--bg-elevated)' : 'transparent', border: mode === 'flatten' ? '1px solid #6366f1' : '1px solid transparent', color: mode === 'flatten' ? 'white' : 'var(--text-secondary)' }}
+              style={{ flex: 1, padding: '10px 0', borderRadius: 'var(--radius-sm)', background: mode === 'flatten' ? 'var(--color-accent)' : 'transparent', color: mode === 'flatten' ? 'var(--color-accent-text)' : 'var(--text-primary)', fontWeight: mode === 'flatten' ? 600 : 400 }}
               onClick={() => setMode('flatten')}
             >
               Flatten

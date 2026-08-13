@@ -27,7 +27,6 @@ export function StampsView() {
         : await addPageNumbers(current)
         
       setResult(output)
-      toast.success('Document updated!')
     } catch (e: any) {
       console.error(e)
       toast.error('Failed to process document.')
@@ -40,8 +39,8 @@ export function StampsView() {
     return (
       <div className="toolEmptyState">
         <div className="toolHero">
-          <div style={{ background: 'var(--success)', color: 'white', width: 64, height: 64, borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 24px' }}>
-            <Check size={32} />
+          <div className="success-icon-container">
+            <Check size={32} className="success-tick" />
           </div>
           <h2>Document Ready!</h2>
           <p>Your PDF has been successfully processed.</p>

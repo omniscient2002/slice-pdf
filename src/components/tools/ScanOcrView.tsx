@@ -76,7 +76,6 @@ export function ScanOcrView() {
         setProgressMsg(`${status} (${Math.round(p * 100)}%)`)
       })
       setResult(output)
-      toast.success('Searchable PDF generated!')
     } catch (e) {
       console.error(e)
       toast.error(`Failed to generate PDF: ${e instanceof Error ? e.message : 'Unknown error'}`)
@@ -89,8 +88,8 @@ export function ScanOcrView() {
     return (
       <div className="toolEmptyState">
         <div className="toolHero">
-          <div style={{ background: 'var(--success)', color: 'white', width: 64, height: 64, borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 24px' }}>
-            <Check size={32} />
+          <div className="success-icon-container">
+            <Check size={32} className="success-tick" />
           </div>
           <h2>Document Scanned!</h2>
           <p>Your searchable PDF is ready. Text has been extracted and overlaid.</p>
@@ -127,7 +126,7 @@ export function ScanOcrView() {
             <div style={{ margin: 'auto', color: 'var(--text-muted)' }}>Requesting camera access...</div>
           )}
           
-          <div style={{ position: 'absolute', bottom: 30, left: 0, right: 0, display: 'flex', justifyContent: 'center', gap: 20 }}>
+          <div style={{ position: 'fixed', bottom: 120, left: 0, right: 0, display: 'flex', justifyContent: 'center', gap: 20, zIndex: 100 }}>
             <button 
               onClick={captureFrame}
               style={{ 

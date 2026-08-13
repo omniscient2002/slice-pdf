@@ -89,7 +89,6 @@ export function MetaView() {
       }
       setResults(output)
       setResultsOpen(true)
-      toast.success(`${output.length} PDF ${output.length === 1 ? 'file is' : 'files are'} updated.`)
     }
     catch (err) {
       console.error(err)

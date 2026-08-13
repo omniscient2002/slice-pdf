@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
 import JSZip from 'jszip'
-import { Download, FilePlus2, LoaderCircle, Minimize2, X, Settings2 } from 'lucide-react'
+import { Download, LoaderCircle, Minimize2, Check } from 'lucide-react'
 import { toast } from 'sonner'
 import { download } from '../../services/fileHelpers'
 import { compressPdf, CompressionLevel } from '../../services/pdfCompression'
@@ -102,7 +102,6 @@ export function CompressView() {
       }
       setResults(output)
       setResultsOpen(true)
-      toast.success(`${output.length} PDF ${output.length === 1 ? 'file is' : 'files are'} compressed.`)
     }
     catch (err) {
       console.error(err)
@@ -127,6 +126,28 @@ export function CompressView() {
     reset()
   }
 
+  if (results.length > 0) {
+    return (
+      <div className="toolEmptyState">
+        <div className="toolHero">
+          <div className="success-icon-container">
+            <Check size={32} className="success-tick" />
+          </div>
+          <h2>Compression Complete!</h2>
+          <p>Your PDFs have been successfully compressed.</p>
+          <div style={{ display: 'flex', gap: 12, justifyContent: 'center', marginTop: 32, flexWrap: 'wrap' }}>
+            <button className="secondary" onClick={() => setResults([])}>← Back to Editor</button>
+            <button className="secondary" onClick={() => { setTool('dashboard') }}>Back to Home</button>
+            <button className="secondary" onClick={() => { setResults([]); startOver(); }}>Compress Another</button>
+            <button className="primary" onClick={downloadAll}>
+              <Download size={18} style={{ marginRight: 8 }} /> Download
+            </button>
+          </div>
+        </div>
+      </div>
+    )
+  }
+
   if (!files.length) return (
     <div className="toolEmptyState">
       <div className="toolHero">
@@ -144,50 +165,17 @@ export function CompressView() {
         <CompressOptions current={current} level={level} setLevel={setLevel} />
         <div style={{ display: 'flex', gap: 12, marginTop: 40, flexWrap: 'wrap', justifyContent: 'center' }}>
           <button className="secondary" onClick={() => startOver()}>Clear files</button>
-          <button className="secondary" onClick={() => { startOver(); setTool('dashboard') }}>Back to Home</button>
         </div>
       </div>
       <footer className="toolFooter">
         <div />
         <div className="footerActions">
-          <button className="secondary" onClick={downloadAll} disabled={!results.length}>
-            <Download /> Download
-          </button>
           <button className="primary" onClick={processAll} disabled={working}>
             {working ? <LoaderCircle className="spin" /> : <Minimize2 />}
             {working ? 'Compressing…' : 'Compress PDFs'}
           </button>
         </div>
       </footer>
-
-      {current && resultsOpen && currentResults.length > 0 && (
-        <section className="results">
-          <div className="resultsHeader">
-            <div>
-              <span className="eyebrow">READY TO DOWNLOAD</span>
-              <h2>Output for {current.name}</h2>
-            </div>
-            <button className="closeResults" onClick={() => setResultsOpen(false)} aria-label="Close downloads">
-              <X />
-            </button>
-          </div>
-          {currentResults.map((result) => (
-            <button key={result.id} onClick={() => download(result.name, result.bytes)}>
-              <FilePlus2 />
-              <span>
-                {result.name}
-                <small>{(result.bytes.length / 1024 / 1024).toFixed(2)} MB</small>
-              </span>
-              <Download />
-            </button>
-          ))}
-        </section>
-      )}
-      {current && !resultsOpen && currentResults.length > 0 && (
-        <button className="downloadsTab" onClick={() => setResultsOpen(true)}>
-          <Download /> Downloads ({currentResults.length})
-        </button>
-      )}
     </div>
   )
 }

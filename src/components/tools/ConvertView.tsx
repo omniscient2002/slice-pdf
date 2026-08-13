@@ -5,6 +5,7 @@ import { convertDocument, ConversionType } from '../../services/pdfConvert'
 import { download } from '../../services/fileHelpers'
 import { usePdfStore } from '../../store'
 import { Upload } from '../Upload'
+import { Queue } from '../Queue'
 import JSZip from 'jszip'
 
 const CONVERSION_OPTIONS: { id: ConversionType, label: string, desc: string, icon: string }[] = [
@@ -29,13 +30,18 @@ export function ConvertView() {
   const current = files.find((file) => file.id === activeId)
 
   async function handleConvert() {
-    if (!current) return
+    if (!files.length) return
     setWorking(true)
     setProgress(0)
     try {
-      const outputs = await convertDocument(current, selectedType, (p) => setProgress(p))
-      setResults(outputs)
-      toast.success('Conversion complete!')
+      const allOutputs = []
+      let i = 0
+      for (const file of files) {
+        const outputs = await convertDocument(file, selectedType, (p) => setProgress((i + p) / files.length))
+        allOutputs.push(...outputs)
+        i++
+      }
+      setResults(allOutputs)
     } catch (e) {
       console.error(e)
       toast.error('Conversion failed.')
@@ -58,11 +64,11 @@ export function ConvertView() {
     return (
       <div className="toolEmptyState">
         <div className="toolHero">
-          <div style={{ background: 'var(--success)', color: 'white', width: 64, height: 64, borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 24px' }}>
-            <Check size={32} />
+          <div className="success-icon-container">
+            <Check size={32} className="success-tick" />
           </div>
           <h2>Conversion Complete!</h2>
-          <p>Your file has been successfully converted.</p>
+          <p>Your {files.length > 1 ? 'files have' : 'file has'} been successfully converted.</p>
           <div style={{ display: 'flex', gap: 12, justifyContent: 'center', marginTop: 32 }}>
             <button className="secondary" onClick={() => setResults([])}>← Back to Editor</button>
             <button className="secondary" onClick={() => { setTool('dashboard') }}>Back to Home</button>
@@ -91,16 +97,18 @@ export function ConvertView() {
 
   return (
     <div className="toolWorkspace">
-      <div className="workspace workspace-scroll">
-        <div className="viewerTop" style={{ marginBottom: 40, borderBottom: '1px solid rgba(255,255,255,0.1)', paddingBottom: 20 }}>
-          <div style={{ minWidth: 0 }}>
-            <span className="eyebrow">ACTIVE DOCUMENT</span>
-            <h2 className="clamp-2">{current.name}</h2>
+      <div className="workspace workspace-split-2">
+        <Queue files={files} activeId={activeId} />
+        <div className="workspace-scroll">
+          <div className="viewerTop" style={{ marginBottom: 40, borderBottom: '1px solid rgba(255,255,255,0.1)', paddingBottom: 20 }}>
+            <div style={{ minWidth: 0 }}>
+              <span className="eyebrow">{files.length > 1 ? 'ACTIVE DOCUMENT' : 'DOCUMENT'}</span>
+              <h2 className="clamp-2">{current.name}</h2>
+            </div>
+            <span className="pageCount">{files.length > 1 ? `+${files.length - 1} more` : `${(current.size / 1024 / 1024).toFixed(2)} MB`}</span>
           </div>
-          <span className="pageCount">{(current.size / 1024 / 1024).toFixed(2)} MB</span>
-        </div>
-        
-        <h3 style={{ marginBottom: 20 }}>Select Conversion Format</h3>
+          
+          <h3 style={{ marginBottom: 20 }}>Select Conversion Format</h3>
         <div className="conversionGrid" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: 16 }}>
           {CONVERSION_OPTIONS.map(opt => (
             <button
@@ -124,6 +132,7 @@ export function ConvertView() {
         </div>
         <div style={{ display: 'flex', gap: 12, marginTop: 40, flexWrap: 'wrap', justifyContent: 'center' }}>
           <button className="secondary" onClick={() => reset()}>Clear file</button>
+        </div>
         </div>
       </div>
 

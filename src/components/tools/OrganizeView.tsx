@@ -113,7 +113,6 @@ export function OrganizeView() {
       const pageOrder = pages.map(p => ({ index: p.index - 1, rotation: p.rotation }))
       const output = await organizePdf(current, pageOrder)
       setResult(output)
-      toast.success('PDF organized successfully!')
     } catch (e) {
       console.error(e)
       toast.error('Failed to organize PDF.')
@@ -126,8 +125,8 @@ export function OrganizeView() {
     return (
       <div className="toolEmptyState">
         <div className="toolHero">
-          <div style={{ background: 'var(--success)', color: 'white', width: 64, height: 64, borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 24px' }}>
-            <Check size={32} />
+          <div className="success-icon-container">
+            <Check size={32} className="success-tick" />
           </div>
           <h2>Document Ready!</h2>
           <p>Your PDF has been successfully organized, rotated, and filtered.</p>

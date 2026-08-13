@@ -29,7 +29,7 @@ export function Viewer({ current, mainRef }: { current: PdfFile | undefined, mai
       </div>
       {activeTool === 'split' && (
         <div className="hint">
-          <Scissors /> Click a space between pages to place a split
+          <Scissors /> click the space below the page to place a cut
         </div>
       )}
       <motion.div layout className="pageGrid">

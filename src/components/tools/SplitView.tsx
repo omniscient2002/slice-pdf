@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
 import JSZip from 'jszip'
-import { Download, FilePlus2, LoaderCircle, Scissors, X } from 'lucide-react'
+import { Download, FilePlus2, LoaderCircle, Scissors, X, Check } from 'lucide-react'
 import { toast } from 'sonner'
 import { download } from '../../services/fileHelpers'
 import { splitPdf } from '../../services/pdfCore'
@@ -32,7 +32,6 @@ export function SplitView() {
       }
       setResults(output)
       setResultsOpen(true)
-      toast.success(`${output.length} PDF ${output.length === 1 ? 'file is' : 'files are'} ready.`)
     }
     catch {
       toast.error('One of the PDFs could not be split.')
@@ -53,6 +52,28 @@ export function SplitView() {
     reset()
   }
 
+  if (results.length > 0) {
+    return (
+      <div className="toolEmptyState">
+        <div className="toolHero">
+          <div className="success-icon-container">
+            <Check size={32} className="success-tick" />
+          </div>
+          <h2>Split Complete!</h2>
+          <p>Your PDFs have been successfully split into {results.length} files.</p>
+          <div style={{ display: 'flex', gap: 12, justifyContent: 'center', marginTop: 32, flexWrap: 'wrap' }}>
+            <button className="secondary" onClick={() => setResults([])}>← Back to Editor</button>
+            <button className="secondary" onClick={() => { setTool('dashboard') }}>Back to Home</button>
+            <button className="secondary" onClick={() => { setResults([]); startOver(); }}>Split Another</button>
+            <button className="primary" onClick={downloadAll}>
+              <Download size={18} style={{ marginRight: 8 }} /> Download ZIP
+            </button>
+          </div>
+        </div>
+      </div>
+    )
+  }
+
   if (!files.length) return (
     <div className="toolEmptyState">
       <div className="toolHero">
@@ -66,14 +87,16 @@ export function SplitView() {
   return (
     <div className="toolWorkspace workspace-split-container">
       <div className="workspace workspace-split">
-        <Queue files={files} activeId={activeId} />
-        <div className="split-content-area">
-          <Viewer current={current} mainRef={mainRef} />
-          <Editor current={current} />
-          <div style={{ display: 'flex', gap: 12, marginTop: 40, flexWrap: 'wrap' }}>
+        <div style={{ display: 'flex', flexDirection: 'column' }}>
+          <Queue files={files} activeId={activeId} />
+          <div style={{ display: 'flex', gap: 12, marginTop: 40, flexWrap: 'wrap', padding: '0 24px' }}>
             <button className="secondary" onClick={startOver}>Clear files</button>
             <button className="secondary" onClick={() => { startOver(); setTool('dashboard') }}>Back to Home</button>
           </div>
+        </div>
+        <div className="split-content-area">
+          <Viewer current={current} mainRef={mainRef} />
+          <Editor current={current} />
         </div>
       </div>
       <footer className="toolFooter">
@@ -88,35 +111,6 @@ export function SplitView() {
           </button>
         </div>
       </footer>
-
-      {current && resultsOpen && currentResults.length > 0 && (
-        <section className="results">
-          <div className="resultsHeader">
-            <div>
-              <span className="eyebrow">READY TO DOWNLOAD</span>
-              <h2>{currentResults.length} outputs for {current.name}</h2>
-            </div>
-            <button className="closeResults" onClick={() => setResultsOpen(false)} aria-label="Close downloads">
-              <X />
-            </button>
-          </div>
-          {currentResults.map((result) => (
-            <button key={result.id} onClick={() => download(result.name, result.bytes)}>
-              <FilePlus2 />
-              <span>
-                {result.name}
-                <small>Pages {result.start}–{result.end}</small>
-              </span>
-              <Download />
-            </button>
-          ))}
-        </section>
-      )}
-      {current && !resultsOpen && currentResults.length > 0 && (
-        <button className="downloadsTab" onClick={() => setResultsOpen(true)}>
-          <Download /> Downloads ({currentResults.length})
-        </button>
-      )}
     </div>
   )
 }

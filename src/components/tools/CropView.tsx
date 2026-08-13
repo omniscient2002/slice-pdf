@@ -36,7 +36,6 @@ export function CropView() {
       }
       setResults(output)
       setResultsOpen(true)
-      toast.success(`${output.length} PDF ${output.length === 1 ? 'file is' : 'files are'} cropped.`)
     }
     catch (err) {
       console.error(err)

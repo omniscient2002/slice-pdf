@@ -18,16 +18,14 @@ export function ProtectView() {
 
   async function processSecurity() {
     if (!current) return
-    if (!password) return toast.error('Please enter a password.')
+    if (!password) return
     setWorking(true)
     try {
       let output
       if (mode === 'protect') {
         output = await protectPdf(current, password)
-        toast.success('PDF successfully encrypted!')
       } else {
         output = await unlockPdf(current, password)
-        toast.success('PDF successfully unlocked!')
       }
       setResult(output)
     } catch (e: any) {
@@ -42,8 +40,8 @@ export function ProtectView() {
     return (
       <div className="toolEmptyState">
         <div className="toolHero">
-          <div style={{ background: 'var(--success)', color: 'white', width: 64, height: 64, borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 24px' }}>
-            <Check size={32} />
+          <div className="success-icon-container">
+            <Check size={32} className="success-tick" />
           </div>
           <h2>Document Ready!</h2>
           <p>Your PDF security settings have been updated.</p>
