@@ -261,17 +261,6 @@
   background: var(--surface-merge);
 }
 
-.upload-scan-btn {
-  flex-shrink: 0;
-  width: 100%;
-}
-
-@media (min-width: 640px) {
-  .upload-scan-btn {
-    width: auto;
-  }
-}
-
 /* Editor Canvas */
 .editor {
   padding: var(--space-4) var(--space-4) var(--space-6);

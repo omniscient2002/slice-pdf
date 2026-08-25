@@ -1,16 +1,14 @@
 import { useCallback, useState } from 'react'
 import { useDropzone } from 'react-dropzone'
-import { LoaderCircle, UploadCloud, Camera, Clock, FileText, Trash2 } from 'lucide-react'
+import { LoaderCircle, UploadCloud, Clock, FileText, Trash2 } from 'lucide-react'
 import { toast } from 'sonner'
 import { readPdfFromBytes, getMaxFileSize, formatBytes, isPdfBuffer, isEncryptedPdfError } from '../services/fileHelpers'
-import { Button } from './ui/Button'
 import { usePdfStore } from '../store'
 import type { PdfFile } from '../types'
 
 export function Upload({ compact = false }: { compact?: boolean }) {
   const add = usePdfStore((s) => s.add)
   const activeTool = usePdfStore((s) => s.activeTool)
-  const navigateTool = usePdfStore((s) => s.navigateTool)
   const recentFiles = usePdfStore((s) => s.recentFiles)
   const clearRecentFiles = usePdfStore((s) => s.clearRecentFiles)
   const [loading, setLoading] = useState(false)
@@ -138,10 +136,6 @@ export function Upload({ compact = false }: { compact?: boolean }) {
             {loading ? 'Reading files…' : ''}
           </span>
         </button>
-        <Button className="upload-scan-btn" variant="secondary" size={compact ? 'sm' : 'md'} onClick={() => navigateTool('scan')}>
-          <Camera size={compact ? 20 : 32} strokeWidth={2.5} />
-          <span>Scan</span>
-        </Button>
       </div>
       
       {!compact && recentFiles.length > 0 && (

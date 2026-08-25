@@ -1,14 +1,30 @@
 import { useState, useRef, useEffect } from 'react'
-import { Camera, Download, LoaderCircle, Check, Settings2, Trash2, Upload, X } from 'lucide-react'
+import { Camera, Download, LoaderCircle, Check, Settings2, Trash2, Upload, X, RotateCw, ChevronLeft, ChevronRight } from 'lucide-react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Capacitor } from '@capacitor/core'
 import { toast } from 'sonner'
 import { performOcr } from '../../services/pdfOcr'
-import { download, readPdfFromBytes } from '../../services/fileHelpers'
+import { download } from '../../services/fileHelpers'
 import { usePdfStore } from '../../store'
-import type { ScannedPage, ProcessedOutput, PdfFile } from '../../types'
+import type { ScannedPage, ProcessedOutput } from '../../types'
 import { useDocumentScanner } from '../../hooks/useDocumentScanner'
 import { SuccessScreen } from '../common/SuccessScreen'
+import {
+  ScanFilter,
+  Quad,
+  videoFrameToCanvas,
+  detectDocumentQuad,
+  cropPerspective,
+  enhanceScan,
+  canvasToDataUrl
+} from '../../services/documentScan'
+
+const FILTERS: { id: ScanFilter; label: string }[] = [
+  { id: 'magic', label: 'Magic' },
+  { id: 'color', label: 'Color' },
+  { id: 'grayscale', label: 'Gray' },
+  { id: 'bw', label: 'B&W' },
+]
 
 export function ScanOcrView() {
   const { setTool, add, navigateTool } = usePdfStore()
@@ -19,85 +35,32 @@ export function ScanOcrView() {
   const [language, setLanguage] = useState('eng')
   const { scan } = useDocumentScanner()
 
+  const [filter, setFilter] = useState<ScanFilter>('magic')
+  const [cameraOpen, setCameraOpen] = useState(false)
+  const [stream, setStream] = useState<MediaStream | null>(null)
+  const [cameraError, setCameraError] = useState<string | null>(null)
+  const [flash, setFlash] = useState(false)
+  const [detectedQuad, setDetectedQuad] = useState<Quad | null>(null)
+
+  const fileInputRef = useRef<HTMLInputElement>(null)
+  const videoRef = useRef<HTMLVideoElement>(null)
+  const feedRef = useRef<HTMLDivElement>(null)
+  const streamRef = useRef<MediaStream | null>(null)
+  const flashTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const detectTimerRef = useRef<number | null>(null)
+  const captureLockRef = useRef(false)
+  const lastQuadRef = useRef<Quad | null>(null)
+
   const LANGUAGES = [
     { code: 'eng', label: 'English' },
     { code: 'spa', label: 'Spanish' },
     { code: 'fra', label: 'French' }
   ]
 
-  const fileInputRef = useRef<HTMLInputElement>(null)
-  const videoRef = useRef<HTMLVideoElement>(null)
-  const streamRef = useRef<MediaStream | null>(null)
-  const flashTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
-  const [cameraOpen, setCameraOpen] = useState(false)
-  const [stream, setStream] = useState<MediaStream | null>(null)
-  const [cameraError, setCameraError] = useState<string | null>(null)
-  const [flash, setFlash] = useState(false)
-
-  async function openWebCamera() {
-    setCameraError(null)
-    setCameraOpen(true)
-    try {
-      const s = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: { ideal: 'environment' } }
-      })
-      setStream(s)
-      streamRef.current = s
-    } catch (err: any) {
-      console.error('Camera error:', err)
-      setCameraError(err?.name === 'NotAllowedError' ? 'Camera permission was denied.' : 'No camera available on this device.')
-    }
-  }
-
-  function closeWebCamera() {
-    if (flashTimerRef.current) clearTimeout(flashTimerRef.current)
-    if (streamRef.current) {
-      streamRef.current.getTracks().forEach(t => t.stop())
-      streamRef.current = null
-    }
-    setStream(null)
-    setCameraOpen(false)
-  }
-
-  function captureWebFrame() {
-    const video = videoRef.current
-    if (!video || !video.videoWidth) return
-    const canvas = document.createElement('canvas')
-    canvas.width = video.videoWidth
-    canvas.height = video.videoHeight
-    const ctx = canvas.getContext('2d')
-    if (!ctx) return
-    ctx.drawImage(video, 0, 0)
-
-    setFlash(true)
-    if (flashTimerRef.current) clearTimeout(flashTimerRef.current)
-    flashTimerRef.current = setTimeout(() => setFlash(false), 200)
-
-    const dataUrl = canvas.toDataURL('image/jpeg', 0.85)
-    setPages(prev => [...prev, { id: crypto.randomUUID(), imageData: dataUrl }])
-    toast.success('Photo captured!')
-  }
-
-  useEffect(() => {
-    if (stream && videoRef.current) {
-      videoRef.current.srcObject = stream
-    }
-  }, [stream])
-
-  useEffect(() => {
-    return () => {
-      if (flashTimerRef.current) clearTimeout(flashTimerRef.current)
-      if (streamRef.current) {
-        streamRef.current.getTracks().forEach(t => t.stop())
-      }
-    }
-  }, [])
-
   async function captureNativeFrame() {
     try {
       const { images, cancelled, unsupported } = await scan(24)
       if (unsupported) {
-        // On web, fall back to the device file picker so users can still import scanned photos
         fileInputRef.current?.click()
         return
       }
@@ -146,8 +109,161 @@ export function ScanOcrView() {
     }
   }
 
+  async function openWebCamera() {
+    setCameraError(null)
+    setDetectedQuad(null)
+    setCameraOpen(true)
+    try {
+      const s = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } }
+      })
+      setStream(s)
+      streamRef.current = s
+    } catch (err: any) {
+      console.error('Camera error:', err)
+      setCameraError(err?.name === 'NotAllowedError' ? 'Camera permission was denied.' : 'No camera available on this device.')
+    }
+  }
+
+  function closeWebCamera() {
+    if (flashTimerRef.current) clearTimeout(flashTimerRef.current)
+    if (detectTimerRef.current) clearTimeout(detectTimerRef.current)
+    if (streamRef.current) {
+      streamRef.current.getTracks().forEach(t => t.stop())
+      streamRef.current = null
+    }
+    setStream(null)
+    setDetectedQuad(null)
+    setCameraOpen(false)
+  }
+
+  function addCapturedPage(frame: HTMLCanvasElement, quad: Quad | null) {
+    let processed = quad ? cropPerspective(frame, quad) : frame
+    processed = enhanceScan(processed, filter)
+    const dataUrl = canvasToDataUrl(processed)
+    setPages(prev => [...prev, { id: crypto.randomUUID(), imageData: dataUrl }])
+
+    setFlash(true)
+    if (flashTimerRef.current) clearTimeout(flashTimerRef.current)
+    flashTimerRef.current = setTimeout(() => setFlash(false), 200)
+    toast.success('Page captured')
+  }
+
+  function captureFromVideo() {
+    const video = videoRef.current
+    if (!video || !video.videoWidth) return
+    const frame = videoFrameToCanvas(video)
+    const quad = detectDocumentQuad(frame)
+    addCapturedPage(frame, quad)
+  }
+
+  function mapQuadToDisplay(quad: Quad, video: HTMLVideoElement, feed: HTMLElement): Quad {
+    const vidW = video.videoWidth
+    const vidH = video.videoHeight
+    const elemW = feed.clientWidth
+    const elemH = feed.clientHeight
+    const scale = Math.max(elemW / vidW, elemH / vidH)
+    const ox = (elemW - vidW * scale) / 2
+    const oy = (elemH - vidH * scale) / 2
+    const m = (p: { x: number; y: number }) => ({ x: p.x * scale + ox, y: p.y * scale + oy })
+    return { tl: m(quad.tl), tr: m(quad.tr), br: m(quad.br), bl: m(quad.bl) }
+  }
+
+  useEffect(() => {
+    if (stream && videoRef.current) {
+      videoRef.current.srcObject = stream
+    }
+  }, [stream])
+
+  useEffect(() => {
+    if (!cameraOpen || !stream) return
+
+    const tick = () => {
+      const video = videoRef.current
+      const feed = feedRef.current
+      if (!video || !video.videoWidth || !feed) {
+        detectTimerRef.current = window.setTimeout(tick, 220)
+        return
+      }
+
+      const maxSide = 360
+      const scale = maxSide / Math.max(video.videoWidth, video.videoHeight)
+      const cw = Math.max(1, Math.round(video.videoWidth * scale))
+      const ch = Math.max(1, Math.round(video.videoHeight * scale))
+      const c = document.createElement('canvas')
+      c.width = cw
+      c.height = ch
+      c.getContext('2d', { willReadFrequently: true })!.drawImage(video, 0, 0, cw, ch)
+
+      const quadSmall = detectDocumentQuad(c)
+      if (quadSmall) {
+        const fullScale = video.videoWidth / cw
+        const m = (p: { x: number; y: number }) => ({ x: p.x * fullScale, y: p.y * fullScale })
+        const fullQuad: Quad = {
+          tl: m(quadSmall.tl), tr: m(quadSmall.tr), br: m(quadSmall.br), bl: m(quadSmall.bl)
+        }
+        lastQuadRef.current = fullQuad
+        setDetectedQuad(mapQuadToDisplay(fullQuad, video, feed))
+        if (!captureLockRef.current) {
+          captureLockRef.current = true
+          addCapturedPage(videoFrameToCanvas(video), fullQuad)
+          setTimeout(() => { captureLockRef.current = false }, 2000)
+        }
+      } else {
+        setDetectedQuad(null)
+      }
+
+      detectTimerRef.current = window.setTimeout(tick, 220)
+    }
+
+    detectTimerRef.current = window.setTimeout(tick, 220)
+    return () => {
+      if (detectTimerRef.current) clearTimeout(detectTimerRef.current)
+    }
+  }, [cameraOpen, stream, filter])
+
+  useEffect(() => {
+    return () => {
+      if (flashTimerRef.current) clearTimeout(flashTimerRef.current)
+      if (detectTimerRef.current) clearTimeout(detectTimerRef.current)
+      if (streamRef.current) {
+        streamRef.current.getTracks().forEach(t => t.stop())
+      }
+    }
+  }, [])
+
   function removePage(id: string) {
     setPages(prev => prev.filter(p => p.id !== id))
+  }
+
+  function rotatePage(id: string) {
+    const page = pages.find(p => p.id === id)
+    if (!page) return
+    const img = new Image()
+    img.onload = () => {
+      const canvas = document.createElement('canvas')
+      canvas.width = img.naturalHeight
+      canvas.height = img.naturalWidth
+      const ctx = canvas.getContext('2d')!
+      ctx.translate(canvas.width, 0)
+      ctx.rotate(Math.PI / 2)
+      ctx.drawImage(img, 0, 0)
+      const dataUrl = canvas.toDataURL('image/jpeg', 0.92)
+      setPages(prev => prev.map(p => p.id === id ? { ...p, imageData: dataUrl } : p))
+    }
+    img.src = page.imageData
+  }
+
+  function movePage(id: string, dir: -1 | 1) {
+    setPages(prev => {
+      const idx = prev.findIndex(p => p.id === id)
+      const target = idx + dir
+      if (idx < 0 || target < 0 || target >= prev.length) return prev
+      const next = [...prev]
+      const [moved] = next.splice(idx, 1)
+      next.splice(target, 0, moved)
+      return next
+    })
   }
 
   async function processOcrDocument() {
@@ -238,8 +354,20 @@ export function ScanOcrView() {
     )
   }
 
+  const quadPoints = detectedQuad
+    ? `${detectedQuad.tl.x},${detectedQuad.tl.y} ${detectedQuad.tr.x},${detectedQuad.tr.y} ${detectedQuad.br.x},${detectedQuad.br.y} ${detectedQuad.bl.x},${detectedQuad.bl.y}`
+    : ''
+
   return (
     <div className="toolWorkspace" style={{ display: 'flex', flexDirection: 'column', height: '100%', overflow: 'hidden' }}>
+      <input
+        ref={fileInputRef}
+        type="file"
+        accept="image/*"
+        multiple
+        onChange={handleFilePick}
+        style={{ display: 'none' }}
+      />
 
       <div style={{ flex: 1, padding: 20, overflowY: 'auto', background: 'var(--bg-base)', display: 'flex', flexDirection: 'column' }}>
 
@@ -247,7 +375,15 @@ export function ScanOcrView() {
           <div className="scan-empty-state">
             <Camera size={48} opacity={0.3} style={{ marginBottom: 16 }} />
             <p style={{ margin: 0, fontSize: 16 }}>No pages scanned yet.</p>
-            <p style={{ fontSize: 13, opacity: 0.7 }}>Tap the button below to start scanning.</p>
+            <p style={{ fontSize: 13, opacity: 0.7, marginBottom: 24 }}>Open the camera and let Slice auto-crop & enhance your scan.</p>
+            <button className="primary" onClick={Capacitor.isNativePlatform() ? captureNativeFrame : openWebCamera} style={{ padding: '14px 24px', fontSize: 16 }}>
+              <Camera size={20} /> Open Camera
+            </button>
+            {!Capacitor.isNativePlatform() && (
+              <button className="secondary" onClick={() => fileInputRef.current?.click()} style={{ marginTop: 12 }}>
+                <Upload size={18} /> Upload Photos
+              </button>
+            )}
           </div>
         ) : (
           <div className="scan-grid">
@@ -256,15 +392,13 @@ export function ScanOcrView() {
                 <div style={{ aspectRatio: '3/4', width: '100%' }}>
                   <img src={page.imageData} alt={`Page ${i + 1}`} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
                 </div>
-                <div className="scan-page-footer">
-                  Page {i + 1}
+                <div className="scan-page-footer">Page {i + 1}</div>
+                <div className="scan-page-tools">
+                  <button onClick={() => movePage(page.id, -1)} disabled={i === 0} aria-label="Move page left"><ChevronLeft size={16} /></button>
+                  <button onClick={() => rotatePage(page.id)} aria-label="Rotate page"><RotateCw size={16} /></button>
+                  <button onClick={() => movePage(page.id, 1)} disabled={i === pages.length - 1} aria-label="Move page right"><ChevronRight size={16} /></button>
+                  <button onClick={() => removePage(page.id)} aria-label="Delete page" className="scan-page-delete"><Trash2 size={16} /></button>
                 </div>
-                <button
-                  onClick={() => removePage(page.id)}
-                  className="scan-page-remove"
-                >
-                  <Trash2 size={14} />
-                </button>
               </div>
             ))}
           </div>
@@ -273,14 +407,6 @@ export function ScanOcrView() {
       </div>
 
       <div className="scan-actions-container">
-        <input
-          ref={fileInputRef}
-          type="file"
-          accept="image/*"
-          multiple
-          onChange={handleFilePick}
-          style={{ display: 'none' }}
-        />
         <button
           className="primary"
           onClick={Capacitor.isNativePlatform() ? captureNativeFrame : openWebCamera}
@@ -288,7 +414,7 @@ export function ScanOcrView() {
           disabled={working}
         >
           <Camera size={20} />
-          {pages.length === 0 ? 'Open Camera' : 'Add More Photos'}
+          {pages.length === 0 ? 'Open Camera' : 'Add More Pages'}
         </button>
 
         {pages.length > 0 && (
@@ -343,7 +469,7 @@ export function ScanOcrView() {
               </button>
             </div>
 
-            <div className="scan-camera-feed">
+            <div className="scan-camera-feed" ref={feedRef}>
               {stream ? (
                 <video ref={videoRef} autoPlay playsInline muted style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
               ) : (
@@ -351,20 +477,51 @@ export function ScanOcrView() {
                   <Camera size={40} opacity={0.8} />
                   <h3>{cameraError || 'Opening camera…'}</h3>
                   <p>{cameraError ? 'You can upload photos from your gallery instead.' : 'Allow camera access to continue.'}</p>
+                  {cameraError && (
+                    <button className="scan-camera-upload-inline" onClick={() => fileInputRef.current?.click()}>
+                      <Upload size={18} /> Upload Photos
+                    </button>
+                  )}
                 </div>
               )}
+
+              <div className="scan-frame">
+                <span className="scan-frame-corner tl" />
+                <span className="scan-frame-corner tr" />
+                <span className="scan-frame-corner bl" />
+                <span className="scan-frame-corner br" />
+              </div>
+
+              {detectedQuad && (
+                <svg className="scan-quad-overlay">
+                  <polygon points={quadPoints} fill="rgba(111, 224, 168, 0.15)" stroke="#6FE0A8" strokeWidth="2" />
+                </svg>
+              )}
+
               <div className="scan-camera-flash" style={{ opacity: flash ? 0.8 : 0 }} />
+            </div>
+
+            <div className="scan-camera-filter">
+              {FILTERS.map(f => (
+                <button
+                  key={f.id}
+                  className={`scan-filter-btn ${filter === f.id ? 'active' : ''}`}
+                  onClick={() => setFilter(f.id)}
+                >
+                  {f.label}
+                </button>
+              ))}
             </div>
 
             <div className="scan-camera-bottom">
               <span className="scan-camera-count">{pages.length} page{pages.length !== 1 ? 's' : ''}</span>
               <button
                 className="scan-camera-capture"
-                onClick={captureWebFrame}
+                onClick={captureFromVideo}
                 disabled={!stream}
                 aria-label="Capture photo"
               >
-                <Camera size={22} />
+                <Camera size={24} />
               </button>
               <button
                 className="scan-camera-upload"
