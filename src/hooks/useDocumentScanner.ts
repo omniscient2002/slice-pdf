@@ -15,7 +15,7 @@ export function useDocumentScanner() {
 
   const openSettings = useCallback(async () => {
     try {
-      const pkg = 'com.pdfsplitter.app'
+      const pkg = 'com.likhith.slicepdf'
       if (Capacitor.getPlatform() === 'android') {
         // Try the Capacitor App plugin's openUrl if present, otherwise fall back to an Android intent URL.
         const appMod: any = await import('@capacitor/app')

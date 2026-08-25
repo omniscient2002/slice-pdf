@@ -3,7 +3,7 @@
 **Effective date:** August 17, 2026
 
 **App:** Slice PDF Studio  
-**Package ID:** `com.pdfsplitter.app`  
+**Package ID:** `com.likhith.slicepdf`  
 **Publisher:** Slice.PDF  
 **Contact:** slice.pdf.india@gmail.com
 

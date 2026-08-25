@@ -1,4 +1,4 @@
-package com.pdfsplitter.app;
+package com.likhith.slicepdf;
 
 import android.content.Intent;
 import android.net.Uri;

@@ -1,7 +1,7 @@
 import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
-  appId: 'com.pdfsplitter.app',
+  appId: 'com.likhith.slicepdf',
   appName: 'Slice PDF Studio',
   webDir: 'dist',
   android: {
