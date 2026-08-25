@@ -155,11 +155,8 @@
 .tool-tile.compress, .tool-tile.convert, .tool-tile.edit,
 .tool-tile.organize, .tool-tile.forms, .tool-tile.crop,
 .tool-tile.stamps, .tool-tile.security, .tool-tile.scan,
-.tool-tile.meta, .tool-tile.batchScan {
+.tool-tile.repair, .tool-tile.meta, .tool-tile.batchScan {
   grid-column: span 4;
-}
-.tool-tile.repair {
-  grid-column: span 12;
 }
 
 /* Color Assignments - Alternating Pattern */
@@ -224,8 +221,7 @@
 
   .tool-tile.split,
   .tool-tile.merge,
-  .tool-tile.scan,
-  .tool-tile.repair {
+  .tool-tile.scan {
     grid-column: span 12;
   }
 
@@ -237,6 +233,7 @@
   .tool-tile.stamps,
   .tool-tile.security,
   .tool-tile.crop,
+  .tool-tile.repair,
   .tool-tile.meta,
   .tool-tile.batchScan {
     grid-column: span 6;
