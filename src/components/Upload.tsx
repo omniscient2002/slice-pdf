@@ -92,7 +92,7 @@ export function Upload({ compact = false }: { compact?: boolean }) {
   
   const handleRecentClick = async (recent: import('../store').RecentFile) => {
     if (!recent.bytes) {
-      toast.error(`"${recent.name}" exceeds the 2 MB recent-files limit. Please re-upload it.`)
+      toast.error(`"${recent.name}" exceeds the 25 MB recent-files limit. Please re-upload it.`)
       return
     }
     setLoading(true)

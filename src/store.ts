@@ -137,7 +137,7 @@ export const usePdfStore = create<PdfState>((set, get) => ({
 
   add: (newFiles) => {
     const s = get()
-    const MAX_RECENT_BYTES = 2 * 1024 * 1024
+    const MAX_RECENT_BYTES = 25 * 1024 * 1024
     const recents = [...s.recentFiles]
     newFiles.forEach(f => {
       const idx = recents.findIndex(r => r.name === f.name)
