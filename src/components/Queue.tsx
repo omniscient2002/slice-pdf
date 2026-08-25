@@ -17,7 +17,8 @@ import { useDndSensors } from '../hooks/useDndSensors'
 
 
 function SortableQueueItem({ file, activeId }: { file: PdfFile; activeId: string | null }) {
-  const { active, remove } = usePdfStore()
+  const active = usePdfStore(s => s.active)
+  const remove = usePdfStore(s => s.remove)
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: file.id })
   const style = { transform: CSS.Transform.toString(transform), transition, zIndex: isDragging ? 10 : 1, position: 'relative' as const }
 
@@ -66,7 +67,8 @@ function SortableQueueItem({ file, activeId }: { file: PdfFile; activeId: string
 }
 
 export function Queue({ files, activeId }: { files: PdfFile[]; activeId: string | null }) {
-  const { reorderFiles, setTool } = usePdfStore()
+  const reorderFiles = usePdfStore(s => s.reorderFiles)
+  const setTool = usePdfStore(s => s.setTool)
   
   const sensors = useDndSensors()
 
@@ -102,7 +104,10 @@ export function Queue({ files, activeId }: { files: PdfFile[]; activeId: string 
     <aside className="queue">
       <div 
         className={`panelHeading queue-heading ${isMobile && !isMobileOpen ? 'mobile-closed' : ''}`}
+        role="button"
+        tabIndex={0}
         onClick={() => setIsMobileOpen(!isMobileOpen)}
+        onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setIsMobileOpen(!isMobileOpen) } }}
       >
         <span className="queue-heading-title">
           YOUR FILES 

@@ -1,11 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
-import type { PDFDocumentProxy } from 'pdfjs-dist/legacy/build/pdf.mjs'
 import { FileWarning } from 'lucide-react'
 import { getPdfJs } from './services/pdfJs'
 import './page-preview.css'
 
 interface PagePreviewProps { file: File; pageNumber: number; onClick?: (e: React.MouseEvent<HTMLCanvasElement>) => void }
-const documents = new WeakMap<File, Promise<PDFDocumentProxy>>()
+const documents = new WeakMap<File, Promise<any>>()
 
 async function documentFor(file: File) {
   const cached = documents.get(file)
@@ -67,4 +66,8 @@ export function PagePreview({ file, pageNumber, onClick }: PagePreviewProps) {
 }
 
 /** Release the cached PDF document when the user removes it from the queue. */
-export function forgetPreview(file: File) { documents.get(file)?.then((document) => document.cleanup()); documents.delete(file) }
+export function forgetPreview(file: File) {
+  const promise = documents.get(file)
+  documents.delete(file)
+  promise?.then((document) => document.cleanup()).catch(() => {})
+}

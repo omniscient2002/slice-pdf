@@ -95,7 +95,10 @@ function RenameRow({
 }
 
 export function BatchScanCompressView() {
-  const { setTool, batchScan, setBatchScanState, resetBatchScan } = usePdfStore()
+  const setTool = usePdfStore(s => s.setTool)
+  const batchScan = usePdfStore(s => s.batchScan)
+  const setBatchScanState = usePdfStore(s => s.setBatchScanState)
+  const resetBatchScan = usePdfStore(s => s.resetBatchScan)
   const { stage, currentPages, stagedDocs, compressProgress } = batchScan
 
   // Camera state
@@ -300,7 +303,10 @@ export function BatchScanCompressView() {
     try {
       setBatchScanState({ stage: 'COMPRESSING', compressProgress: 0 })
 
-      const updatedDocs = [...stagedDocs]
+      // Read the latest staged docs from the store so a document staged just
+      // before this call (from captured pages) is not lost to a stale closure.
+      const docs = usePdfStore.getState().batchScan.stagedDocs
+      const updatedDocs = docs.map(d => ({ ...d }))
       for (let i = 0; i < updatedDocs.length; i++) {
         const doc = updatedDocs[i]
         const pdfBytes = await buildTargetCompressedPdf(doc.imageUrls, doc.targetKb)
@@ -420,7 +426,10 @@ export function BatchScanCompressView() {
             </button>
 
             <button
-              onClick={() => setBatchScanState({ stage: 'COMPRESSING' })}
+              onClick={() => {
+                if (currentPages.length > 0) stageCurrentDocument()
+                setBatchScanState({ stage: 'COMPRESSING' })
+              }}
               disabled={stagedDocs.length === 0 && currentPages.length === 0}
               className="batch-camera-btn-done"
               style={{
@@ -501,7 +510,7 @@ export function BatchScanCompressView() {
 
               <button className="primary" onClick={() => {
                 if (currentPages.length > 0) stageCurrentDocument()
-                setTimeout(startCompression, 100)
+                startCompression()
               }} style={{ width: '100%', padding: 16 }}>
                 Start Compression
               </button>

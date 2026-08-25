@@ -1,14 +1,14 @@
-import { PDFDocument, rgb, StandardFonts } from 'pdf-lib'
 import type { PdfFile, ProcessedOutput, AnnotationItem } from '../types'
 import { loadPdfDocument } from './fileHelpers'
 
-function hexToRgb(hex: string) {
-  const c = hex.replace('#', '')
-  return rgb(
-    parseInt(c.substr(0, 2), 16) / 255,
-    parseInt(c.substr(2, 2), 16) / 255,
-    parseInt(c.substr(4, 2), 16) / 255
-  )
+function hexToRgb(hex: string): [number, number, number] {
+  let c = hex.replace('#', '')
+  if (c.length === 3) c = c.split('').map(ch => ch + ch).join('')
+  const n = (start: number) => {
+    const v = parseInt(c.substr(start, 2), 16)
+    return Number.isFinite(v) ? v : 0
+  }
+  return [n(0) / 255, n(2) / 255, n(4) / 255]
 }
 
 function scalePath(path: string, scale: number): string {
@@ -24,6 +24,7 @@ export async function applyAnnotations(
   file: PdfFile, 
   annotations: AnnotationItem[]
 ): Promise<ProcessedOutput> {
+  const { rgb, StandardFonts } = await import('pdf-lib')
   const pdf = await loadPdfDocument(file)
   const helveticaFont = await pdf.embedFont(StandardFonts.Helvetica)
   
@@ -47,7 +48,7 @@ export async function applyAnnotations(
     // UI gives us X, Y (top-left). pdf-lib wants X, Y (bottom-left)
     const pdfY = height - y - h
 
-    const color = ann.color ? hexToRgb(ann.color) : rgb(0,0,0)
+    const color = ann.color ? rgb(...hexToRgb(ann.color)) : rgb(0,0,0)
     const opacity = ann.opacity ?? 1
 
     switch (ann.type) {
@@ -122,15 +123,23 @@ export async function applyAnnotations(
 
       case 'image':
         if (ann.content) {
-          const imgBuffer = await fetch(ann.content).then(res => res.arrayBuffer())
-          const image = ann.content.includes('png') ? await pdf.embedPng(imgBuffer) : await pdf.embedJpg(imgBuffer)
-          page.drawImage(image, {
-            x,
-            y: pdfY,
-            width: w,
-            height: h,
-            opacity
-          })
+          // Only accept data: URLs (never fetch arbitrary external resources).
+          const mimeMatch = /^data:(image\/(png|jpe?g));base64,/.exec(ann.content)
+          if (mimeMatch) {
+            const mime = mimeMatch[1]
+            const base64 = ann.content.slice(ann.content.indexOf(',') + 1)
+            const binary = atob(base64)
+            const imgBuffer = new Uint8Array(binary.length)
+            for (let i = 0; i < binary.length; i++) imgBuffer[i] = binary.charCodeAt(i)
+            const image = mime === 'image/png' ? await pdf.embedPng(imgBuffer) : await pdf.embedJpg(imgBuffer)
+            page.drawImage(image, {
+              x,
+              y: pdfY,
+              width: w,
+              height: h,
+              opacity
+            })
+          }
         }
         break
     }

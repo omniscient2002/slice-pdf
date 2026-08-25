@@ -92,8 +92,13 @@ function detectLines(mag: Float32Array, w: number, h: number): HoughLine[] {
   const numTheta = 180
   const numRho = 2 * diag + 1
   const acc = new Float32Array(numTheta * numRho)
-  const thetaRad = new Float64Array(numTheta)
-  for (let t = 0; t < numTheta; t++) thetaRad[t] = (t * Math.PI) / 180
+  const cosT = new Float64Array(numTheta)
+  const sinT = new Float64Array(numTheta)
+  for (let t = 0; t < numTheta; t++) {
+    const rad = (t * Math.PI) / 180
+    cosT[t] = Math.cos(rad)
+    sinT[t] = Math.sin(rad)
+  }
 
   const edgeThreshold = 60
   for (let y = 0; y < h; y++) {
@@ -101,7 +106,7 @@ function detectLines(mag: Float32Array, w: number, h: number): HoughLine[] {
       const m = mag[y * w + x]
       if (m < edgeThreshold) continue
       for (let t = 0; t < numTheta; t++) {
-        const rho = Math.round(x * Math.cos(thetaRad[t]) + y * Math.sin(thetaRad[t]))
+        const rho = Math.round(x * cosT[t] + y * sinT[t])
         acc[t * numRho + (rho + diag)] += m
       }
     }
@@ -226,7 +231,7 @@ export function detectDocumentQuad(canvas: HTMLCanvasElement): Quad | null {
   return quad
 }
 
-function computeHomography(src: Point[], dst: Point[]): number[] {
+function computeHomography(src: Point[], dst: Point[]): number[] | null {
   const A: number[][] = []
   const b: number[] = []
   for (let i = 0; i < 4; i++) {
@@ -244,7 +249,7 @@ function computeHomography(src: Point[], dst: Point[]): number[] {
     for (let r = col + 1; r < n; r++) {
       if (Math.abs(M[r][col]) > Math.abs(M[pivot][col])) pivot = r
     }
-    if (Math.abs(M[pivot][col]) < 1e-10) continue
+    if (Math.abs(M[pivot][col]) < 1e-10) return null
     ;[M[col], M[pivot]] = [M[pivot], M[col]]
     for (let r = 0; r < n; r++) {
       if (r === col) continue
@@ -253,7 +258,10 @@ function computeHomography(src: Point[], dst: Point[]): number[] {
     }
   }
   const h = new Array(n).fill(0)
-  for (let i = 0; i < n; i++) h[i] = M[i][n] / M[i][i]
+  for (let i = 0; i < n; i++) {
+    if (Math.abs(M[i][i]) < 1e-10) return null
+    h[i] = M[i][n] / M[i][i]
+  }
   return h
 }
 
@@ -296,6 +304,7 @@ export function cropPerspective(canvas: HTMLCanvasElement, quad: Quad): HTMLCanv
     { x: 0, y: H - 1 },
   ]
   const Hmat = computeHomography(src, dst)
+  if (!Hmat) return downscale(canvas, MAX_SIDE)
   const inv = invert3x3([Hmat[0], Hmat[1], Hmat[2], Hmat[3], Hmat[4], Hmat[5], Hmat[6], Hmat[7], 1])
 
   const srcCtx = get2d(canvas)
@@ -330,13 +339,24 @@ export function cropPerspective(canvas: HTMLCanvasElement, quad: Quad): HTMLCanv
   return out
 }
 
+function percentileFromHist(hist: Uint32Array, total: number, p: number): number {
+  const target = total * p
+  let cum = 0
+  for (let i = 0; i < 256; i++) {
+    cum += hist[i]
+    if (cum >= target) return i
+  }
+  return 255
+}
+
 function percentileStretch(gray: Float32Array): Float32Array {
   const n = gray.length
-  const sorted = new Float32Array(n)
-  sorted.set(gray)
-  sorted.sort()
-  const lo = sorted[Math.floor(n * 0.02)] ?? 0
-  const hi = sorted[Math.floor(n * 0.98)] ?? 255
+  const hist = new Uint32Array(256)
+  for (let i = 0; i < n; i++) {
+    hist[Math.min(255, Math.max(0, Math.round(gray[i])))]++
+  }
+  const lo = percentileFromHist(hist, n, 0.02)
+  const hi = percentileFromHist(hist, n, 0.98)
   const range = Math.max(1, hi - lo)
   const out = new Float32Array(n)
   for (let i = 0; i < n; i++) {

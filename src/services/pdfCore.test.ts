@@ -86,4 +86,28 @@ describe('pdfCore', () => {
     expect(Math.round(width)).toBe(595)
     expect(Math.round(height)).toBe(842)
   })
+
+  it('splitPdf sanitizes invalid/duplicate/out-of-range split points', async () => {
+    const pdf = await PDFDocument.create()
+    for (let i = 0; i < 5; i++) pdf.addPage()
+    const bytes = await pdf.save()
+
+    const item: any = {
+      id: 'doc1',
+      name: 'doc1.pdf',
+      pages: 5,
+      bytes: bytes,
+      file: new File([bytes as any], 'doc1.pdf', { type: 'application/pdf' })
+    }
+
+    // 0, >= pages, duplicates, and unsorted points should be ignored/sanitized.
+    const result = await splitPdf(item, [0, 5, 3, 3, 2])
+    expect(result.length).toBe(3) // splits at 2 and 3 -> 3 parts
+    const out1 = await PDFDocument.load(result[0].bytes)
+    const out2 = await PDFDocument.load(result[1].bytes)
+    const out3 = await PDFDocument.load(result[2].bytes)
+    expect(out1.getPageCount()).toBe(2)
+    expect(out2.getPageCount()).toBe(1)
+    expect(out3.getPageCount()).toBe(2)
+  })
 })

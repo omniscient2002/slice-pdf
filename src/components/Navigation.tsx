@@ -2,7 +2,14 @@ import { HelpCircle, Scissors, ShieldCheck, ArrowLeft, Sun, Moon, Info } from 'l
 import { usePdfStore } from '../store'
 
 export function Navigation() {
-  const { files, activeTool, navigateTool, setTool, theme, toggleTheme, requestConfirm, openHelp } = usePdfStore()
+  const files = usePdfStore(s => s.files)
+  const activeTool = usePdfStore(s => s.activeTool)
+  const navigateTool = usePdfStore(s => s.navigateTool)
+  const setTool = usePdfStore(s => s.setTool)
+  const theme = usePdfStore(s => s.theme)
+  const toggleTheme = usePdfStore(s => s.toggleTheme)
+  const requestConfirm = usePdfStore(s => s.requestConfirm)
+  const openHelp = usePdfStore(s => s.openHelp)
 
   function confirmThenGoHome(onConfirm: () => void) {
     if (files.length > 0) {
@@ -24,7 +31,14 @@ export function Navigation() {
   return (
     <header className="main-header">
       <div className="header-top">
-        <div className="brand" onClick={() => confirmThenGoHome(() => setTool('dashboard'))} style={{ cursor: 'pointer' }}>
+        <div
+          className="brand"
+          role="button"
+          tabIndex={0}
+          onClick={() => confirmThenGoHome(() => setTool('dashboard'))}
+          onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); confirmThenGoHome(() => setTool('dashboard')) } }}
+          style={{ cursor: 'pointer' }}
+        >
           <span><Scissors strokeWidth={2.5} size={24} /></span>Slice.
         </div>
         

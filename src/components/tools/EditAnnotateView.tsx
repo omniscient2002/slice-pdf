@@ -10,12 +10,15 @@ import { ToolFooter } from '../common/ToolFooter'
 import { Queue } from '../Queue'
 import { PagePreview } from '../../PagePreview'
 import type { ProcessedOutput, AnnotationItem } from '../../types'
-import { PDFDocument } from 'pdf-lib'
 
 type ToolMode = 'none' | 'text' | 'rect' | 'circle' | 'highlight' | 'draw'
 
 export function EditAnnotateView() {
-  const { files, activeId, reset, setTool, updateFile } = usePdfStore()
+  const files = usePdfStore(s => s.files)
+  const activeId = usePdfStore(s => s.activeId)
+  const reset = usePdfStore(s => s.reset)
+  const setTool = usePdfStore(s => s.setTool)
+  const updateFile = usePdfStore(s => s.updateFile)
   const [working, setWorking] = useState(false)
   const [result, setResult] = useState<ProcessedOutput | null>(null)
   
@@ -27,6 +30,8 @@ export function EditAnnotateView() {
   
   const [history, setHistory] = useState<AnnotationItem[][]>([])
   const [historyIndex, setHistoryIndex] = useState(-1)
+  const annotationsRef = useRef(annotations)
+  const historyIndexRef = useRef(historyIndex)
   
   const annotationsEqual = (a: AnnotationItem[], b: AnnotationItem[]) => {
     if (a.length !== b.length) return false
@@ -34,19 +39,24 @@ export function EditAnnotateView() {
   }
 
   const setAnnotationsWithHistory = useCallback((action: AnnotationItem[] | ((prev: AnnotationItem[]) => AnnotationItem[])) => {
-    setAnnotations(prev => {
-      const next = typeof action === 'function' ? action(prev) : action
-      if (annotationsEqual(prev, next)) return prev
+    const prev = annotationsRef.current
+    const next = typeof action === 'function' ? action(prev) : action
+    if (annotationsEqual(prev, next)) return
 
-      setHistory(h => [...h.slice(0, historyIndex + 1), prev])
-      setHistoryIndex(i => i + 1)
-      return next
-    })
-  }, [historyIndex])
+    annotationsRef.current = next
+    const oldIndex = historyIndexRef.current
+    historyIndexRef.current = oldIndex + 1
+    setAnnotations(next)
+    setHistory(h => [...h.slice(0, oldIndex + 1), prev])
+    setHistoryIndex(oldIndex + 1)
+  }, [])
 
   const handleUndo = useCallback(() => {
     if (historyIndex >= 0) {
-      setAnnotations(history[historyIndex])
+      const target = history[historyIndex]
+      annotationsRef.current = target
+      historyIndexRef.current = historyIndex - 1
+      setAnnotations(target)
       setHistoryIndex(i => i - 1)
     }
   }, [history, historyIndex])
@@ -54,7 +64,10 @@ export function EditAnnotateView() {
   const handleRedo = useCallback(() => {
     if (historyIndex < history.length - 1) {
       const nextIndex = historyIndex + 1
-      setAnnotations(history[nextIndex])
+      const target = history[nextIndex]
+      annotationsRef.current = target
+      historyIndexRef.current = nextIndex
+      setAnnotations(target)
       setHistoryIndex(nextIndex)
     }
   }, [history, historyIndex])
@@ -69,6 +82,7 @@ export function EditAnnotateView() {
     let cancelled = false
     async function loadSize() {
       try {
+        const { PDFDocument } = await import('pdf-lib')
         const pdf = await PDFDocument.load(await file.arrayBuffer())
         if (cancelled) return
         const page = pdf.getPages()[currentPage - 1]
@@ -248,15 +262,10 @@ export function EditAnnotateView() {
           processAnnotationsRef.current()
         }
       }
-      // Escape for dashboard
-      if (e.key === 'Escape' && !textInput) {
-        e.preventDefault()
-        setTool('dashboard')
-      }
     }
     window.addEventListener('keydown', handleKeyDown)
     return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [handleUndo, handleRedo, result, setTool, textInput])
+  }, [handleUndo, handleRedo, result])
 
   if (result) {
     return (
@@ -516,6 +525,8 @@ export function EditAnnotateView() {
           setAnnotations([]);
           setHistory([]);
           setHistoryIndex(-1);
+          annotationsRef.current = [];
+          historyIndexRef.current = -1;
         }}
         onProcess={processAnnotations}
         isProcessing={working}

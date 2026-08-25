@@ -27,7 +27,8 @@ export function ToolFooter({
   processDisabled = false,
   progress
 }: ToolFooterProps) {
-  const { files, reset } = usePdfStore()
+  const files = usePdfStore(s => s.files)
+  const reset = usePdfStore(s => s.reset)
   const footerRef = useRef<HTMLElement>(null)
 
   function startOver() {

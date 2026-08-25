@@ -119,7 +119,13 @@ function CompressOptions({
 }
 
 export function CompressView() {
-  const { files, activeId, results, setStatus, setResults, reset, setTool } = usePdfStore()
+  const files = usePdfStore(s => s.files)
+  const activeId = usePdfStore(s => s.activeId)
+  const results = usePdfStore(s => s.results)
+  const setStatus = usePdfStore(s => s.setStatus)
+  const setResults = usePdfStore(s => s.setResults)
+  const reset = usePdfStore(s => s.reset)
+  const setTool = usePdfStore(s => s.setTool)
   const [working, setWorking] = useState(false)
   const [progress, setProgress] = useState<number | undefined>(undefined)
   const abortControllerRef = useRef<AbortController | null>(null)
@@ -146,7 +152,10 @@ export function CompressView() {
         output.push(...result)
         setStatus(file.id, 'done')
       } catch (err: any) {
-        if (err.message === 'Aborted') break
+        if (err.message === 'Aborted') {
+          setStatus(file.id, 'ready')
+          break
+        }
         failed++
         console.error('Compression failed for', file.name, err)
         setStatus(file.id, 'error')

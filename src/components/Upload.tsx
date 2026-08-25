@@ -47,44 +47,47 @@ export function Upload({ compact = false }: { compact?: boolean }) {
     if (rejected.length) toast.error(isConvert ? 'Unsupported file format.' : 'Only PDF files can be added.')
     if (!accepted.length) return
     setLoading(true)
-    const maxSize = getMaxFileSize()
-    const items = await Promise.all(accepted.map(async (file): Promise<PdfFile | null> => {
-      if (file.size > maxSize) {
-        toast.error(`"${file.name}" is larger than the ${formatBytes(maxSize)} limit on this device.`)
-        return null
-      }
-      try {
-        const buffer = await file.arrayBuffer()
-        
-        let pagesCount = 1
-        let encrypted = false
-        const isPdf = file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf') || isPdfBuffer(buffer)
-        
-        if (isPdf) {
-          try {
-            pagesCount = await readPdfFromBytes(buffer)
-          } catch (err) {
-            if (isEncryptedPdfError(err)) {
-              encrypted = true
-              pagesCount = 0
-            } else {
-              throw err
+    try {
+      const maxSize = getMaxFileSize()
+      const items = await Promise.all(accepted.map(async (file): Promise<PdfFile | null> => {
+        if (file.size > maxSize) {
+          toast.error(`"${file.name}" is larger than the ${formatBytes(maxSize)} limit on this device.`)
+          return null
+        }
+        try {
+          const buffer = await file.arrayBuffer()
+          
+          let pagesCount = 1
+          let encrypted = false
+          const isPdf = file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf') || isPdfBuffer(buffer)
+          
+          if (isPdf) {
+            try {
+              pagesCount = await readPdfFromBytes(buffer)
+            } catch (err) {
+              if (isEncryptedPdfError(err)) {
+                encrypted = true
+                pagesCount = 0
+              } else {
+                throw err
+              }
             }
           }
-        }
 
-        if (encrypted) {
-          toast.info(`"${file.name}" is password-protected. Unlock it in the Protect tool.`)
-        }
+          if (encrypted) {
+            toast.info(`"${file.name}" is password-protected. Unlock it in the Protect tool.`)
+          }
 
-        return { id: crypto.randomUUID(), file, name: file.name, pages: pagesCount, size: file.size, status: 'ready' as const, bytes: buffer, encrypted }
-      } catch (err: unknown) {
-        toast.error(`Could not read ${file.name}. It may be damaged.`)
-        return null
-      }
-    }))
-    add(items.filter((item): item is PdfFile => item !== null))
-    setLoading(false)
+          return { id: crypto.randomUUID(), file, name: file.name, pages: pagesCount, size: file.size, status: 'ready' as const, bytes: buffer, encrypted }
+        } catch (err: unknown) {
+          toast.error(`Could not read ${file.name}. It may be damaged.`)
+          return null
+        }
+      }))
+      add(items.filter((item): item is PdfFile => item !== null))
+    } finally {
+      setLoading(false)
+    }
   }, [add, activeTool])
   
   const handleRecentClick = async (recent: import('../store').RecentFile) => {

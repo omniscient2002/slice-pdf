@@ -27,7 +27,7 @@ const FILTERS: { id: ScanFilter; label: string }[] = [
 ]
 
 export function ScanOcrView() {
-  const { setTool } = usePdfStore()
+  const setTool = usePdfStore(s => s.setTool)
   const [working, setWorking] = useState(false)
   const [progressMsg, setProgressMsg] = useState('')
   const [result, setResult] = useState<ProcessedOutput | null>(null)

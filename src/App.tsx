@@ -9,6 +9,7 @@ import { ConfirmDialog } from './components/common/ConfirmDialog'
 import { HelpModal } from './components/common/HelpModal'
 import { useReducedMotion } from './hooks/useReducedMotion'
 import { readPdfFromBytes } from './services/fileHelpers'
+import type { ToolId } from './types'
 
 const ToolMeta: Record<string, { label: string }> = {
   split: { label: 'Split' },
@@ -95,13 +96,18 @@ export default function App() {
   }, [files.length])
 
   useEffect(() => {
+    let lastHash: string | null = null
     const handlePopState = () => {
-      const hash = window.location.hash.replace(/^#\/?/, '')
+      const rawHash = window.location.hash
+      if (rawHash === lastHash) return
+      lastHash = rawHash
+      const hash = rawHash.replace(/^#\/?/, '')
       const parts = hash.split('/')
-      const tool = (parts[0] || 'dashboard') as any
+      const requested = parts[0] || 'dashboard'
+      const tool: ToolId = requested in ToolViews ? (requested as ToolId) : 'dashboard'
       const isWorkspace = parts[1] === 'workspace'
 
-      usePdfStore.setState({ activeTool: tool === '' ? 'dashboard' : tool })
+      usePdfStore.setState({ activeTool: tool })
       
       const store = usePdfStore.getState()
       if (!isWorkspace && store.files.length > 0) {
@@ -140,18 +146,22 @@ export default function App() {
   // Global Escape shortcut to go back to dashboard
   useEffect(() => {
     const handleGlobalKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return
+      // Let open modals (confirm/help) handle Escape themselves.
+      const state = usePdfStore.getState()
+      if (state.confirm || state.helpTool) return
+      if (activeTool === 'dashboard') return
       // Don't trigger if typing in an input
-      if (e.key === 'Escape' && activeTool !== 'dashboard' && !(e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement)) {
-        if (files.length > 0) {
-          requestConfirm({
-            title: 'Unsaved work',
-            message: 'Pressing Escape will clear all loaded files. Continue?',
-            confirmLabel: 'Continue',
-            onConfirm: () => usePdfStore.setState({ activeTool: 'dashboard' })
-          })
-        } else {
-          usePdfStore.setState({ activeTool: 'dashboard' })
-        }
+      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return
+      if (files.length > 0) {
+        requestConfirm({
+          title: 'Unsaved work',
+          message: 'Pressing Escape will clear all loaded files. Continue?',
+          confirmLabel: 'Continue',
+          onConfirm: () => usePdfStore.getState().setTool('dashboard')
+        })
+      } else {
+        usePdfStore.getState().setTool('dashboard')
       }
     }
     window.addEventListener('keydown', handleGlobalKeyDown)
@@ -184,7 +194,7 @@ export default function App() {
               title: 'Unsaved work',
               message: 'Going back will clear all loaded files. Continue?',
               confirmLabel: 'Continue',
-              onConfirm: () => usePdfStore.setState({ activeTool: 'dashboard' })
+              onConfirm: () => usePdfStore.getState().setTool('dashboard')
             })
           } else {
             usePdfStore.setState({ activeTool: 'dashboard' })

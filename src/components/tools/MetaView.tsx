@@ -64,7 +64,13 @@ function MetaSettings({
 }
 
 export function MetaView() {
-  const { files, activeId, results, setStatus, setResults, reset, setTool } = usePdfStore()
+  const files = usePdfStore(s => s.files)
+  const activeId = usePdfStore(s => s.activeId)
+  const results = usePdfStore(s => s.results)
+  const setStatus = usePdfStore(s => s.setStatus)
+  const setResults = usePdfStore(s => s.setResults)
+  const reset = usePdfStore(s => s.reset)
+  const setTool = usePdfStore(s => s.setTool)
   const [working, setWorking] = useState(false)
   const [progress, setProgress] = useState<number | undefined>(undefined)
   const abortControllerRef = useRef<AbortController | null>(null)
@@ -75,20 +81,26 @@ export function MetaView() {
 
 
   useEffect(() => {
+    let cancelled = false
     if (current) {
-      getPdfMetadata(current).then(setMeta).catch(console.error)
+      getPdfMetadata(current)
+        .then((m) => { if (!cancelled) setMeta(m) })
+        .catch(console.error)
     }
+    return () => { cancelled = true }
   }, [current])
 
   async function processAll() {
     if (!files.length) return toast.error('Add at least one PDF first.')
     setWorking(true)
     const output = []
+    let currentFileId: string | null = null
     try {
       let i = 0
       abortControllerRef.current = new AbortController()
       for (const file of files) {
         if (abortControllerRef.current.signal.aborted) throw new Error('Aborted')
+        currentFileId = file.id
         setStatus(file.id, 'processing')
         const result = await setPdfMetadata(file, meta, (p) => setProgress((i + p) / files.length), abortControllerRef.current.signal)
         output.push(...result)
@@ -101,7 +113,7 @@ export function MetaView() {
     catch (e: any) {
       if (e.message !== 'Aborted') {
         toast.error('One of the PDFs could not be updated.')
-        files.forEach((file) => setStatus(file.id, 'error'))
+        if (currentFileId) setStatus(currentFileId, 'error')
       } else {
         toast.message('Update cancelled.')
       }

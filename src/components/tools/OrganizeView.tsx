@@ -60,7 +60,10 @@ function SortablePageItem({
 }
 
 export function OrganizeView() {
-  const { files, activeId, reset, setTool } = usePdfStore()
+  const files = usePdfStore(s => s.files)
+  const activeId = usePdfStore(s => s.activeId)
+  const reset = usePdfStore(s => s.reset)
+  const setTool = usePdfStore(s => s.setTool)
   const [working, setWorking] = useState(false)
   const [progress, setProgress] = useState<number | undefined>(undefined)
   const [result, setResult] = useState<ProcessedOutput | null>(null)
@@ -72,24 +75,31 @@ export function OrganizeView() {
 
   const [history, setHistory] = useState<PageData[][]>([])
   const [historyIndex, setHistoryIndex] = useState(-1)
+  const pagesRef = useRef(pages)
+  const historyIndexRef = useRef(historyIndex)
 
   const setPagesWithHistory = useCallback((action: PageData[] | ((prev: PageData[]) => PageData[])) => {
-    setPages(prev => {
-      const next = typeof action === 'function' ? action(prev) : action
-      if (pagesEqual(prev, next)) return prev
+    const prev = pagesRef.current
+    const next = typeof action === 'function' ? action(prev) : action
+    if (pagesEqual(prev, next)) return
 
-      setHistory(h => [...h.slice(0, historyIndex + 1), prev])
-      setHistoryIndex(i => i + 1)
-      return next
-    })
-  }, [historyIndex])
+    pagesRef.current = next
+    const oldIndex = historyIndexRef.current
+    historyIndexRef.current = oldIndex + 1
+    setPages(next)
+    setHistory(h => [...h.slice(0, oldIndex + 1), prev])
+    setHistoryIndex(oldIndex + 1)
+  }, [])
 
   const handleUndo = () => {
-    if (historyIndex >= 0) {
-      setPages(history[historyIndex])
-      setHistoryIndex(i => i - 1)
-      // Trim future history so redo is not supported; keep it if you want redo.
-      setHistory(h => h.slice(0, historyIndex + 1))
+    const idx = historyIndexRef.current
+    if (idx >= 0) {
+      const target = history[idx]
+      pagesRef.current = target
+      historyIndexRef.current = idx - 1
+      setPages(target)
+      setHistoryIndex(idx - 1)
+      setHistory(h => h.slice(0, idx + 1))
     }
   }
   
@@ -101,6 +111,8 @@ export function OrganizeView() {
         rotation: 0
       }))
       setPages(initialPages)
+      pagesRef.current = initialPages
+      historyIndexRef.current = -1
     }
   }, [current, pages.length, result, history.length])
 
@@ -170,7 +182,7 @@ export function OrganizeView() {
           <>
             <button className="secondary" onClick={() => setResult(null)}>← Back to Editor</button>
             <button className="secondary" onClick={() => { setTool('dashboard') }}>Back to Home</button>
-            <button className="secondary" onClick={() => { setResult(null); setPages([]) }}>Start Over</button>
+            <button className="secondary" onClick={() => { setResult(null); setPages([]); pagesRef.current = []; historyIndexRef.current = -1 }}>Start Over</button>
             <button className="primary" onClick={() => download(result.name, result.bytes)}>
               <Download size={18} style={{ marginRight: 8 }} /> Download PDF
             </button>
@@ -231,12 +243,12 @@ export function OrganizeView() {
         
         <div className="merge-actions">
           <Upload compact />
-          <button className="secondary" onClick={() => { setPages([]); setHistory([]); setHistoryIndex(-1); }}>Clear file</button>
+          <button className="secondary" onClick={() => { setPages([]); setHistory([]); setHistoryIndex(-1); pagesRef.current = []; historyIndexRef.current = -1 }}>Clear file</button>
         </div>
       </div>
 
       <ToolFooter 
-        onClear={() => { setPages([]); setHistory([]); setHistoryIndex(-1); }}
+        onClear={() => { setPages([]); setHistory([]); setHistoryIndex(-1); pagesRef.current = []; historyIndexRef.current = -1 }}
         onProcess={processOrganize}
         isProcessing={working}
         processLabel={progress !== undefined ? `Organizing... ${Math.round(progress * 100)}%` : "Organize PDF"}

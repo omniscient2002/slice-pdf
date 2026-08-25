@@ -40,7 +40,10 @@ function SortableFileItem({ id, file, onRemove }: { id: string, file: PdfFile, o
 }
 
 export function MergeView() {
-  const { files, remove, reset, setTool } = usePdfStore()
+  const files = usePdfStore(s => s.files)
+  const remove = usePdfStore(s => s.remove)
+  const reset = usePdfStore(s => s.reset)
+  const setTool = usePdfStore(s => s.setTool)
   const [working, setWorking] = useState(false)
   const [result, setResult] = useState<ProcessedOutput | null>(null)
   const [normalizeToA4, setNormalizeToA4] = useState(false)

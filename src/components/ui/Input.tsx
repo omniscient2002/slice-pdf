@@ -25,7 +25,6 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
             type="button"
             className="ui-input-reveal"
             onClick={() => setShow(s => !s)}
-            tabIndex={-1}
             aria-label={show ? 'Hide password' : 'Show password'}
           >
             {show ? <EyeOff size={18} /> : <Eye size={18} />}

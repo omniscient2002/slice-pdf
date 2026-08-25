@@ -1,4 +1,3 @@
-import { PDFDocument } from 'pdf-lib'
 import JSZip from 'jszip'
 
 // Helper to load image
@@ -80,6 +79,7 @@ export async function buildTargetCompressedPdf(
   imageUrls: string[],
   targetKb: number
 ): Promise<Uint8Array> {
+  const { PDFDocument } = await import('pdf-lib')
   const pdfDoc = await PDFDocument.create()
   const targetBytes = targetKb * 1024
   
@@ -110,9 +110,17 @@ export async function packagePdfsToZip(
   files: { name: string, bytes: Uint8Array }[]
 ): Promise<Uint8Array> {
   const zip = new JSZip()
+  const seen = new Map<string, number>()
   for (const f of files) {
     // Ensure .pdf extension
-    const filename = f.name.toLowerCase().endsWith('.pdf') ? f.name : `${f.name}.pdf`
+    const base = f.name.toLowerCase().endsWith('.pdf') ? f.name : `${f.name}.pdf`
+    let filename = base
+    const count = seen.get(base) ?? 0
+    seen.set(base, count + 1)
+    if (count > 0) {
+      const dot = base.lastIndexOf('.')
+      filename = dot > 0 ? `${base.slice(0, dot)}_${count}${base.slice(dot)}` : `${base}_${count}`
+    }
     zip.file(filename, f.bytes)
   }
   return await zip.generateAsync({ type: 'uint8array' })

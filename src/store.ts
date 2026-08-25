@@ -1,5 +1,5 @@
 import { create } from 'zustand'
-import { get, set as setIDB } from 'idb-keyval'
+import { get as getIDB, set as setIDB } from 'idb-keyval'
 import type { PdfFile, ProcessedOutput, ToolId } from './types'
 
 export interface StagedDoc {
@@ -90,6 +90,12 @@ const getInitialTheme = (): 'dark' | 'light' => {
   return 'dark'
 }
 
+const VALID_TOOLS: ToolId[] = [
+  'dashboard', 'help', 'split', 'merge', 'organize',
+  'convert', 'scan', 'edit', 'security', 'forms', 'stamps',
+  'compress', 'crop', 'repair', 'meta', 'batchScan', 'founder'
+]
+
 /**
  * Restore the active tool from the URL hash so deep links and browser refreshes
  * land on the correct tool instead of always resetting to the dashboard.
@@ -97,13 +103,17 @@ const getInitialTheme = (): 'dark' | 'light' => {
 const getInitialTool = (): ToolId => {
   if (typeof window !== 'undefined') {
     const hash = window.location.hash.replace(/^#\/?/, '')
-    const tool = hash.split('/')[0]
-    if (tool) return tool as ToolId
+    const tool = hash.split('/')[0] as ToolId
+    if (tool && VALID_TOOLS.includes(tool)) return tool
   }
   return 'dashboard'
 }
 
-export const usePdfStore = create<PdfState>((set) => ({
+// Tracks whether recents were modified before the async IndexedDB load resolves,
+// so a slow initial load can't overwrite fresh recents with stale data.
+let recentsModified = false
+
+export const usePdfStore = create<PdfState>((set, get) => ({
   theme: getInitialTheme(),
   files: [],
   activeId: null,
@@ -124,7 +134,8 @@ export const usePdfStore = create<PdfState>((set) => ({
     compressProgress: 0
   },
 
-  add: (newFiles) => set((s) => { 
+  add: (newFiles) => {
+    const s = get()
     const MAX_RECENT_BYTES = 2 * 1024 * 1024
     const recents = [...s.recentFiles]
     newFiles.forEach(f => {
@@ -142,14 +153,15 @@ export const usePdfStore = create<PdfState>((set) => ({
       })
     })
     const limited = recents.slice(0, 5)
+    recentsModified = true
     setIDB('recentFiles', limited).catch(console.error)
     
-    return { 
+    set({ 
       files: [...s.files, ...newFiles], 
       activeId: s.activeId ?? newFiles[0]?.id ?? null,
       recentFiles: limited
-    }
-  }),
+    })
+  },
   
   remove: (id) => set((s) => { 
     const files = s.files.filter((file) => file.id !== id)
@@ -224,8 +236,8 @@ export const usePdfStore = create<PdfState>((set) => ({
 
   loadRecentFiles: async () => {
     try {
-      const recents = await get<RecentFile[]>('recentFiles')
-      if (recents) {
+      const recents = await getIDB<RecentFile[]>('recentFiles')
+      if (recents && !recentsModified) {
         set({ recentFiles: recents })
       }
     } catch (e) {

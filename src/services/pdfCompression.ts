@@ -4,21 +4,32 @@ import * as Comlink from 'comlink'
 
 export type { CompressionLevel }
 
-let workerInstance: Worker | null = null
-let proxyInstance: any = null
-
 export async function compressPdf(
   item: PdfFile, 
   level: CompressionLevel, 
   progress?: (value: number) => void, 
   signal?: AbortSignal
 ): Promise<ProcessedOutput[]> {
-  if (!workerInstance) {
-    workerInstance = new Worker(new URL('./pdfCompression.worker.ts', import.meta.url), { type: 'module' })
-    proxyInstance = Comlink.wrap<{ compressPdfWorker: any }>(workerInstance)
+  // Dedicated worker per call so aborting one compression never cancels a
+  // concurrent job, and the worker is always torn down when done.
+  const worker = new Worker(new URL('./pdfCompression.worker.ts', import.meta.url), { type: 'module' })
+  const proxy = Comlink.wrap<{ compressPdfWorker: any }>(worker)
+  const progressCallback = progress ? Comlink.proxy(progress) : undefined
+  let cleanedUp = false
+
+  const cleanup = () => {
+    if (cleanedUp) return
+    cleanedUp = true
+    if (progressCallback && (progressCallback as any)[Comlink.releaseProxy]) {
+      (progressCallback as any)[Comlink.releaseProxy]()
+    }
+    worker.terminate()
   }
 
-  if (signal?.aborted) throw new Error('Aborted')
+  if (signal?.aborted) {
+    cleanup()
+    throw new Error('Aborted')
+  }
 
   const payload: CompressPayload = {
     id: item.id,
@@ -28,36 +39,25 @@ export async function compressPdf(
     size: item.size
   }
 
-  // Comlink proxy callback
-  const progressCallback = progress ? Comlink.proxy(progress) : undefined
-
-  return new Promise(async (resolve, reject) => {
-    const onAbort = () => {
-      if (workerInstance) {
-        workerInstance.terminate()
-        workerInstance = null
-        proxyInstance = null
+  try {
+    return await new Promise<ProcessedOutput[]>((resolve, reject) => {
+      const onAbort = () => {
+        cleanup()
+        reject(new Error('Aborted'))
       }
-      reject(new Error('Aborted'))
-    }
-    
-    if (signal) signal.addEventListener('abort', onAbort)
+      if (signal) signal.addEventListener('abort', onAbort)
 
-    try {
-      const result = await proxyInstance.compressPdfWorker(
-        payload,
-        level,
-        progressCallback
-      )
-      resolve(result)
-    } catch (e) {
-      reject(e)
-    } finally {
-      if (signal) signal.removeEventListener('abort', onAbort)
-      // Release proxy memory
-      if (progressCallback && (progressCallback as any)[Comlink.releaseProxy]) {
-        (progressCallback as any)[Comlink.releaseProxy]()
-      }
-    }
-  })
+      proxy.compressPdfWorker(payload, level, progressCallback)
+        .then((result: ProcessedOutput[]) => {
+          if (signal) signal.removeEventListener('abort', onAbort)
+          resolve(result)
+        })
+        .catch((e: unknown) => {
+          if (signal) signal.removeEventListener('abort', onAbort)
+          reject(e)
+        })
+    })
+  } finally {
+    cleanup()
+  }
 }

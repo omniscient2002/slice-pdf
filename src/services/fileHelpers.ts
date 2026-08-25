@@ -3,8 +3,6 @@ import type { LoadOptions } from 'pdf-lib'
 import { Capacitor } from '@capacitor/core'
 import { toast } from 'sonner'
 
-export { getPdfJs } from './pdfJs'
-
 /** Android-safe file size limit to avoid OOM on low-memory WebViews. */
 export function getMaxFileSize(): number {
   if (Capacitor.isNativePlatform()) {
@@ -137,6 +135,7 @@ export async function openFile(name: string, bytes: Uint8Array, type = 'applicat
   if (!Capacitor.isNativePlatform()) {
     const url = URL.createObjectURL(new Blob([bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer], { type }))
     window.open(url, '_blank')
+    setTimeout(() => URL.revokeObjectURL(url), 60_000)
     return
   }
 

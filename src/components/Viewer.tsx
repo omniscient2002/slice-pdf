@@ -8,7 +8,9 @@ import type { PdfFile } from '../types'
 const INITIAL_PAGES = 24
 
 export function Viewer({ current, mainRef }: { current: PdfFile | undefined, mainRef: RefObject<HTMLElement | null> }) {
-  const { activeTool, points, togglePoint } = usePdfStore()
+  const activeTool = usePdfStore(s => s.activeTool)
+  const points = usePdfStore(s => s.points)
+  const togglePoint = usePdfStore(s => s.togglePoint)
   const [shownPages, setShownPages] = useState(INITIAL_PAGES)
   const sentinelRef = useRef<HTMLDivElement>(null)
   const currentPoints = current ? points[current.id] ?? [] : []

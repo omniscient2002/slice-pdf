@@ -1,4 +1,3 @@
-import { degrees, PDFDocument } from 'pdf-lib'
 import type { PdfFile, ProcessedOutput } from '../types'
 import { loadPdfDocument } from './fileHelpers'
 
@@ -6,8 +5,15 @@ import { loadPdfDocument } from './fileHelpers'
  * Splits a PDF file based on page boundary points.
  */
 export async function splitPdf(item: PdfFile, points: number[], progress?: (value: number) => void, signal?: AbortSignal): Promise<ProcessedOutput[]> {
+  const { PDFDocument } = await import('pdf-lib')
   const source = await loadPdfDocument(item, {})
-  const boundaries = [0, ...points, item.pages]
+  // Sanitize split points: integers strictly inside (0, pages), sorted, de-duplicated.
+  const cleaned = Array.from(new Set(
+    points
+      .map(p => Math.round(p))
+      .filter(p => Number.isInteger(p) && p > 0 && p < item.pages)
+  )).sort((a, b) => a - b)
+  const boundaries = [0, ...cleaned, item.pages]
   const results: ProcessedOutput[] = []
   for (let index = 0; index < boundaries.length - 1; index += 1) {
     if (signal?.aborted) throw new Error('Aborted')
@@ -33,7 +39,7 @@ export async function mergePdfs(
   progress?: (val: number) => void, 
   signal?: AbortSignal
 ): Promise<ProcessedOutput> {
-  const { PageSizes } = await import('pdf-lib')
+  const { PDFDocument, PageSizes } = await import('pdf-lib')
   const mergedPdf = await PDFDocument.create()
   const normalizeToA4 = options.normalizeToA4 ?? false
 
@@ -96,16 +102,19 @@ export async function organizePdf(
   progress?: (value: number) => void,
   signal?: AbortSignal
 ): Promise<ProcessedOutput> {
+  const { PDFDocument, degrees } = await import('pdf-lib')
   const srcDoc = await loadPdfDocument(file, {})
   const outDoc = await PDFDocument.create()
   
-  // Extract just the indices we want in the order provided
-  const indicesToCopy = pageOrder.map(p => p.index)
+  // Keep only valid, in-range page indices in the order provided.
+  const pageCount = srcDoc.getPageCount()
+  const validOrder = pageOrder.filter(p => Number.isInteger(p.index) && p.index >= 0 && p.index < pageCount)
+  const indicesToCopy = validOrder.map(p => p.index)
   const copiedPages = await outDoc.copyPages(srcDoc, indicesToCopy)
   
   copiedPages.forEach((page, i) => {
     if (signal?.aborted) throw new Error('Aborted')
-    const targetRotation = pageOrder[i].rotation
+    const targetRotation = validOrder[i].rotation
     // Add current rotation if the original page was already rotated
     const currentRotation = page.getRotation().angle
     page.setRotation(degrees((currentRotation + targetRotation) % 360))

@@ -31,7 +31,10 @@ export async function setPdfMetadata(item: PdfFile, meta: PdfMetadata, progress?
   if (meta.title) source.setTitle(meta.title)
   if (meta.author) source.setAuthor(meta.author)
   if (meta.subject) source.setSubject(meta.subject)
-  if (meta.keywords) source.setKeywords([meta.keywords])
+  if (meta.keywords) {
+    const keywords = meta.keywords.split(',').map(s => s.trim()).filter(Boolean)
+    if (keywords.length) source.setKeywords(keywords)
+  }
   if (meta.creator) source.setCreator(meta.creator)
   if (meta.producer) source.setProducer(meta.producer)
   

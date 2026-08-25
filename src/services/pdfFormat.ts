@@ -1,4 +1,3 @@
-import { PDFDocument, rgb, degrees, StandardFonts } from 'pdf-lib'
 import type { PdfFile, ProcessedOutput } from '../types'
 import { loadPdfDocument } from './fileHelpers'
 
@@ -6,6 +5,7 @@ import { loadPdfDocument } from './fileHelpers'
  * Adds a watermark text to the PDF diagonally.
  */
 export async function addWatermark(file: PdfFile, text: string): Promise<ProcessedOutput> {
+  const { rgb, degrees, StandardFonts } = await import('pdf-lib')
   const pdf = await loadPdfDocument(file)
   
   const helveticaFont = await pdf.embedFont(StandardFonts.HelveticaBold)
@@ -46,6 +46,7 @@ export async function addWatermark(file: PdfFile, text: string): Promise<Process
  * Adds page numbers to the bottom center of each page.
  */
 export async function addPageNumbers(file: PdfFile): Promise<ProcessedOutput> {
+  const { rgb, StandardFonts } = await import('pdf-lib')
   const pdf = await loadPdfDocument(file)
   
   const helveticaFont = await pdf.embedFont(StandardFonts.Helvetica)

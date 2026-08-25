@@ -14,7 +14,14 @@ import { Viewer } from '../Viewer'
 import { Editor } from '../Editor'
 
 export function SplitView() {
-  const { files, activeId, points, results, setStatus, setResults, reset, setTool } = usePdfStore()
+  const files = usePdfStore(s => s.files)
+  const activeId = usePdfStore(s => s.activeId)
+  const points = usePdfStore(s => s.points)
+  const results = usePdfStore(s => s.results)
+  const setStatus = usePdfStore(s => s.setStatus)
+  const setResults = usePdfStore(s => s.setResults)
+  const reset = usePdfStore(s => s.reset)
+  const setTool = usePdfStore(s => s.setTool)
   const [working, setWorking] = useState(false)
   const [progress, setProgress] = useState<number | undefined>(undefined)
   const abortControllerRef = useRef<AbortController | null>(null)
@@ -28,11 +35,13 @@ export function SplitView() {
     if (!files.length) return toast.error('Add at least one PDF first.')
     setWorking(true)
     const output = []
+    let currentFileId: string | null = null
     try {
       let i = 0
       abortControllerRef.current = new AbortController()
       for (const file of files) {
         if (abortControllerRef.current.signal.aborted) throw new Error('Aborted')
+        currentFileId = file.id
         setStatus(file.id, 'processing')
         output.push(...await splitPdf(file, points[file.id] ?? [], (p) => setProgress((i + p) / files.length), abortControllerRef.current.signal))
         setStatus(file.id, 'done')
@@ -43,7 +52,7 @@ export function SplitView() {
     } catch (e: any) {
       if (e.message !== 'Aborted') {
         toast.error('One of the PDFs could not be split.', { action: { label: 'Try Again', onClick: processAll } })
-        files.forEach((file) => setStatus(file.id, 'error'))
+        if (currentFileId) setStatus(currentFileId, 'error')
       } else {
         toast.message('Split cancelled.')
       }

@@ -11,7 +11,10 @@ import { SegmentedControl } from '../common/SegmentedControl'
 import { PagePreview } from '../../PagePreview'
 
 export function SignView() {
-  const { files, activeId, reset, setTool } = usePdfStore()
+  const files = usePdfStore(s => s.files)
+  const activeId = usePdfStore(s => s.activeId)
+  const reset = usePdfStore(s => s.reset)
+  const setTool = usePdfStore(s => s.setTool)
   const [working, setWorking] = useState(false)
   const [result, setResult] = useState<ProcessedOutput | null>(null)
   

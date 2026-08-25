@@ -14,6 +14,7 @@ const CONVERSION_OPTIONS: { id: ConversionType, label: string, desc: string, ico
   { id: 'pdf_to_word', label: 'PDF to Word', desc: 'Convert PDF to editable DOCX', icon: '📝' },
   { id: 'pdf_to_excel', label: 'PDF to Excel', desc: 'Extract tables to XLSX', icon: '📊' },
   { id: 'pdf_to_ppt', label: 'PDF to PowerPoint', desc: 'Turn PDF into PPTX slides', icon: '📽️' },
+  { id: 'ppt_to_pdf', label: 'PowerPoint to PDF', desc: 'Convert PPTX slides to PDF', icon: '📑' },
   { id: 'pdf_to_jpg', label: 'PDF to JPG', desc: 'Extract every page into an image', icon: '🖼️' },
   { id: 'pdf_to_html', label: 'PDF to HTML', desc: 'Convert to web page layout', icon: '🌐' },
   { id: 'pdf_to_text', label: 'PDF to Text', desc: 'Extract raw text only', icon: '📄' },
@@ -23,7 +24,10 @@ const CONVERSION_OPTIONS: { id: ConversionType, label: string, desc: string, ico
 ]
 
 export function ConvertView() {
-  const { files, activeId, reset, setTool } = usePdfStore()
+  const files = usePdfStore(s => s.files)
+  const activeId = usePdfStore(s => s.activeId)
+  const reset = usePdfStore(s => s.reset)
+  const setTool = usePdfStore(s => s.setTool)
   const [working, setWorking] = useState(false)
   const [progress, setProgress] = useState(0)
   const [results, setResults] = useState<any[]>([])

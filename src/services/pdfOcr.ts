@@ -1,5 +1,22 @@
 import type { ProcessedOutput, ScannedPage } from '../types'
 
+// pdf-lib's default Helvetica uses WinAnsi (CP-1252). Characters outside that
+// range make drawText throw, so strip them to keep the invisible text layer safe.
+const WINANSI_UNDEFINED = new Set([0x81, 0x8d, 0x8f, 0x90, 0x9d])
+
+function toWinAnsiSafe(text: string): string {
+  let out = ''
+  for (let i = 0; i < text.length; i++) {
+    const code = text.charCodeAt(i)
+    const printable = code >= 0x20 && code <= 0xff
+    const safe = printable
+      ? (code <= 0x7e || (code >= 0xa0 && !WINANSI_UNDEFINED.has(code)))
+      : false
+    out += safe ? text[i] : ' '
+  }
+  return out
+}
+
 export async function performOcr(
   pages: ScannedPage[],
   language: string = 'eng',
@@ -57,13 +74,17 @@ export async function performOcr(
         const height = Math.max(8, bbox.y1 - bbox.y0)
 
         // Use near-zero opacity so the text is selectable/searcheable but visually invisible
-        page.drawText(text, {
-          x,
-          y,
-          size: height,
-          color: rgb(0, 0, 0),
-          opacity: 0.01
-        })
+        try {
+          page.drawText(toWinAnsiSafe(text), {
+            x,
+            y,
+            size: height,
+            color: rgb(0, 0, 0),
+            opacity: 0.01
+          })
+        } catch {
+          // Skip words that still cannot be encoded by WinAnsi.
+        }
       }
     }
   } finally {

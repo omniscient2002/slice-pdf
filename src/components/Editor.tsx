@@ -6,7 +6,9 @@ import { usePdfStore } from '../store'
 import type { PdfFile } from '../types'
 
 export function Editor({ current }: { current: PdfFile | undefined }) {
-  const { points, clearPoints, togglePoint } = usePdfStore()
+  const points = usePdfStore(s => s.points)
+  const clearPoints = usePdfStore(s => s.clearPoints)
+  const togglePoint = usePdfStore(s => s.togglePoint)
   const [every, setEvery] = useState('')
   
   const currentPoints = current ? points[current.id] ?? [] : []

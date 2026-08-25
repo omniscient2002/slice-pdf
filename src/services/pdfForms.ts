@@ -1,4 +1,3 @@
-import { PDFDocument } from 'pdf-lib'
 import type { PdfFile, ProcessedOutput } from '../types'
 import { loadPdfDocument } from './fileHelpers'
 
@@ -39,12 +38,21 @@ export async function signPdf(
     throw new Error('No signature data provided')
   }
 
-  const imgBuffer = await fetch(signatureDataUrl).then(res => res.arrayBuffer())
-  if (!imgBuffer || imgBuffer.byteLength === 0) {
+  // Only accept data: URLs (never fetch arbitrary external resources).
+  const mimeMatch = /^data:(image\/(png|jpe?g));base64,/.exec(signatureDataUrl)
+  if (!mimeMatch) {
+    throw new Error('Signature image is not a valid data URL')
+  }
+  const mime = mimeMatch[1]
+  const base64 = signatureDataUrl.slice(signatureDataUrl.indexOf(',') + 1)
+  const binary = atob(base64)
+  const imgBuffer = new Uint8Array(binary.length)
+  for (let i = 0; i < binary.length; i++) imgBuffer[i] = binary.charCodeAt(i)
+  if (imgBuffer.byteLength === 0) {
     throw new Error('Signature image is empty')
   }
 
-  const image = signatureDataUrl.includes('png')
+  const image = mime === 'image/png'
     ? await pdf.embedPng(imgBuffer)
     : await pdf.embedJpg(imgBuffer)
 

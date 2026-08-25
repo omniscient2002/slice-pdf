@@ -8,9 +8,9 @@ export default defineConfig({
     minify: 'terser',
     terserOptions: {
       compress: {
-        drop_console: true,
         drop_debugger: true,
-        pure_funcs: ['console.log', 'console.info', 'console.debug', 'console.warn', 'console.error']
+        // Keep console.warn/console.error so production failures remain diagnosable.
+        pure_funcs: ['console.log', 'console.info', 'console.debug']
       },
       format: {
         comments: false
