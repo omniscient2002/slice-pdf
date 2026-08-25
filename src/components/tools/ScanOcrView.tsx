@@ -1,5 +1,6 @@
-import { useState, useRef } from 'react'
-import { Camera, Download, LoaderCircle, Check, Settings2, Trash2, Upload } from 'lucide-react'
+import { useState, useRef, useEffect } from 'react'
+import { Camera, Download, LoaderCircle, Check, Settings2, Trash2, Upload, X } from 'lucide-react'
+import { motion, AnimatePresence } from 'framer-motion'
 import { Capacitor } from '@capacitor/core'
 import { toast } from 'sonner'
 import { performOcr } from '../../services/pdfOcr'
@@ -25,6 +26,72 @@ export function ScanOcrView() {
   ]
 
   const fileInputRef = useRef<HTMLInputElement>(null)
+  const videoRef = useRef<HTMLVideoElement>(null)
+  const streamRef = useRef<MediaStream | null>(null)
+  const flashTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const [cameraOpen, setCameraOpen] = useState(false)
+  const [stream, setStream] = useState<MediaStream | null>(null)
+  const [cameraError, setCameraError] = useState<string | null>(null)
+  const [flash, setFlash] = useState(false)
+
+  async function openWebCamera() {
+    setCameraError(null)
+    setCameraOpen(true)
+    try {
+      const s = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: { ideal: 'environment' } }
+      })
+      setStream(s)
+      streamRef.current = s
+    } catch (err: any) {
+      console.error('Camera error:', err)
+      setCameraError(err?.name === 'NotAllowedError' ? 'Camera permission was denied.' : 'No camera available on this device.')
+    }
+  }
+
+  function closeWebCamera() {
+    if (flashTimerRef.current) clearTimeout(flashTimerRef.current)
+    if (streamRef.current) {
+      streamRef.current.getTracks().forEach(t => t.stop())
+      streamRef.current = null
+    }
+    setStream(null)
+    setCameraOpen(false)
+  }
+
+  function captureWebFrame() {
+    const video = videoRef.current
+    if (!video || !video.videoWidth) return
+    const canvas = document.createElement('canvas')
+    canvas.width = video.videoWidth
+    canvas.height = video.videoHeight
+    const ctx = canvas.getContext('2d')
+    if (!ctx) return
+    ctx.drawImage(video, 0, 0)
+
+    setFlash(true)
+    if (flashTimerRef.current) clearTimeout(flashTimerRef.current)
+    flashTimerRef.current = setTimeout(() => setFlash(false), 200)
+
+    const dataUrl = canvas.toDataURL('image/jpeg', 0.85)
+    setPages(prev => [...prev, { id: crypto.randomUUID(), imageData: dataUrl }])
+    toast.success('Photo captured!')
+  }
+
+  useEffect(() => {
+    if (stream && videoRef.current) {
+      videoRef.current.srcObject = stream
+    }
+  }, [stream])
+
+  useEffect(() => {
+    return () => {
+      if (flashTimerRef.current) clearTimeout(flashTimerRef.current)
+      if (streamRef.current) {
+        streamRef.current.getTracks().forEach(t => t.stop())
+      }
+    }
+  }, [])
 
   async function captureNativeFrame() {
     try {
@@ -216,14 +283,12 @@ export function ScanOcrView() {
         />
         <button
           className="primary"
-          onClick={captureNativeFrame}
+          onClick={Capacitor.isNativePlatform() ? captureNativeFrame : openWebCamera}
           style={{ width: '100%', padding: '16px', fontSize: 16, borderRadius: 'var(--radius-lg)' }}
           disabled={working}
         >
           <Camera size={20} />
-          {pages.length === 0
-            ? (Capacitor.isNativePlatform() ? 'Open Camera' : 'Add Photos')
-            : (Capacitor.isNativePlatform() ? 'Scan Another Page' : 'Add More Photos')}
+          {pages.length === 0 ? 'Open Camera' : 'Add More Photos'}
         </button>
 
         {pages.length > 0 && (
@@ -263,6 +328,55 @@ export function ScanOcrView() {
         )}
       </div>
 
+      <AnimatePresence>
+        {cameraOpen && (
+          <motion.div
+            className="scan-camera-overlay"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.15 }}
+          >
+            <div className="scan-camera-top">
+              <button className="scan-camera-close" onClick={closeWebCamera} aria-label="Close camera">
+                <X size={22} />
+              </button>
+            </div>
+
+            <div className="scan-camera-feed">
+              {stream ? (
+                <video ref={videoRef} autoPlay playsInline muted style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+              ) : (
+                <div className="scan-camera-fallback">
+                  <Camera size={40} opacity={0.8} />
+                  <h3>{cameraError || 'Opening camera…'}</h3>
+                  <p>{cameraError ? 'You can upload photos from your gallery instead.' : 'Allow camera access to continue.'}</p>
+                </div>
+              )}
+              <div className="scan-camera-flash" style={{ opacity: flash ? 0.8 : 0 }} />
+            </div>
+
+            <div className="scan-camera-bottom">
+              <span className="scan-camera-count">{pages.length} page{pages.length !== 1 ? 's' : ''}</span>
+              <button
+                className="scan-camera-capture"
+                onClick={captureWebFrame}
+                disabled={!stream}
+                aria-label="Capture photo"
+              >
+                <Camera size={22} />
+              </button>
+              <button
+                className="scan-camera-upload"
+                onClick={() => fileInputRef.current?.click()}
+                aria-label="Upload from gallery"
+              >
+                <Upload size={20} />
+              </button>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   )
 }
