@@ -61,6 +61,16 @@ function boxBlur(src: Float32Array, w: number, h: number): Float32Array {
       ) / 9
     }
   }
+  // Clamp borders to the nearest interior value so the Sobel pass does not
+  // report a spurious edge along the canvas boundary.
+  for (let y = 1; y < h - 1; y++) {
+    out[y * w] = out[y * w + 1]
+    out[y * w + w - 1] = out[y * w + w - 2]
+  }
+  for (let x = 0; x < w; x++) {
+    out[x] = out[w + x]
+    out[(h - 1) * w + x] = out[(h - 2) * w + x]
+  }
   return out
 }
 

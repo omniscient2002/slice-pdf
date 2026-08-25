@@ -73,24 +73,27 @@ export async function download(name: string, bytes: Uint8Array, type = 'applicat
       const { Filesystem, Directory } = await import('@capacitor/filesystem')
       const { Share } = await import('@capacitor/share')
       const base64 = await toBase64(bytes)
+      // Save to Documents (user-visible in the Files app) rather than the
+      // app-private cache so the file can be found and reopened later.
       await Filesystem.writeFile({
         path: name,
         data: base64,
-        directory: Directory.Cache,
+        directory: Directory.Documents,
       })
       const { uri } = await Filesystem.getUri({
         path: name,
-        directory: Directory.Cache,
+        directory: Directory.Documents,
       })
       await Share.share({
         title: name,
         files: [uri],
         dialogTitle: `Share ${name}`,
       })
+      toast.success(`Saved: ${name}`)
       return
     } catch (e) {
       console.error('Native share failed:', e)
-      toast.error('Unable to share file')
+      toast.error('Unable to save file')
     }
     return
   }

@@ -96,12 +96,8 @@ export default function App() {
   }, [files.length])
 
   useEffect(() => {
-    let lastHash: string | null = null
     const handlePopState = () => {
-      const rawHash = window.location.hash
-      if (rawHash === lastHash) return
-      lastHash = rawHash
-      const hash = rawHash.replace(/^#\/?/, '')
+      const hash = window.location.hash.replace(/^#\/?/, '')
       const parts = hash.split('/')
       const requested = parts[0] || 'dashboard'
       const tool: ToolId = requested in ToolViews ? (requested as ToolId) : 'dashboard'
