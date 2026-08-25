@@ -134,6 +134,7 @@ html {
   padding: var(--space-4);
   padding-left: calc(var(--space-4) + env(safe-area-inset-left, 0px));
   padding-right: calc(var(--space-4) + env(safe-area-inset-right, 0px));
+  padding-bottom: calc(var(--tool-footer-height, 140px) + var(--space-4) + env(safe-area-inset-bottom, 0px));
   overflow-y: auto;
   min-height: 0;
   max-width: 100vw;
@@ -144,6 +145,7 @@ html {
     padding: 40px;
     padding-left: calc(40px + env(safe-area-inset-left, 0px));
     padding-right: calc(40px + env(safe-area-inset-right, 0px));
+    padding-bottom: calc(var(--tool-footer-height, 140px) + 40px + env(safe-area-inset-bottom, 0px));
     display: block !important;
   }
 }
