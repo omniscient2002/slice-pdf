@@ -27,7 +27,7 @@ const FILTERS: { id: ScanFilter; label: string }[] = [
 ]
 
 export function ScanOcrView() {
-  const { setTool, add, navigateTool } = usePdfStore()
+  const { setTool } = usePdfStore()
   const [working, setWorking] = useState(false)
   const [progressMsg, setProgressMsg] = useState('')
   const [result, setResult] = useState<ProcessedOutput | null>(null)
@@ -268,12 +268,8 @@ export function ScanOcrView() {
         setProgressMsg(`${status} (${Math.round(p * 100)}%)`)
       })
 
-      const exactBytes = output.bytes.slice()
-      const pdfFile = new File([exactBytes as any], output.name, { type: 'application/pdf' })
-      add([{ id: output.id, file: pdfFile, name: output.name, pages: pages.length, size: pdfFile.size, status: 'ready', bytes: exactBytes.buffer as ArrayBuffer }])
-
       setResult(output)
-      toast.success('Searchable PDF added to your queue!')
+      toast.success('Searchable PDF is ready to download!')
     } catch (e) {
       console.error(e)
       toast.error(`Failed to generate PDF: ${e instanceof Error ? e.message : 'Unknown error'}`)
@@ -314,12 +310,8 @@ export function ScanOcrView() {
         type: 'application/pdf'
       }
 
-      const exactBytes = bytes.slice()
-      const pdfFile = new File([exactBytes as any], output.name, { type: 'application/pdf' })
-      add([{ id: output.id, file: pdfFile, name: output.name, pages: pages.length, size: pdfFile.size, status: 'ready', bytes: exactBytes.buffer as ArrayBuffer }])
-
       setResult(output)
-      toast.success('Fast PDF added to your queue!')
+      toast.success('Fast PDF is ready to download!')
     } catch (e) {
       console.error(e)
       toast.error('Failed to generate PDF')
@@ -333,15 +325,14 @@ export function ScanOcrView() {
     return (
       <SuccessScreen 
         title="Document Scanned!"
-        description="Your PDF is ready and has been automatically added to your queue."
+        description="Your PDF is ready to download."
         actions={
           <>
-            <button className="primary" onClick={() => navigateTool('split')}>← Go to Editor</button>
-            <button className="secondary" onClick={() => { setTool('dashboard') }}>Back to Home</button>
-            <button className="secondary" onClick={() => { setResult(null); setPages([]) }}>Scan Another</button>
-            <button className="secondary" onClick={() => download(result.name, result.bytes, result.type)}>
+            <button className="primary" onClick={() => download(result.name, result.bytes, result.type)}>
               <Download size={18} style={{ marginRight: 8 }} /> Download Directly
             </button>
+            <button className="secondary" onClick={() => { setResult(null); setPages([]) }}>Scan Another</button>
+            <button className="secondary" onClick={() => { setTool('dashboard') }}>Back to Home</button>
           </>
         }
       />
