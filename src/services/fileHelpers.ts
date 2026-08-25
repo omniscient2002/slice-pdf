@@ -71,7 +71,7 @@ export async function download(name: string, bytes: Uint8Array, type = 'applicat
   if (Capacitor.isNativePlatform()) {
     try {
       const { Filesystem, Directory } = await import('@capacitor/filesystem')
-      const { Share } = await import('@capacitor/share')
+      const { FileOpener } = await import('@capawesome-team/capacitor-file-opener')
       const base64 = await toBase64(bytes)
       // Save to Documents (user-visible in the Files app) rather than the
       // app-private cache so the file can be found and reopened later.
@@ -84,15 +84,16 @@ export async function download(name: string, bytes: Uint8Array, type = 'applicat
         path: name,
         directory: Directory.Documents,
       })
-      await Share.share({
-        title: name,
-        files: [uri],
-        dialogTitle: `Share ${name}`,
-      })
       toast.success(`Saved: ${name}`)
+      // Open the file so the user can review the result right away.
+      try {
+        await FileOpener.openFile({ path: uri, mimeType: type })
+      } catch (openErr) {
+        console.error('Native open failed:', openErr)
+      }
       return
     } catch (e) {
-      console.error('Native share failed:', e)
+      console.error('Native save failed:', e)
       toast.error('Unable to save file')
     }
     return
