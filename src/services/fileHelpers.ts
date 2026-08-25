@@ -110,6 +110,7 @@ export async function download(name: string, bytes: Uint8Array, type = 'applicat
       const writable = await handle.createWritable()
       await writable.write(content)
       await writable.close()
+      toast.success(`Saved: ${name}`)
       return
     } catch (err: any) {
       if (err.name === 'AbortError') return
