@@ -1,5 +1,5 @@
 import { motion, Variants } from 'framer-motion'
-import { Sparkles, ShieldCheck, Compass, BookOpen, Rocket, HeartHandshake, Mail } from 'lucide-react'
+import { Sparkles, ShieldCheck, Compass, BookOpen, Rocket, HeartHandshake, Mail, Bug } from 'lucide-react'
 
 export function FounderView() {
   const container: Variants = {
@@ -39,6 +39,7 @@ export function FounderView() {
           />
           <span className="eyebrow">About Slice</span>
           <h1 className="founder-hero-title">The story behind the slice.</h1>
+          <span className="founder-version">Version 1.0</span>
           <p className="founder-hero-subtitle">
             PDF tools should be fast, private, and free of account walls. Slice was built so your
             documents never have to leave your device.
@@ -91,6 +92,20 @@ export function FounderView() {
                   <p>{tool.desc}</p>
                 </div>
               ))}
+            </div>
+          </div>
+        </motion.section>
+
+        <motion.section variants={item} className="founder-section founder-bug">
+          <div className="founder-section-icon"><Bug /></div>
+          <div className="founder-section-body">
+            <h2>Report a bug</h2>
+            <p>
+              Found something broken while using the app or website? Tell us and it will be fixed
+              in an upcoming release.
+            </p>
+            <div className="founder-contact">
+              <a href="mailto:slice.pdf.india@gmail.com?subject=Slice%20Bug%20Report"><Mail size={16} strokeWidth={2.5} /> slice.pdf.india@gmail.com</a>
             </div>
           </div>
         </motion.section>

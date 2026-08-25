@@ -1057,6 +1057,21 @@ footer {
   line-height: 1.6;
 }
 
+.founder-version {
+  display: inline-block;
+  font-family: 'Inter', sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-mint);
+  background: var(--surface-mint);
+  border: 1px solid var(--border-mint);
+  padding: 4px 12px;
+  border-radius: var(--radius-full);
+  margin-bottom: var(--space-4);
+}
+
 .founder-section {
   display: flex;
   gap: var(--space-5);
@@ -1181,7 +1196,6 @@ footer {
   background: var(--surface-lavender);
   border-color: var(--border-lavender);
 }
-
 .founder-note .founder-section-icon {
   background: transparent;
   border-color: var(--border-lavender);
@@ -1190,6 +1204,21 @@ footer {
 
 .founder-note .founder-section-body p {
   color: var(--text-lavender);
+}
+
+.founder-bug {
+  background: var(--surface-orange);
+  border-color: var(--border-orange);
+}
+
+.founder-bug .founder-section-icon {
+  background: transparent;
+  border-color: var(--border-orange);
+  color: var(--accent-orange);
+}
+
+.founder-bug .founder-section-body p {
+  color: var(--text-orange);
 }
 
 .founder-signature {
