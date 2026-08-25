@@ -48,7 +48,6 @@ export function ScanOcrView() {
   const streamRef = useRef<MediaStream | null>(null)
   const flashTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const detectTimerRef = useRef<number | null>(null)
-  const captureLockRef = useRef(false)
   const lastQuadRef = useRef<Quad | null>(null)
 
   const LANGUAGES = [
@@ -153,7 +152,7 @@ export function ScanOcrView() {
     const video = videoRef.current
     if (!video || !video.videoWidth) return
     const frame = videoFrameToCanvas(video)
-    const quad = detectDocumentQuad(frame)
+    const quad = lastQuadRef.current ?? detectDocumentQuad(frame)
     addCapturedPage(frame, quad)
   }
 
@@ -204,11 +203,6 @@ export function ScanOcrView() {
         }
         lastQuadRef.current = fullQuad
         setDetectedQuad(mapQuadToDisplay(fullQuad, video, feed))
-        if (!captureLockRef.current) {
-          captureLockRef.current = true
-          addCapturedPage(videoFrameToCanvas(video), fullQuad)
-          setTimeout(() => { captureLockRef.current = false }, 2000)
-        }
       } else {
         setDetectedQuad(null)
       }
@@ -513,8 +507,18 @@ export function ScanOcrView() {
               ))}
             </div>
 
+            {pages.length > 0 && (
+              <div className="scan-camera-thumbs">
+                {pages.map((page, i) => (
+                  <img key={page.id} src={page.imageData} alt={`Captured page ${i + 1}`} />
+                ))}
+              </div>
+            )}
+
             <div className="scan-camera-bottom">
-              <span className="scan-camera-count">{pages.length} page{pages.length !== 1 ? 's' : ''}</span>
+              <button className="scan-camera-done" onClick={closeWebCamera}>
+                Done{` (${pages.length})`}
+              </button>
               <button
                 className="scan-camera-capture"
                 onClick={captureFromVideo}
