@@ -4,8 +4,8 @@
 
 **App:** Slice PDF Studio  
 **Package ID:** `com.pdfsplitter.app`  
-**Publisher:** [Your Name or Company]  
-**Contact:** [your-email@example.com]
+**Publisher:** Slice.PDF  
+**Contact:** slice.pdf.india@gmail.com
 
 ---
 
@@ -102,8 +102,7 @@ We may update this Privacy Policy from time to time. Changes will be posted to t
 
 If you have questions or concerns about this Privacy Policy or the app’s privacy practices, contact us at:
 
-**Email:** [your-email@example.com]  
-**Website:** [https://your-github-username.github.io/your-repo-name]
+**Email:** slice.pdf.india@gmail.com
 
 ---
 
