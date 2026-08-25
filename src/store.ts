@@ -1,6 +1,6 @@
 import { create } from 'zustand'
 import { get as getIDB, set as setIDB } from 'idb-keyval'
-import type { PdfFile, ProcessedOutput, ToolId } from './types'
+import type { PdfFile, ProcessedOutput, ToolId, CropOptions } from './types'
 
 export interface StagedDoc {
   id: string
@@ -35,6 +35,7 @@ interface PdfState {
   points: Record<string, number[]>
   results: ProcessedOutput[]
   theme: 'dark' | 'light'
+  cropOptions: Record<string, Record<number, CropOptions>>
 
   recentFiles: RecentFile[]
   loadRecentFiles: () => Promise<void>
@@ -49,6 +50,8 @@ interface PdfState {
 
   togglePoint: (fileId: string, page: number) => void
   clearPoints: (fileId: string) => void
+
+  setCropOptions: (fileId: string, page: number, options: CropOptions) => void
 
   setStatus: (id: string, status: PdfFile['status']) => void
   setResults: (results: ProcessedOutput[]) => void
@@ -117,6 +120,7 @@ export const usePdfStore = create<PdfState>((set, get) => ({
   activeTool: getInitialTool(),
   points: {},
   results: [],
+  cropOptions: {},
   recentFiles: [],
   confirm: null,
   requestConfirm: (opts) => set({ confirm: opts }),
@@ -184,7 +188,7 @@ export const usePdfStore = create<PdfState>((set, get) => ({
   
   /** Switches to a different tool and completely resets the workspace state */
   setTool: (activeTool) => {
-    set({ activeTool, files: [], activeId: null, points: {}, results: [] })
+    set({ activeTool, files: [], activeId: null, points: {}, results: [], cropOptions: {} })
   },
   
   togglePoint: (fileId, page) => set((s) => { 
@@ -200,6 +204,13 @@ export const usePdfStore = create<PdfState>((set, get) => ({
   }),
   
   clearPoints: (fileId) => set((s) => ({ points: { ...s.points, [fileId]: [] } })),
+  
+  setCropOptions: (fileId, page, options) => set((s) => ({
+    cropOptions: {
+      ...s.cropOptions,
+      [fileId]: { ...(s.cropOptions[fileId] ?? {}), [page]: options }
+    }
+  })),
   
   setStatus: (id, status) => set((s) => ({ files: s.files.map((f) => f.id === id ? { ...f, status } : f) })),
   setResults: (results) => set({ results }),
@@ -220,7 +231,7 @@ export const usePdfStore = create<PdfState>((set, get) => ({
   }),
 
   reset: () => set((s) => {
-    return { files: [], activeId: null, points: {}, results: [] }
+    return { files: [], activeId: null, points: {}, results: [], cropOptions: {} }
   }),
   
   setBatchScanState: (patch) => set((s) => ({

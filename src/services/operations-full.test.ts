@@ -88,7 +88,7 @@ describe('Core PDF Operations - Full Suite', () => {
 
   test('cropPdf preserves all pages', async () => {
     const results = await cropPdf(mockFile, {
-      topPercent: 0.05, bottomPercent: 0.05, leftPercent: 0.05, rightPercent: 0.05
+      1: { topPercent: 0.05, bottomPercent: 0.05, leftPercent: 0.05, rightPercent: 0.05 }
     }, undefined, new AbortController().signal);
     const doc = await PDFDocument.load(results[0].bytes);
     expect(doc.getPageCount()).toBe(3);

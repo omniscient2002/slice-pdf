@@ -3,7 +3,7 @@ import JSZip from 'jszip'
 import { Download, Crop } from 'lucide-react'
 import { toast } from 'sonner'
 import { download } from '../../services/fileHelpers'
-import { cropPdf, CropOptions } from '../../services/pdfCrop'
+import { cropPdf } from '../../services/pdfCrop'
 import { forgetPreview } from '../../PagePreview'
 import { usePdfStore } from '../../store'
 import { Queue } from '../Queue'
@@ -17,6 +17,7 @@ export function CropView() {
   const files = usePdfStore(s => s.files)
   const activeId = usePdfStore(s => s.activeId)
   const results = usePdfStore(s => s.results)
+  const cropOptions = usePdfStore(s => s.cropOptions)
   const setStatus = usePdfStore(s => s.setStatus)
   const setResults = usePdfStore(s => s.setResults)
   const reset = usePdfStore(s => s.reset)
@@ -25,7 +26,6 @@ export function CropView() {
   const [progress, setProgress] = useState<number | undefined>(undefined)
   const abortControllerRef = useRef<AbortController | null>(null)
 
-  const [options, setOptions] = useState<CropOptions>({ topPercent: 0, bottomPercent: 0, leftPercent: 0, rightPercent: 0 })
   const mainRef = useRef<HTMLElement>(null)
 
   const current = files.find((file) => file.id === activeId)
@@ -43,7 +43,7 @@ export function CropView() {
         if (abortControllerRef.current.signal.aborted) throw new Error('Aborted')
         currentFileId = file.id
         setStatus(file.id, 'processing')
-        const result = await cropPdf(file, options, (p) => setProgress((i + p) / files.length), abortControllerRef.current.signal)
+        const result = await cropPdf(file, cropOptions[file.id] ?? {}, (p) => setProgress((i + p) / files.length), abortControllerRef.current.signal)
         output.push(...result)
         setStatus(file.id, 'done')
         i++
@@ -92,7 +92,7 @@ export function CropView() {
             <button className="secondary" onClick={() => { setTool('dashboard') }}>Back to Home</button>
             <button className="secondary" onClick={() => { setResults([]); startOver(); }}>Crop Another</button>
             <button className="primary" onClick={downloadAll}>
-              <Download size={18} style={{ marginRight: 8 }} /> Download
+              <Download size={18} style={{ marginRight: 8 }} /> {results.length > 1 ? 'Download ZIP' : 'Download'}
             </button>
           </>
         }
@@ -111,9 +111,9 @@ export function CropView() {
 
   return (
     <div className="toolWorkspace">
-      <div className="workspace workspace-sidebar-left">
+      <div className="workspace workspace-sidebar-left crop-workspace">
         <Queue files={files} activeId={activeId} />
-        <CropViewer current={current} mainRef={mainRef} options={options} setOptions={setOptions} />
+        <CropViewer current={current} mainRef={mainRef} />
       </div>
       <ToolFooter 
         onClear={() => setResults([])}

@@ -23,6 +23,13 @@ export interface PdfFile {
 }
 
 
+export interface CropOptions {
+  topPercent: number;    // 0.0 to 1.0
+  bottomPercent: number; // 0.0 to 1.0
+  leftPercent: number;   // 0.0 to 1.0
+  rightPercent: number;  // 0.0 to 1.0
+}
+
 export interface ProcessedOutput {
   id: string
   name: string

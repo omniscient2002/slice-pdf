@@ -351,6 +351,20 @@
 }
 
 /* Crop preview containment */
+.crop-viewer {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* Give the crop workspace a definite row height so the viewer (and its
+   ResizeObserver-driven page sizing) never feeds back into the layout. */
+.crop-workspace {
+  grid-template-rows: minmax(0, 1fr);
+}
+
 .crop-preview-wrap {
   width: 100%;
   max-width: 100%;
@@ -362,10 +376,8 @@
 }
 
 .crop-preview-wrap .page {
-  width: 100%;
   max-width: 100%;
   height: auto;
-  max-height: calc(100dvh - 240px);
 }
 
 
