@@ -25,6 +25,7 @@ const ToolMeta: Record<string, { label: string }> = {
   repair: { label: 'Repair' },
   meta: { label: 'Metadata' },
   batchScan: { label: 'Batch Scan' },
+  founder: { label: 'About' },
 }
 
 const ToolViews: Record<string, React.ComponentType> = {
@@ -43,7 +44,8 @@ const ToolViews: Record<string, React.ComponentType> = {
   repair: lazy(() => import('./components/tools/RepairView').then(m => ({ default: m.RepairView }))),
   meta: lazy(() => import('./components/tools/MetaView').then(m => ({ default: m.MetaView }))),
   batchScan: lazy(() => import('./components/tools/BatchScanCompressView').then(m => ({ default: m.BatchScanCompressView }))),
-  help: lazy(() => import('./components/HelpView').then(m => ({ default: m.HelpView })))
+  help: lazy(() => import('./components/HelpView').then(m => ({ default: m.HelpView }))),
+  founder: lazy(() => import('./components/FounderView').then(m => ({ default: m.FounderView })))
 }
 
 function ToolLoading() {

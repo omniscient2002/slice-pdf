@@ -1016,6 +1016,253 @@ footer {
   line-height: 1.5;
 }
 
+/* Founder / About View */
+.founderContainer {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 32px 20px 64px;
+}
+
+.founder-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  margin-bottom: var(--space-10);
+}
+
+.founder-hero-icon {
+  width: 88px;
+  height: 88px;
+  border-radius: 22px;
+  object-fit: cover;
+  box-shadow: var(--shadow-md);
+  border: 1px solid var(--border-color);
+  margin-bottom: var(--space-5);
+}
+
+.founder-hero-title {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 40px;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  margin: 0 0 var(--space-4);
+}
+
+.founder-hero-subtitle {
+  font-size: 18px;
+  color: var(--text-secondary);
+  max-width: 560px;
+  margin: 0;
+  line-height: 1.6;
+}
+
+.founder-section {
+  display: flex;
+  gap: var(--space-5);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: var(--space-8);
+  margin-bottom: var(--space-6);
+  box-shadow: var(--shadow-sm);
+}
+
+.founder-section-icon {
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-sm);
+  background: var(--surface-merge);
+  color: var(--accent-merge);
+  border: 1px solid var(--border-merge);
+}
+
+.founder-section-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.founder-section-body h2 {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 24px;
+  margin: 0 0 var(--space-4);
+}
+
+.founder-section-body p {
+  color: var(--text-secondary);
+  line-height: 1.65;
+  margin: 0 0 var(--space-4);
+}
+
+.founder-section-body p:last-child {
+  margin-bottom: 0;
+}
+
+.founder-intent {
+  background: var(--surface-mint);
+  border-color: var(--border-mint);
+}
+
+.founder-intent .founder-section-icon {
+  background: transparent;
+  border-color: var(--border-mint);
+  color: var(--accent-mint);
+}
+
+.founder-intent .founder-section-body p {
+  color: var(--text-mint);
+}
+
+.founder-steps {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-4);
+  margin-top: var(--space-4);
+}
+
+.founder-step {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  padding: var(--space-5);
+}
+
+.founder-step-icon {
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-sm);
+  background: var(--surface-butter);
+  color: var(--accent-butter);
+  margin-bottom: var(--space-3);
+}
+
+.founder-step h3 {
+  font-size: 16px;
+  margin: 0 0 var(--space-2);
+}
+
+.founder-step p {
+  font-size: 14px;
+  margin: 0;
+}
+
+.founder-tool-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-4);
+  margin-top: var(--space-4);
+}
+
+.founder-tool-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  padding: var(--space-5);
+}
+
+.founder-tool-card h3 {
+  font-size: 16px;
+  margin: 0 0 var(--space-2);
+}
+
+.founder-tool-card p {
+  font-size: 14px;
+  margin: 0;
+}
+
+.founder-note {
+  background: var(--surface-lavender);
+  border-color: var(--border-lavender);
+}
+
+.founder-note .founder-section-icon {
+  background: transparent;
+  border-color: var(--border-lavender);
+  color: var(--accent-lavender);
+}
+
+.founder-note .founder-section-body p {
+  color: var(--text-lavender);
+}
+
+.founder-signature {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: var(--space-5);
+}
+
+.founder-role {
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.founder-contact {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin-top: var(--space-5);
+}
+
+.founder-contact a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-secondary);
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.founder-contact a:hover {
+  color: var(--text-primary);
+}
+
+.founder-splash {
+  margin-top: var(--space-8);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  border: 1px solid var(--border-color);
+  box-shadow: var(--shadow-md);
+}
+
+.founder-splash img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+@media (min-width: 768px) {
+  .founderContainer {
+    padding: 48px 40px 80px;
+  }
+
+  .founder-hero-title {
+    font-size: 52px;
+  }
+
+  .founder-steps,
+  .founder-tool-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .founder-tool-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .founder-contact {
+    flex-direction: row;
+    gap: var(--space-8);
+  }
+}
+
 .tool-tile:focus-visible {
   outline: 2px solid var(--color-accent);
   outline-offset: 2px;

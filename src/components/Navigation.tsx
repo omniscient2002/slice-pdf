@@ -1,4 +1,4 @@
-import { HelpCircle, Scissors, ShieldCheck, ArrowLeft, Sun, Moon } from 'lucide-react'
+import { HelpCircle, Scissors, ShieldCheck, ArrowLeft, Sun, Moon, Info } from 'lucide-react'
 import { usePdfStore } from '../store'
 
 export function Navigation() {
@@ -38,6 +38,13 @@ export function Navigation() {
             onClick={toggleTheme}
           >
             {theme === 'dark' ? <Sun size={20} strokeWidth={2.5} /> : <Moon size={20} strokeWidth={2.5} />}
+          </button>
+          <button
+            className="iconButton"
+            aria-label="About"
+            onClick={() => navigateTool('founder')}
+          >
+            <Info size={20} strokeWidth={2.5} />
           </button>
           <button className="iconButton" aria-label="Help" onClick={() => {
             if (activeTool !== 'dashboard' && activeTool !== 'help') {
