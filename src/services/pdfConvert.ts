@@ -1,5 +1,5 @@
 import type { PdfFile, ProcessedOutput } from '../types'
-
+import { getPdfJs } from './pdfJs'
 export type ConversionType = 
   | 'pdf_to_word' | 'word_to_pdf' 
   | 'pdf_to_excel' | 'excel_to_pdf'
@@ -7,44 +7,41 @@ export type ConversionType =
   | 'pdf_to_jpg' | 'jpg_to_pdf'
   | 'pdf_to_html' | 'pdf_to_text'
 
-async function getPdfJs() {
-  const pdfjsLib = await import('pdfjs-dist')
-  if (!pdfjsLib.GlobalWorkerOptions.workerSrc) {
-    pdfjsLib.GlobalWorkerOptions.workerSrc = new URL(
-      'pdfjs-dist/build/pdf.worker.min.mjs',
-      import.meta.url
-    ).toString()
-  }
-  return pdfjsLib
+
+async function getArrayBuffer(file: PdfFile | File): Promise<ArrayBuffer | Uint8Array> {
+  if ('bytes' in file && typeof file.bytes !== 'function' && file.bytes) return file.bytes
+  if (file instanceof File) return await file.arrayBuffer()
+  return await file.file.arrayBuffer()
 }
 
 export async function convertDocument(
   file: PdfFile | File, 
   type: ConversionType, 
-  progress?: (val: number) => void
+  progress?: (val: number) => void,
+  signal?: AbortSignal
 ): Promise<ProcessedOutput[]> {
   const actualFile = file instanceof File ? file : file.file
   const fileName = actualFile.name.replace(/\.[^/.]+$/, '')
 
   switch (type) {
     case 'pdf_to_text':
-      return [await pdfToText(actualFile, fileName, progress)]
+      return [await pdfToText(file, fileName, progress, signal)]
     case 'pdf_to_jpg':
-      return await pdfToImages(actualFile, fileName, progress)
+      return await pdfToImages(file, fileName, progress, signal)
     case 'jpg_to_pdf':
-      return [await imageToPdf(actualFile, fileName)]
+      return [await imageToPdf(file, fileName, signal)]
     case 'pdf_to_word':
-      return [await pdfToWord(actualFile, fileName, progress)]
+      return [await pdfToWord(file, fileName, progress, signal)]
     case 'word_to_pdf':
-      return [await wordToPdf(actualFile, fileName, progress)]
+      return [await wordToPdf(file, fileName, progress, signal)]
     case 'pdf_to_excel':
-      return [await pdfToExcel(actualFile, fileName, progress)]
+      return [await pdfToExcel(file, fileName, progress, signal)]
     case 'excel_to_pdf':
-      return [await excelToPdf(actualFile, fileName, progress)]
+      return [await excelToPdf(file, fileName, progress, signal)]
     case 'pdf_to_ppt':
-      return [await pdfToPpt(actualFile, fileName, progress)]
+      return [await pdfToPpt(file, fileName, progress, signal)]
     case 'pdf_to_html':
-      return [await pdfToHtml(actualFile, fileName, progress)]
+      return [await pdfToHtml(file, fileName, progress, signal)]
     default:
       throw new Error(`Conversion type ${type} not yet implemented`)
   }
@@ -53,13 +50,14 @@ export async function convertDocument(
 // ---------------------------------------------------------
 // PDF -> Text
 // ---------------------------------------------------------
-async function pdfToText(file: File, baseName: string, progress?: (v: number) => void): Promise<ProcessedOutput> {
+async function pdfToText(file: PdfFile | File, baseName: string, progress?: (v: number) => void, signal?: AbortSignal): Promise<ProcessedOutput> {
   const pdfjsLib = await getPdfJs()
-  const arrayBuffer = await file.arrayBuffer()
+  const arrayBuffer = await getArrayBuffer(file)
   const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise
   let fullText = ''
   
   for (let i = 1; i <= pdf.numPages; i++) {
+    if (signal?.aborted) throw new Error('Aborted')
     const page = await pdf.getPage(i)
     const textContent = await page.getTextContent()
     const pageText = textContent.items.map((item: any) => item.str).join(' ')
@@ -74,13 +72,14 @@ async function pdfToText(file: File, baseName: string, progress?: (v: number) =>
 // ---------------------------------------------------------
 // PDF -> Images (JPG)
 // ---------------------------------------------------------
-async function pdfToImages(file: File, baseName: string, progress?: (v: number) => void): Promise<ProcessedOutput[]> {
+async function pdfToImages(file: PdfFile | File, baseName: string, progress?: (v: number) => void, signal?: AbortSignal): Promise<ProcessedOutput[]> {
   const pdfjsLib = await getPdfJs()
-  const arrayBuffer = await file.arrayBuffer()
+  const arrayBuffer = await getArrayBuffer(file)
   const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise
   const outputs: ProcessedOutput[] = []
   
   for (let i = 1; i <= pdf.numPages; i++) {
+    if (signal?.aborted) throw new Error('Aborted')
     const page = await pdf.getPage(i)
     const viewport = page.getViewport({ scale: 2.0 }) // High res
     const canvas = document.createElement('canvas')
@@ -112,12 +111,14 @@ async function pdfToImages(file: File, baseName: string, progress?: (v: number) 
 // ---------------------------------------------------------
 // Image -> PDF
 // ---------------------------------------------------------
-async function imageToPdf(file: File, baseName: string): Promise<ProcessedOutput> {
+async function imageToPdf(file: PdfFile | File, baseName: string, signal?: AbortSignal): Promise<ProcessedOutput> {
   const { PDFDocument } = await import('pdf-lib')
   const pdf = await PDFDocument.create()
-  const arrayBuffer = await file.arrayBuffer()
+  const arrayBuffer = await getArrayBuffer(file)
+  if (signal?.aborted) throw new Error('Aborted')
   let image
-  if (file.type === 'image/jpeg') {
+  const isJpeg = file instanceof File ? file.type === 'image/jpeg' : file.file.type === 'image/jpeg'
+  if (isJpeg) {
     image = await pdf.embedJpg(arrayBuffer)
   } else {
     image = await pdf.embedPng(arrayBuffer)
@@ -137,14 +138,15 @@ async function imageToPdf(file: File, baseName: string): Promise<ProcessedOutput
 // ---------------------------------------------------------
 // PDF -> Word
 // ---------------------------------------------------------
-async function pdfToWord(file: File, baseName: string, progress?: (v: number) => void): Promise<ProcessedOutput> {
+async function pdfToWord(file: PdfFile | File, baseName: string, progress?: (v: number) => void, signal?: AbortSignal): Promise<ProcessedOutput> {
   const pdfjsLib = await getPdfJs()
   const { Document, Paragraph, TextRun, Packer } = await import('docx')
-  const arrayBuffer = await file.arrayBuffer()
+  const arrayBuffer = await getArrayBuffer(file)
   const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise
   const paragraphs: any[] = []
   
   for (let i = 1; i <= pdf.numPages; i++) {
+    if (signal?.aborted) throw new Error('Aborted')
     const page = await pdf.getPage(i)
     const textContent = await page.getTextContent()
     
@@ -185,21 +187,61 @@ async function pdfToWord(file: File, baseName: string, progress?: (v: number) =>
 // ---------------------------------------------------------
 // Word -> PDF
 // ---------------------------------------------------------
-async function wordToPdf(file: File, baseName: string, progress?: (v: number) => void): Promise<ProcessedOutput> {
+async function wordToPdf(file: PdfFile | File, baseName: string, progress?: (v: number) => void, signal?: AbortSignal): Promise<ProcessedOutput> {
   const mammoth = await import('mammoth')
-  const { PDFDocument } = await import('pdf-lib')
-  const arrayBuffer = await file.arrayBuffer()
-  const result = await mammoth.extractRawText({ arrayBuffer })
+  const { PDFDocument, StandardFonts } = await import('pdf-lib')
+  const arrayBuffer = await getArrayBuffer(file)
+  const result = await mammoth.extractRawText({ arrayBuffer: (arrayBuffer instanceof Uint8Array ? arrayBuffer.buffer : arrayBuffer) as ArrayBuffer })
   const text = result.value
-  
+
   const pdf = await PDFDocument.create()
-  const page = pdf.addPage([595.28, 841.89]) // A4
-  const { width, height } = page.getSize()
-  
-  page.drawText(text.substring(0, 3000), { x: 50, y: height - 50, size: 12, maxWidth: width - 100 })
-  
-  if (progress) progress(1)
-  
+  const font = await pdf.embedFont(StandardFonts.Helvetica)
+  const margin = 50
+  const size = 11
+  const lineHeight = size * 1.4
+  const pageWidth = 595.28
+  const pageHeight = 841.89
+
+  const paragraphs = text.split(/\r?\n/).filter(p => p.trim().length > 0)
+  let page = pdf.addPage([pageWidth, pageHeight])
+  let y = pageHeight - margin
+
+  for (let i = 0; i < paragraphs.length; i++) {
+    if (signal?.aborted) throw new Error('Aborted')
+    const para = paragraphs[i]
+    const words = para.split(/\s+/)
+    let line = ''
+
+    for (const word of words) {
+      const test = line ? `${line} ${word}` : word
+      const testWidth = font.widthOfTextAtSize(test, size)
+      if (testWidth > pageWidth - margin * 2 && line) {
+        if (y - lineHeight < margin) {
+          page = pdf.addPage([pageWidth, pageHeight])
+          y = pageHeight - margin
+        }
+        page.drawText(line, { x: margin, y, size, font })
+        y -= lineHeight
+        line = word
+      } else {
+        line = test
+      }
+    }
+
+    if (line) {
+      if (y - lineHeight < margin) {
+        page = pdf.addPage([pageWidth, pageHeight])
+        y = pageHeight - margin
+      }
+      page.drawText(line, { x: margin, y, size, font })
+      y -= lineHeight
+    }
+
+    // Paragraph spacing
+    y -= lineHeight * 0.5
+    if (progress) progress((i + 1) / paragraphs.length)
+  }
+
   return {
     id: crypto.randomUUID(),
     name: `${baseName}.pdf`,
@@ -211,15 +253,16 @@ async function wordToPdf(file: File, baseName: string, progress?: (v: number) =>
 // ---------------------------------------------------------
 // PDF -> Excel
 // ---------------------------------------------------------
-async function pdfToExcel(file: File, baseName: string, progress?: (v: number) => void): Promise<ProcessedOutput> {
+async function pdfToExcel(file: PdfFile | File, baseName: string, progress?: (v: number) => void, signal?: AbortSignal): Promise<ProcessedOutput> {
   const pdfjsLib = await getPdfJs()
   const XLSX = await import('xlsx')
-  const arrayBuffer = await file.arrayBuffer()
+  const arrayBuffer = await getArrayBuffer(file)
   const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise
   
   const wb = XLSX.utils.book_new()
   
   for (let i = 1; i <= pdf.numPages; i++) {
+    if (signal?.aborted) throw new Error('Aborted')
     const page = await pdf.getPage(i)
     const textContent = await page.getTextContent()
     
@@ -255,24 +298,55 @@ async function pdfToExcel(file: File, baseName: string, progress?: (v: number) =
 // ---------------------------------------------------------
 // Excel -> PDF
 // ---------------------------------------------------------
-async function excelToPdf(file: File, baseName: string, progress?: (v: number) => void): Promise<ProcessedOutput> {
+async function excelToPdf(file: PdfFile | File, baseName: string, progress?: (v: number) => void, signal?: AbortSignal): Promise<ProcessedOutput> {
   const XLSX = await import('xlsx')
-  const { PDFDocument } = await import('pdf-lib')
-  const arrayBuffer = await file.arrayBuffer()
+  const { PDFDocument, StandardFonts } = await import('pdf-lib')
+  const arrayBuffer = await getArrayBuffer(file)
   const wb = XLSX.read(arrayBuffer, { type: 'array' })
-  
+
   const pdf = await PDFDocument.create()
-  
+  const font = await pdf.embedFont(StandardFonts.Helvetica)
+  const margin = 40
+  const size = 8
+  const lineHeight = size * 1.4
+  const pageWidth = 595.28
+  const pageHeight = 841.89
+
   for (let i = 0; i < wb.SheetNames.length; i++) {
+    if (signal?.aborted) throw new Error('Aborted')
     const sheetName = wb.SheetNames[i]
     const ws = wb.Sheets[sheetName]
     const csv = XLSX.utils.sheet_to_csv(ws)
-    
-    const page = pdf.addPage([595.28, 841.89])
-    page.drawText(csv.substring(0, 3000), { x: 50, y: 800, size: 10, maxWidth: 500 })
+    const rows = csv.split(/\r?\n/).filter(r => r.trim().length > 0)
+
+    let page = pdf.addPage([pageWidth, pageHeight])
+    let y = pageHeight - margin
+
+    for (const row of rows) {
+      const chunks: string[] = []
+      let remaining = row
+      while (remaining.length > 0) {
+        let chunk = remaining
+        while (font.widthOfTextAtSize(chunk, size) > pageWidth - margin * 2 && chunk.length > 1) {
+          chunk = chunk.slice(0, -1)
+        }
+        chunks.push(chunk)
+        remaining = remaining.slice(chunk.length)
+      }
+
+      for (const chunk of chunks) {
+        if (y - lineHeight < margin) {
+          page = pdf.addPage([pageWidth, pageHeight])
+          y = pageHeight - margin
+        }
+        page.drawText(chunk, { x: margin, y, size, font })
+        y -= lineHeight
+      }
+    }
+
     if (progress) progress((i + 1) / wb.SheetNames.length)
   }
-  
+
   return {
     id: crypto.randomUUID(),
     name: `${baseName}.pdf`,
@@ -284,14 +358,15 @@ async function excelToPdf(file: File, baseName: string, progress?: (v: number) =
 // ---------------------------------------------------------
 // PDF -> PPT
 // ---------------------------------------------------------
-async function pdfToPpt(file: File, baseName: string, progress?: (v: number) => void): Promise<ProcessedOutput> {
+async function pdfToPpt(file: PdfFile | File, baseName: string, progress?: (v: number) => void, signal?: AbortSignal): Promise<ProcessedOutput> {
   const pdfjsLib = await getPdfJs()
   const PptxGenJS = (await import('pptxgenjs')).default
-  const arrayBuffer = await file.arrayBuffer()
+  const arrayBuffer = await getArrayBuffer(file)
   const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise
   const pptx = new PptxGenJS()
   
   for (let i = 1; i <= pdf.numPages; i++) {
+    if (signal?.aborted) throw new Error('Aborted')
     const page = await pdf.getPage(i)
     const viewport = page.getViewport({ scale: 1.5 })
     
@@ -321,12 +396,17 @@ async function pdfToPpt(file: File, baseName: string, progress?: (v: number) => 
 // ---------------------------------------------------------
 // PDF -> HTML
 // ---------------------------------------------------------
-async function pdfToHtml(file: File, baseName: string, progress?: (v: number) => void): Promise<ProcessedOutput> {
+function escapeHtml(str: string): string {
+  return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;')
+}
+
+async function pdfToHtml(file: PdfFile | File, baseName: string, progress?: (v: number) => void, signal?: AbortSignal): Promise<ProcessedOutput> {
   const pdfjsLib = await getPdfJs()
-  const arrayBuffer = await file.arrayBuffer()
+  const arrayBuffer = await getArrayBuffer(file)
   const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise
   
-  let html = `<!DOCTYPE html><html><head><title>${baseName}</title><style>
+  const escapedTitle = escapeHtml(baseName)
+  let html = `<!DOCTYPE html><html><head><title>${escapedTitle}</title><style>
     body { background: #f0f0f0; margin: 0; padding: 20px; font-family: sans-serif; }
     .page { background: white; margin: 0 auto 20px; position: relative; box-shadow: 0 4px 8px rgba(0,0,0,0.1); }
     .text-layer { position: absolute; left: 0; top: 0; right: 0; bottom: 0; overflow: hidden; }
@@ -334,6 +414,7 @@ async function pdfToHtml(file: File, baseName: string, progress?: (v: number) =>
   </style></head><body>`
   
   for (let i = 1; i <= pdf.numPages; i++) {
+    if (signal?.aborted) throw new Error('Aborted')
     const page = await pdf.getPage(i)
     const viewport = page.getViewport({ scale: 1.0 })
     const textContent = await page.getTextContent()
@@ -346,7 +427,7 @@ async function pdfToHtml(file: File, baseName: string, progress?: (v: number) =>
       const x = transform[4]
       const y = viewport.height - transform[5] - transform[0]
       const fontSize = transform[0]
-      html += `<span style="left:${x}px; top:${y}px; font-size:${fontSize}px; font-family:${item.fontName}">${item.str}</span>`
+      html += `<span style="left:${x}px; top:${y}px; font-size:${fontSize}px; font-family:${escapeHtml(item.fontName)}">${escapeHtml(item.str)}</span>`
     }
     
     html += `</div></div>`

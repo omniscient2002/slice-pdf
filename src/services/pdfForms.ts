@@ -1,12 +1,12 @@
 import { PDFDocument } from 'pdf-lib'
 import type { PdfFile, ProcessedOutput } from '../types'
+import { loadPdfDocument } from './fileHelpers'
 
 /**
  * Flattens a PDF form, baking all interactive fields into the document.
  */
 export async function flattenForm(file: PdfFile): Promise<ProcessedOutput> {
-  const srcBuffer = await file.file.arrayBuffer()
-  const pdf = await PDFDocument.load(srcBuffer)
+  const pdf = await loadPdfDocument(file)
   
   const form = pdf.getForm()
   form.flatten()
@@ -28,28 +28,44 @@ export async function signPdf(
   file: PdfFile, 
   signatureDataUrl: string, 
   pageIndex: number = 0, // 0-indexed
-  x: number = 50, 
-  y: number = 50, 
-  width: number = 200, 
-  height: number = 100
+  xPercent: number = 0.5, 
+  yPercent: number = 0.8, 
+  width: number = 150, 
+  height: number = 50
 ): Promise<ProcessedOutput> {
-  const srcBuffer = await file.file.arrayBuffer()
-  const pdf = await PDFDocument.load(srcBuffer)
-  
+  const pdf = await loadPdfDocument(file)
+
+  if (!signatureDataUrl) {
+    throw new Error('No signature data provided')
+  }
+
   const imgBuffer = await fetch(signatureDataUrl).then(res => res.arrayBuffer())
-  
-  const image = signatureDataUrl.includes('png') 
-    ? await pdf.embedPng(imgBuffer) 
+  if (!imgBuffer || imgBuffer.byteLength === 0) {
+    throw new Error('Signature image is empty')
+  }
+
+  const image = signatureDataUrl.includes('png')
+    ? await pdf.embedPng(imgBuffer)
     : await pdf.embedJpg(imgBuffer)
-    
+
   const pages = pdf.getPages()
+  if (pageIndex < 0 || pageIndex >= pages.length) {
+    throw new Error(`Invalid page index ${pageIndex}`)
+  }
+
   const page = pages[pageIndex]
+  const pageWidth = page.getSize().width
   const pageHeight = page.getSize().height
-  
-  // Coordinate inversion for pdf-lib
+
+  // xPercent/yPercent are from the UI where (0,0) is top-left.
+  // We want the signature centered on that point.
+  const x = pageWidth * xPercent - width / 2
+  const top = pageHeight * yPercent - height / 2
+  const y = pageHeight - top - height
+
   page.drawImage(image, {
     x,
-    y: pageHeight - y - height,
+    y,
     width,
     height
   })

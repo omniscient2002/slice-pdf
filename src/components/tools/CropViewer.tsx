@@ -86,22 +86,22 @@ export function CropViewer({
     bottom: `${options.bottomPercent * 100}%`,
     left: `${options.leftPercent * 100}%`,
     right: `${options.rightPercent * 100}%`,
-    border: '2px solid #3b82f6',
+    border: '2px solid var(--color-accent)',
     boxShadow: 'none',
     cursor: 'move',
     touchAction: 'none'
   }
 
   const handleStyle = (pos: string): React.CSSProperties => {
-    const size = 12
-    const offset = -6
+    const size = 16
+    const offset = -8
     const base: React.CSSProperties = {
       position: 'absolute',
       width: size,
       height: size,
-      backgroundColor: 'white',
-      border: '2px solid #3b82f6',
-      borderRadius: '50%',
+      backgroundColor: 'var(--bg-surface)',
+      border: '2px solid var(--color-accent)',
+      borderRadius: 'var(--radius-full)',
       touchAction: 'none'
     }
     if (pos === 'nw') return { ...base, top: offset, left: offset, cursor: 'nwse-resize' }
@@ -126,9 +126,9 @@ export function CropViewer({
       </div>
       
       <div className="pageGrid" style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
-        <div className="pageWrap" style={{ position: 'relative' }}>
-          <motion.div 
-            className="page" 
+        <div className="crop-preview-wrap">
+          <motion.div
+            className="page"
             style={{ position: 'relative', overflow: 'hidden' }}
             ref={containerRef}
           >
@@ -143,14 +143,14 @@ export function CropViewer({
               onPointerUp={handlePointerUp}
               onPointerCancel={handlePointerUp}
             >
-              <div style={handleStyle('nw')} onPointerDown={(e) => handlePointerDown(e, 'nw')} onPointerMove={handlePointerMove} onPointerUp={handlePointerUp} />
-              <div style={handleStyle('ne')} onPointerDown={(e) => handlePointerDown(e, 'ne')} onPointerMove={handlePointerMove} onPointerUp={handlePointerUp} />
-              <div style={handleStyle('sw')} onPointerDown={(e) => handlePointerDown(e, 'sw')} onPointerMove={handlePointerMove} onPointerUp={handlePointerUp} />
-              <div style={handleStyle('se')} onPointerDown={(e) => handlePointerDown(e, 'se')} onPointerMove={handlePointerMove} onPointerUp={handlePointerUp} />
-              <div style={handleStyle('n')} onPointerDown={(e) => handlePointerDown(e, 'n')} onPointerMove={handlePointerMove} onPointerUp={handlePointerUp} />
-              <div style={handleStyle('s')} onPointerDown={(e) => handlePointerDown(e, 's')} onPointerMove={handlePointerMove} onPointerUp={handlePointerUp} />
-              <div style={handleStyle('e')} onPointerDown={(e) => handlePointerDown(e, 'e')} onPointerMove={handlePointerMove} onPointerUp={handlePointerUp} />
-              <div style={handleStyle('w')} onPointerDown={(e) => handlePointerDown(e, 'w')} onPointerMove={handlePointerMove} onPointerUp={handlePointerUp} />
+              <div className="crop-handle" style={handleStyle('nw')} onPointerDown={(e) => handlePointerDown(e, 'nw')} onPointerMove={handlePointerMove} onPointerUp={handlePointerUp} />
+              <div className="crop-handle" style={handleStyle('ne')} onPointerDown={(e) => handlePointerDown(e, 'ne')} onPointerMove={handlePointerMove} onPointerUp={handlePointerUp} />
+              <div className="crop-handle" style={handleStyle('sw')} onPointerDown={(e) => handlePointerDown(e, 'sw')} onPointerMove={handlePointerMove} onPointerUp={handlePointerUp} />
+              <div className="crop-handle" style={handleStyle('se')} onPointerDown={(e) => handlePointerDown(e, 'se')} onPointerMove={handlePointerMove} onPointerUp={handlePointerUp} />
+              <div className="crop-handle" style={handleStyle('n')} onPointerDown={(e) => handlePointerDown(e, 'n')} onPointerMove={handlePointerMove} onPointerUp={handlePointerUp} />
+              <div className="crop-handle" style={handleStyle('s')} onPointerDown={(e) => handlePointerDown(e, 's')} onPointerMove={handlePointerMove} onPointerUp={handlePointerUp} />
+              <div className="crop-handle" style={handleStyle('e')} onPointerDown={(e) => handlePointerDown(e, 'e')} onPointerMove={handlePointerMove} onPointerUp={handlePointerUp} />
+              <div className="crop-handle" style={handleStyle('w')} onPointerDown={(e) => handlePointerDown(e, 'w')} onPointerMove={handlePointerMove} onPointerUp={handlePointerUp} />
             </div>
           </motion.div>
         </div>

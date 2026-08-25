@@ -1,5 +1,6 @@
 import { create } from 'zustand'
-import type { PdfFile, SplitResult, ToolId } from './types'
+import { get, set as setIDB } from 'idb-keyval'
+import type { PdfFile, ProcessedOutput, ToolId } from './types'
 
 export interface StagedDoc {
   id: string
@@ -10,29 +11,59 @@ export interface StagedDoc {
   targetKb: number
 }
 
+export interface RecentFile {
+  id: string
+  name: string
+  size: number
+  date: number
+  bytes?: Uint8Array
+}
+
+export interface ConfirmOptions {
+  title: string
+  message: string
+  confirmLabel?: string
+  cancelLabel?: string
+  onConfirm: () => void
+  onCancel?: () => void
+}
+
 interface PdfState {
   files: PdfFile[]
   activeId: string | null
   activeTool: ToolId
   points: Record<string, number[]>
-  results: SplitResult[]
+  results: ProcessedOutput[]
   theme: 'dark' | 'light'
-  
+
+  recentFiles: RecentFile[]
+  loadRecentFiles: () => Promise<void>
+  clearRecentFiles: () => Promise<void>
+
   add: (files: PdfFile[]) => void
   remove: (id: string) => void
   active: (id: string) => void
   setTool: (tool: ToolId) => void
+  navigateTool: (tool: ToolId) => void
   reorderFiles: (oldIndex: number, newIndex: number) => void
-  
+
   togglePoint: (fileId: string, page: number) => void
   clearPoints: (fileId: string) => void
-  
+
   setStatus: (id: string, status: PdfFile['status']) => void
-  setResults: (results: SplitResult[]) => void
+  setResults: (results: ProcessedOutput[]) => void
   updateFile: (id: string, newFile: PdfFile) => void
   toggleTheme: () => void
   reset: () => void
-  
+
+  confirm: ConfirmOptions | null
+  requestConfirm: (opts: ConfirmOptions) => void
+  closeConfirm: () => void
+
+  helpTool: string | null
+  openHelp: (toolId: string) => void
+  closeHelp: () => void
+
   batchScan: {
     stage: 'CAPTURE' | 'COMPRESSING' | 'RENAME_REVIEW' | 'SUCCESS'
     currentPages: string[]
@@ -50,28 +81,73 @@ const getInitialTheme = (): 'dark' | 'light' => {
       if (saved === 'light') document.documentElement.classList.add('light-theme')
       return saved
     }
+    const prefersLight = window.matchMedia('(prefers-color-scheme: light)').matches
+    if (prefersLight) {
+      document.documentElement.classList.add('light-theme')
+      return 'light'
+    }
   }
   return 'dark'
+}
+
+/**
+ * Restore the active tool from the URL hash so deep links and browser refreshes
+ * land on the correct tool instead of always resetting to the dashboard.
+ */
+const getInitialTool = (): ToolId => {
+  if (typeof window !== 'undefined') {
+    const hash = window.location.hash.replace(/^#\/?/, '')
+    const tool = hash.split('/')[0]
+    if (tool) return tool as ToolId
+  }
+  return 'dashboard'
 }
 
 export const usePdfStore = create<PdfState>((set) => ({
   theme: getInitialTheme(),
   files: [],
   activeId: null,
-  activeTool: 'dashboard',
+  activeTool: getInitialTool(),
   points: {},
   results: [],
+  recentFiles: [],
+  confirm: null,
+  requestConfirm: (opts) => set({ confirm: opts }),
+  closeConfirm: () => set({ confirm: null }),
+  helpTool: null,
+  openHelp: (toolId) => set({ helpTool: toolId }),
+  closeHelp: () => set({ helpTool: null }),
   batchScan: {
     stage: 'CAPTURE',
     currentPages: [],
     stagedDocs: [],
     compressProgress: 0
   },
-  
+
   add: (newFiles) => set((s) => { 
+    const MAX_RECENT_BYTES = 2 * 1024 * 1024
+    const recents = [...s.recentFiles]
+    newFiles.forEach(f => {
+      const idx = recents.findIndex(r => r.name === f.name)
+      if (idx !== -1) recents.splice(idx, 1)
+      const size = f.bytes instanceof ArrayBuffer ? f.bytes.byteLength : (f.bytes?.length ?? f.size)
+      recents.unshift({ 
+        id: f.id, 
+        name: f.name, 
+        size: f.size, 
+        date: Date.now(), 
+        bytes: size <= MAX_RECENT_BYTES
+          ? (f.bytes instanceof ArrayBuffer ? new Uint8Array(f.bytes) : f.bytes)
+          : undefined
+      })
+    })
+    const limited = recents.slice(0, 5)
+    setIDB('recentFiles', limited).catch(console.error)
+    
     return { 
       files: [...s.files, ...newFiles], 
-      activeId: s.activeId ?? newFiles[0]?.id ?? null 
+      activeId: s.activeId ?? newFiles[0]?.id ?? null,
+      recentFiles: limited
     }
   }),
   
@@ -90,10 +166,14 @@ export const usePdfStore = create<PdfState>((set) => ({
   reorderFiles: (oldIndex, newIndex) => set((s) => {
     const newFiles = [...s.files]
     const [moved] = newFiles.splice(oldIndex, 1)
-    newFiles.splice(newIndex, 0, moved)
+    newFiles.splice(newIndex > oldIndex ? newIndex - 1 : newIndex, 0, moved)
     return { files: newFiles }
   }),
   
+  /** Switches to a different tool without clearing the current workspace state (files, points, results) */
+  navigateTool: (activeTool) => set({ activeTool }),
+  
+  /** Switches to a different tool and completely resets the workspace state */
   setTool: (activeTool) => {
     set({ activeTool, files: [], activeId: null, points: {}, results: [] })
   },
@@ -140,5 +220,28 @@ export const usePdfStore = create<PdfState>((set) => ({
   
   resetBatchScan: () => set({
     batchScan: { stage: 'CAPTURE', currentPages: [], stagedDocs: [], compressProgress: 0 }
-  })
+  }),
+
+  loadRecentFiles: async () => {
+    try {
+      const recents = await get<RecentFile[]>('recentFiles')
+      if (recents) {
+        set({ recentFiles: recents })
+      }
+    } catch (e) {
+      console.error('Failed to load recent files', e)
+    }
+  },
+
+  clearRecentFiles: async () => {
+    try {
+      await setIDB('recentFiles', [])
+      set({ recentFiles: [] })
+    } catch (e) {
+      console.error('Failed to clear recent files', e)
+    }
+  }
 }))
+
+// Load recents on init
+usePdfStore.getState().loadRecentFiles()

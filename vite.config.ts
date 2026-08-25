@@ -4,7 +4,18 @@ import { VitePWA } from 'vite-plugin-pwa'
 
 export default defineConfig({
   build: {
-    chunkSizeWarningLimit: 2000,
+    chunkSizeWarningLimit: 500,
+    minify: 'terser',
+    terserOptions: {
+      compress: {
+        drop_console: true,
+        drop_debugger: true,
+        pure_funcs: ['console.log', 'console.info', 'console.debug', 'console.warn', 'console.error']
+      },
+      format: {
+        comments: false
+      }
+    },
     rollupOptions: {
       output: {
         manualChunks(id: string) {
@@ -12,6 +23,11 @@ export default defineConfig({
             if (id.includes('pdf-lib')) return 'pdf-core';
             if (id.includes('pdfjs-dist')) return 'pdf-viewer';
             if (id.includes('react') || id.includes('framer-motion') || id.includes('zustand')) return 'ui-vendor';
+            if (id.includes('docx')) return 'vendor-docx';
+            if (id.includes('xlsx')) return 'vendor-xlsx';
+            if (id.includes('pptxgenjs')) return 'vendor-pptxgenjs';
+            if (id.includes('tesseract.js')) return 'vendor-tesseract';
+            if (id.includes('mammoth')) return 'vendor-mammoth';
             return 'vendor';
           }
         }
@@ -23,12 +39,19 @@ export default defineConfig({
     VitePWA({
       registerType: 'autoUpdate',
       workbox: {
-        maximumFileSizeToCacheInBytes: 6 * 1024 * 1024,
+        // OCR WASM assets are 3-5 MB; traineddata files are ~25 MB. Precache them so offline OCR works.
+        maximumFileSizeToCacheInBytes: 30 * 1024 * 1024,
+        globPatterns: ['**/*.{js,css,html,ico,png,svg,webmanifest,woff2,wasm,mjs,traineddata}'],
       },
       manifest: {
-        name: 'Slice PDF Studio', short_name: 'Slice Studio', start_url: '/', display: 'standalone',
+        name: 'Slice PDF Studio', short_name: 'Slice', start_url: '/', display: 'standalone',
         background_color: '#0f0f11', theme_color: '#0f0f11',
-        icons: [{ src: 'icon-192.svg', sizes: '192x192', type: 'image/svg+xml' }, { src: 'icon-512.svg', sizes: '512x512', type: 'image/svg+xml' }],
+        icons: [
+          { src: 'icon-192.png', sizes: '192x192', type: 'image/png' },
+          { src: 'icon-512.png', sizes: '512x512', type: 'image/png' },
+          { src: 'icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'maskable' },
+          { src: 'icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' }
+        ],
       },
     }),
   ],

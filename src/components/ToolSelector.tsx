@@ -3,7 +3,7 @@ import { ToolId } from '../types'
 import { 
   Scissors, Files, ArrowLeftRight, FileType2, 
   ScanLine, Edit3, Shield, PenTool, 
-  Stamp, Minimize2, Crop, Wrench, Package
+  Stamp, Minimize2, Crop, Wrench, Package, Settings
 } from 'lucide-react'
 import { motion, Variants } from 'framer-motion'
 
@@ -29,11 +29,12 @@ function ToolTile({ title, description, icon, toolId, className }: ToolTileProps
   const setTool = usePdfStore((s) => s.setTool)
   
   return (
-    <motion.button 
+    <motion.button
       variants={tileItem}
       className={`tool-tile ${className}`}
       onClick={() => setTool(toolId)}
       aria-label={`${title}: ${description}`}
+      data-tool-id={toolId}
     >
       <div className="tool-tile-icon">
         {icon}
@@ -159,6 +160,14 @@ export function ToolSelector() {
           icon={<Wrench size={20} strokeWidth={2.5} />}
           toolId="repair"
           className="repair"
+        />
+
+        <ToolTile 
+          title="Metadata" 
+          description="View and edit PDF properties."
+          icon={<Settings size={20} strokeWidth={2.5} />}
+          toolId="meta"
+          className="meta"
         />
 
         <ToolTile 

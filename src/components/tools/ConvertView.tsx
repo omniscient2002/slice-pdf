@@ -1,10 +1,12 @@
-import { useState } from 'react'
-import { Download, FileType2, LoaderCircle, Check, ArrowRight } from 'lucide-react'
+import { useState, useRef } from 'react'
+import { Download, ArrowRight } from 'lucide-react'
 import { toast } from 'sonner'
 import { convertDocument, ConversionType } from '../../services/pdfConvert'
-import { download } from '../../services/fileHelpers'
+import { download, formatBytes } from '../../services/fileHelpers'
 import { usePdfStore } from '../../store'
-import { Upload } from '../Upload'
+import { EmptyState } from '../common/EmptyState'
+import { SuccessScreen } from '../common/SuccessScreen'
+import { ToolFooter } from '../common/ToolFooter'
 import { Queue } from '../Queue'
 import JSZip from 'jszip'
 
@@ -26,6 +28,7 @@ export function ConvertView() {
   const [progress, setProgress] = useState(0)
   const [results, setResults] = useState<any[]>([])
   const [selectedType, setSelectedType] = useState<ConversionType>('pdf_to_word')
+  const abortControllerRef = useRef<AbortController | null>(null)
   
   const current = files.find((file) => file.id === activeId)
 
@@ -35,18 +38,25 @@ export function ConvertView() {
     setProgress(0)
     try {
       const allOutputs = []
+      abortControllerRef.current = new AbortController()
       let i = 0
       for (const file of files) {
-        const outputs = await convertDocument(file, selectedType, (p) => setProgress((i + p) / files.length))
+        if (abortControllerRef.current.signal.aborted) throw new Error('Aborted')
+        const outputs = await convertDocument(file, selectedType, (p) => setProgress((i + p) / files.length), abortControllerRef.current.signal)
         allOutputs.push(...outputs)
         i++
       }
       setResults(allOutputs)
-    } catch (e) {
-      console.error(e)
-      toast.error('Conversion failed.')
+    } catch (e: any) {
+      if (e.message !== 'Aborted') {
+        console.error(e)
+        toast.error('Conversion failed.')
+      } else {
+        toast.message('Conversion cancelled.')
+      }
     } finally {
       setWorking(false)
+      abortControllerRef.current = null
     }
   }
 
@@ -62,36 +72,28 @@ export function ConvertView() {
 
   if (results.length > 0) {
     return (
-      <div className="toolEmptyState">
-        <div className="toolHero">
-          <div className="success-icon-container">
-            <Check size={32} className="success-tick" />
-          </div>
-          <h2>Conversion Complete!</h2>
-          <p>Your {files.length > 1 ? 'files have' : 'file has'} been successfully converted.</p>
-          <div style={{ display: 'flex', gap: 12, justifyContent: 'center', marginTop: 32 }}>
-            <button className="secondary" onClick={() => setResults([])}>← Back to Editor</button>
-            <button className="secondary" onClick={() => { setTool('dashboard') }}>Back to Home</button>
+      <SuccessScreen 
+        title="Conversion Complete!"
+        description={`Your ${files.length > 1 ? 'files have' : 'file has'} been successfully converted.`}
+        actions={
+          <>
             <button className="secondary" onClick={() => { setResults([]) }}>Convert Another</button>
+            <button className="secondary" onClick={() => { setTool('dashboard') }}>Back to Home</button>
             <button className="primary" onClick={handleDownload}>
-              <Download size={18} style={{ marginRight: 8 }} /> 
-              {results.length > 1 ? 'Download ZIP' : 'Download File'}
+              <Download size={18} /> {results.length > 1 ? 'Download ZIP' : 'Download File'}
             </button>
-          </div>
-        </div>
-      </div>
+          </>
+        }
+      />
     )
   }
 
   if (!current) {
     return (
-      <div className="toolEmptyState">
-        <div className="toolHero">
-          <h2>Convert Formats</h2>
-          <p>Convert Word, Excel, PowerPoint and images to PDF or vice versa directly in your browser.</p>
-          <Upload />
-        </div>
-      </div>
+      <EmptyState 
+        title="Convert Formats"
+        description="Convert Word, Excel, PowerPoint and images to PDF or vice versa directly in your browser."
+      />
     )
   }
 
@@ -100,32 +102,26 @@ export function ConvertView() {
       <div className="workspace workspace-split-2">
         <Queue files={files} activeId={activeId} />
         <div className="workspace-scroll">
-          <div className="viewerTop" style={{ marginBottom: 40, borderBottom: '1px solid rgba(255,255,255,0.1)', paddingBottom: 20 }}>
+          <div className="viewerTop" style={{ marginBottom: 'var(--space-10)', borderBottom: '1px solid var(--border-subtle)', paddingBottom: 'var(--space-5)' }}>
             <div style={{ minWidth: 0 }}>
               <span className="eyebrow">{files.length > 1 ? 'ACTIVE DOCUMENT' : 'DOCUMENT'}</span>
               <h2 className="clamp-2">{current.name}</h2>
             </div>
-            <span className="pageCount">{files.length > 1 ? `+${files.length - 1} more` : `${(current.size / 1024 / 1024).toFixed(2)} MB`}</span>
+            <span className="pageCount">{files.length > 1 ? `+${files.length - 1} more` : formatBytes(current.size)}</span>
           </div>
           
-          <h3 style={{ marginBottom: 20 }}>Select Conversion Format</h3>
-        <div className="conversionGrid" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: 16 }}>
+          <h3>Select Conversion Format</h3>
+        <div className="conversion-grid">
           {CONVERSION_OPTIONS.map(opt => (
             <button
               key={opt.id}
               onClick={() => setSelectedType(opt.id)}
-              style={{
-                display: 'flex', alignItems: 'center', gap: 16, padding: '20px', 
-                background: selectedType === opt.id ? 'var(--bg-elevated)' : 'var(--bg-subtle)',
-                border: `1px solid ${selectedType === opt.id ? 'var(--accent-primary)' : 'var(--border-strong)'}`,
-                borderRadius: 'var(--radius)', textAlign: 'left',
-                boxShadow: selectedType === opt.id ? 'inset 4px 0 #6366f1' : 'none'
-              }}
+              className={`conversion-option ${selectedType === opt.id ? 'active' : ''}`}
             >
-              <div style={{ fontSize: 24 }}>{opt.icon}</div>
+              <div className="conversion-option-icon">{opt.icon}</div>
               <div>
-                <strong style={{ display: 'block', marginBottom: 4 }}>{opt.label}</strong>
-                <small style={{ color: 'var(--text-secondary)' }}>{opt.desc}</small>
+                <strong className="conversion-option-label">{opt.label}</strong>
+                <small className="conversion-option-desc">{opt.desc}</small>
               </div>
             </button>
           ))}
@@ -133,16 +129,16 @@ export function ConvertView() {
         </div>
       </div>
 
-      <footer className="toolFooter" style={{ justifyContent: 'center' }}>
-        <div className="footerActions" style={{ width: '100%', justifyContent: 'center' }}>
-          <button className="secondary" onClick={() => { reset(); setTool('dashboard') }}>Back to Home</button>
-          <button className="secondary" onClick={() => reset()}>Clear files</button>
-          <button className="primary" onClick={handleConvert} disabled={working}>
-            {working ? <LoaderCircle className="spin" /> : <ArrowRight />}
-            {working ? `Converting... ${Math.round(progress * 100)}%` : 'Convert Files'}
-          </button>
-        </div>
-      </footer>
+      <ToolFooter
+        onClear={reset}
+        onProcess={handleConvert}
+        isProcessing={working}
+        processLabel={working ? `Converting... ${Math.round(progress * 100)}%` : 'Convert Document'}
+        processIcon={<ArrowRight size={18} />}
+        processDisabled={!files.length}
+        progress={progress}
+        onCancel={() => abortControllerRef.current?.abort()}
+      />
     </div>
   )
 }

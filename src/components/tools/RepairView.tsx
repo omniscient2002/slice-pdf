@@ -1,42 +1,57 @@
 import { useRef, useState } from 'react'
 import JSZip from 'jszip'
-import { Download, FilePlus2, LoaderCircle, Wrench, X, Check } from 'lucide-react'
+import { Download, Wrench } from 'lucide-react'
 import { toast } from 'sonner'
 import { download } from '../../services/fileHelpers'
 import { repairPdf } from '../../services/pdfRepair'
 import { forgetPreview } from '../../PagePreview'
 import { usePdfStore } from '../../store'
-import { Upload } from '../Upload'
 import { Queue } from '../Queue'
+import { EmptyState } from '../common/EmptyState'
+import { SuccessScreen } from '../common/SuccessScreen'
+import { ToolFooter } from '../common/ToolFooter'
 
 export function RepairView() {
   const { files, activeId, results, setStatus, setResults, reset, setTool } = usePdfStore()
   const [working, setWorking] = useState(false)
-  const [resultsOpen, setResultsOpen] = useState(true)
+  const [progress, setProgress] = useState<number | undefined>(undefined)
+  const abortControllerRef = useRef<AbortController | null>(null)
+
 
   const current = files.find((file) => file.id === activeId)
-  const currentResults = current ? results.filter((result) => result.fileId === current.id) : []
+
 
   async function processAll() {
     if (!files.length) return toast.error('Add at least one PDF first.')
     setWorking(true)
     const output = []
     try {
+      let i = 0
+      abortControllerRef.current = new AbortController()
       for (const file of files) {
+        if (abortControllerRef.current.signal.aborted) throw new Error('Aborted')
         setStatus(file.id, 'processing')
-        const result = await repairPdf(file)
+        const result = await repairPdf(file, (p) => setProgress((i + p) / files.length), abortControllerRef.current.signal)
         output.push(...result)
         setStatus(file.id, 'done')
+        i++
       }
       setResults(output)
-      setResultsOpen(true)
+
     }
-    catch (err) {
-      console.error(err)
-      toast.error('One of the PDFs could not be repaired. It may be too corrupted.')
-      files.forEach((file) => setStatus(file.id, 'error'))
+    catch (e: any) {
+      if (e.message !== 'Aborted') {
+        toast.error('One of the PDFs could not be repaired. It may be too corrupted.')
+        files.forEach((file) => setStatus(file.id, 'error'))
+      } else {
+        toast.message('Repair cancelled.')
+      }
     }
-    finally { setWorking(false) }
+    finally { 
+      setWorking(false)
+      setProgress(undefined)
+      abortControllerRef.current = null
+    }
   }
 
   async function downloadAll() {
@@ -56,35 +71,31 @@ export function RepairView() {
 
   if (results.length > 0) {
     return (
-      <div className="toolEmptyState">
-        <div className="toolHero">
-          <div className="success-icon-container">
-            <Check size={32} className="success-tick" />
-          </div>
-          <h2>Repair Complete!</h2>
-          <p>Your PDFs have been successfully repaired.</p>
-          <div style={{ display: 'flex', gap: 12, justifyContent: 'center', marginTop: 32, flexWrap: 'wrap' }}>
+      <SuccessScreen 
+        title="Repair Complete!"
+        description="Your PDFs have been successfully repaired."
+        actions={
+          <>
             <button className="secondary" onClick={() => setResults([])}>← Back to Editor</button>
             <button className="secondary" onClick={() => { setTool('dashboard') }}>Back to Home</button>
             <button className="secondary" onClick={() => { setResults([]); startOver(); }}>Repair Another</button>
             <button className="primary" onClick={downloadAll}>
               <Download size={18} style={{ marginRight: 8 }} /> Download
             </button>
-          </div>
-        </div>
-      </div>
+          </>
+        }
+      />
     )
   }
 
-  if (!files.length) return (
-    <div className="toolEmptyState">
-      <div className="toolHero">
-        <h2>Repair PDF</h2>
-        <p>Repair broken, corrupted, or damaged PDFs by recovering data from them.</p>
-        <Upload />
-      </div>
-    </div>
-  )
+  if (!files.length) {
+    return (
+      <EmptyState 
+        title="Repair PDF"
+        description="Repair broken, corrupted, or damaged PDFs by recovering data from them."
+      />
+    )
+  }
 
   return (
     <div className="toolWorkspace">
@@ -92,27 +103,26 @@ export function RepairView() {
         <div style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
           <Queue files={files} activeId={activeId} />
         </div>
-        <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', width: '100%', padding: '40px', flexDirection: 'column' }}>
+        <div className="repair-container">
           {current && (
-            <div style={{ textAlign: 'center' }}>
-              <span className="eyebrow" style={{ display: 'block', marginBottom: 16 }}>SELECTED DOCUMENT</span>
-              <h2 className="clamp-2" style={{ maxWidth: 400, wordBreak: 'break-word', margin: '0 auto' }}>{current.name}</h2>
-              <p style={{ marginTop: 16, color: 'var(--text-secondary)' }}>Click Repair to recover data from this file.</p>
+            <div className="repair-info">
+              <span className="eyebrow">SELECTED DOCUMENT</span>
+              <h2 className="clamp-2">{current.name}</h2>
+              <p>Click Repair to recover data from this file.</p>
             </div>
           )}
         </div>
       </div>
-      <footer className="toolFooter" style={{ justifyContent: 'center' }}>
-        <Upload compact />
-        <div className="footerActions" style={{ width: '100%', justifyContent: 'center' }}>
-          <button className="secondary" onClick={() => { startOver(); setTool('dashboard') }}>Back to Home</button>
-          <button className="secondary" onClick={startOver}>Clear files</button>
-          <button className="primary" onClick={processAll} disabled={working}>
-            {working ? <LoaderCircle className="spin" /> : <Wrench />}
-            {working ? 'Repairing…' : 'Repair PDFs'}
-          </button>
-        </div>
-      </footer>
+      <ToolFooter 
+        onClear={() => setResults([])}
+        onProcess={processAll}
+        isProcessing={working}
+        processLabel={progress !== undefined ? `Repairing... ${Math.round(progress * 100)}%` : "Repair PDFs"}
+        processIcon={<Wrench size={18} />}
+        processDisabled={!files.length}
+        progress={progress}
+        onCancel={() => abortControllerRef.current?.abort()}
+      />
     </div>
   )
 }

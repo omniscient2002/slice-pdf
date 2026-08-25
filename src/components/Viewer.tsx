@@ -1,4 +1,4 @@
-import { useMemo, useState, useEffect, RefObject } from 'react'
+import { useMemo, useState, useEffect, useRef, RefObject } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Scissors } from 'lucide-react'
 import { PagePreview } from '../PagePreview'
@@ -10,9 +10,21 @@ const INITIAL_PAGES = 24
 export function Viewer({ current, mainRef }: { current: PdfFile | undefined, mainRef: RefObject<HTMLElement | null> }) {
   const { activeTool, points, togglePoint } = usePdfStore()
   const [shownPages, setShownPages] = useState(INITIAL_PAGES)
+  const sentinelRef = useRef<HTMLDivElement>(null)
   const currentPoints = current ? points[current.id] ?? [] : []
 
   useEffect(() => setShownPages(INITIAL_PAGES), [current?.id])
+
+  useEffect(() => {
+    if (!sentinelRef.current) return
+    const observer = new IntersectionObserver((entries) => {
+      if (entries[0].isIntersecting && current) {
+        setShownPages((count) => Math.min(count + INITIAL_PAGES, current.pages))
+      }
+    }, { rootMargin: '200px' })
+    observer.observe(sentinelRef.current)
+    return () => observer.disconnect()
+  }, [current?.pages, current])
 
   if (!current) return <section className="viewer" ref={mainRef} />
 
@@ -32,11 +44,10 @@ export function Viewer({ current, mainRef }: { current: PdfFile | undefined, mai
           <Scissors /> click the space below the page to place a cut
         </div>
       )}
-      <motion.div layout className="pageGrid">
+      <motion.div className="pageGrid">
         <AnimatePresence>
           {pages.map((page) => (
             <motion.div 
-              layout 
               initial={{ opacity: 0, y: 20 }} 
               animate={{ opacity: 1, y: 0 }} 
               transition={{ duration: 0.3, type: "spring", bounce: 0.2 }}
@@ -62,9 +73,7 @@ export function Viewer({ current, mainRef }: { current: PdfFile | undefined, mai
         </AnimatePresence>
       </motion.div>
       {shownPages < current.pages && (
-        <button className="loadMore" onClick={() => setShownPages((count) => Math.min(count + INITIAL_PAGES, current.pages))}>
-          Show next {Math.min(INITIAL_PAGES, current.pages - shownPages)} pages
-        </button>
+        <div ref={sentinelRef} style={{ height: 20, width: '100%' }} />
       )}
     </section>
   )

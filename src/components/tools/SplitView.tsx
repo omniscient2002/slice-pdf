@@ -1,43 +1,57 @@
 import { useRef, useState } from 'react'
 import JSZip from 'jszip'
-import { Download, FilePlus2, LoaderCircle, Scissors, X, Check } from 'lucide-react'
+import { Download, Scissors } from 'lucide-react'
 import { toast } from 'sonner'
 import { download } from '../../services/fileHelpers'
 import { splitPdf } from '../../services/pdfCore'
 import { forgetPreview } from '../../PagePreview'
 import { usePdfStore } from '../../store'
-import { Upload } from '../Upload'
 import { Queue } from '../Queue'
+import { EmptyState } from '../common/EmptyState'
+import { SuccessScreen } from '../common/SuccessScreen'
+import { ToolFooter } from '../common/ToolFooter'
 import { Viewer } from '../Viewer'
 import { Editor } from '../Editor'
 
 export function SplitView() {
   const { files, activeId, points, results, setStatus, setResults, reset, setTool } = usePdfStore()
   const [working, setWorking] = useState(false)
-  const [resultsOpen, setResultsOpen] = useState(true)
+  const [progress, setProgress] = useState<number | undefined>(undefined)
+  const abortControllerRef = useRef<AbortController | null>(null)
+
   const mainRef = useRef<HTMLElement>(null)
 
   const current = files.find((file) => file.id === activeId)
-  const currentResults = current ? results.filter((result) => result.fileId === current.id) : []
+
 
   async function processAll() {
     if (!files.length) return toast.error('Add at least one PDF first.')
     setWorking(true)
     const output = []
     try {
+      let i = 0
+      abortControllerRef.current = new AbortController()
       for (const file of files) {
+        if (abortControllerRef.current.signal.aborted) throw new Error('Aborted')
         setStatus(file.id, 'processing')
-        output.push(...await splitPdf(file, points[file.id] ?? []))
+        output.push(...await splitPdf(file, points[file.id] ?? [], (p) => setProgress((i + p) / files.length), abortControllerRef.current.signal))
         setStatus(file.id, 'done')
+        i++
       }
       setResults(output)
-      setResultsOpen(true)
+
+    } catch (e: any) {
+      if (e.message !== 'Aborted') {
+        toast.error('One of the PDFs could not be split.', { action: { label: 'Try Again', onClick: processAll } })
+        files.forEach((file) => setStatus(file.id, 'error'))
+      } else {
+        toast.message('Split cancelled.')
+      }
+    } finally { 
+      setWorking(false)
+      setProgress(undefined)
+      abortControllerRef.current = null
     }
-    catch {
-      toast.error('One of the PDFs could not be split.')
-      files.forEach((file) => setStatus(file.id, 'error'))
-    }
-    finally { setWorking(false) }
   }
 
   async function downloadAll() {
@@ -54,35 +68,31 @@ export function SplitView() {
 
   if (results.length > 0) {
     return (
-      <div className="toolEmptyState">
-        <div className="toolHero">
-          <div className="success-icon-container">
-            <Check size={32} className="success-tick" />
-          </div>
-          <h2>Split Complete!</h2>
-          <p>Your PDFs have been successfully split into {results.length} files.</p>
-          <div style={{ display: 'flex', gap: 12, justifyContent: 'center', marginTop: 32, flexWrap: 'wrap' }}>
+      <SuccessScreen 
+        title="Split Complete!"
+        description={`Your PDFs have been successfully split into ${results.length} files.`}
+        actions={
+          <>
             <button className="secondary" onClick={() => setResults([])}>← Back to Editor</button>
             <button className="secondary" onClick={() => { setTool('dashboard') }}>Back to Home</button>
             <button className="secondary" onClick={() => { setResults([]); startOver(); }}>Split Another</button>
             <button className="primary" onClick={downloadAll}>
               <Download size={18} style={{ marginRight: 8 }} /> Download ZIP
             </button>
-          </div>
-        </div>
-      </div>
+          </>
+        }
+      />
     )
   }
 
-  if (!files.length) return (
-    <div className="toolEmptyState">
-      <div className="toolHero">
-        <h2>Split PDF</h2>
-        <p>Separate one page or a whole set for easy conversion into independent PDF files.</p>
-        <Upload />
-      </div>
-    </div>
-  )
+  if (!files.length) {
+    return (
+      <EmptyState 
+        title="Split PDF"
+        description="Separate one page or a whole set for easy conversion into independent PDF files."
+      />
+    )
+  }
 
   return (
     <div className="toolWorkspace workspace-split-container">
@@ -95,16 +105,17 @@ export function SplitView() {
           <Editor current={current} />
         </div>
       </div>
-      <footer className="toolFooter" style={{ justifyContent: 'center' }}>
-        <div className="footerActions" style={{ width: '100%', justifyContent: 'center' }}>
-          <button className="secondary" onClick={() => { startOver(); setTool('dashboard') }}>Back to Home</button>
-          <button className="secondary" onClick={startOver}>Clear files</button>
-          <button className="primary" onClick={processAll} disabled={working}>
-            {working ? <LoaderCircle className="spin" /> : <Scissors />}
-            {working ? 'Splitting…' : 'Split all PDFs'}
-          </button>
-        </div>
-      </footer>
+      <ToolFooter 
+        onClear={() => setResults([])}
+        onProcess={processAll}
+        isProcessing={working}
+        processLabel={progress !== undefined ? `Splitting... ${Math.round(progress * 100)}%` : "Split all PDFs"}
+        processIcon={<Scissors size={18} />}
+        processDisabled={!files.length}
+        progress={progress}
+        showUpload={false}
+        onCancel={() => abortControllerRef.current?.abort()}
+      />
     </div>
   )
 }

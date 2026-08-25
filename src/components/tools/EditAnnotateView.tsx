@@ -1,33 +1,103 @@
-import { useState, useRef } from 'react'
-import { Download, Type, Square, Circle, PenTool, Highlighter, LoaderCircle, Check, X } from 'lucide-react'
+import { useState, useRef, useEffect, useCallback } from 'react'
+import { Download, Type, Square, Circle, PenTool, Highlighter, Check, X, Undo2, Redo2 } from 'lucide-react'
 import { toast } from 'sonner'
 import { applyAnnotations } from '../../services/pdfEdit'
 import { download, readPdf } from '../../services/fileHelpers'
 import { usePdfStore } from '../../store'
-import { Upload } from '../Upload'
+import { EmptyState } from '../common/EmptyState'
+import { SuccessScreen } from '../common/SuccessScreen'
+import { ToolFooter } from '../common/ToolFooter'
 import { Queue } from '../Queue'
 import { PagePreview } from '../../PagePreview'
-import type { AnnotationItem } from '../../types'
+import type { ProcessedOutput, AnnotationItem } from '../../types'
+import { PDFDocument } from 'pdf-lib'
 
 type ToolMode = 'none' | 'text' | 'rect' | 'circle' | 'highlight' | 'draw'
 
 export function EditAnnotateView() {
   const { files, activeId, reset, setTool, updateFile } = usePdfStore()
   const [working, setWorking] = useState(false)
-  const [result, setResult] = useState<any>(null)
+  const [result, setResult] = useState<ProcessedOutput | null>(null)
   
   const current = files.find((file) => file.id === activeId)
   
   const [currentPage, setCurrentPage] = useState(1)
   const [mode, setMode] = useState<ToolMode>('none')
   const [annotations, setAnnotations] = useState<AnnotationItem[]>([])
-  const [color, setColor] = useState('var(--danger)')
   
+  const [history, setHistory] = useState<AnnotationItem[][]>([])
+  const [historyIndex, setHistoryIndex] = useState(-1)
+  
+  const annotationsEqual = (a: AnnotationItem[], b: AnnotationItem[]) => {
+    if (a.length !== b.length) return false
+    return a.every((ann, i) => ann.id === b[i].id)
+  }
+
+  const setAnnotationsWithHistory = useCallback((action: AnnotationItem[] | ((prev: AnnotationItem[]) => AnnotationItem[])) => {
+    setAnnotations(prev => {
+      const next = typeof action === 'function' ? action(prev) : action
+      if (annotationsEqual(prev, next)) return prev
+
+      setHistory(h => [...h.slice(0, historyIndex + 1), prev])
+      setHistoryIndex(i => i + 1)
+      return next
+    })
+  }, [historyIndex])
+
+  const handleUndo = useCallback(() => {
+    if (historyIndex >= 0) {
+      setAnnotations(history[historyIndex])
+      setHistoryIndex(i => i - 1)
+    }
+  }, [history, historyIndex])
+
+  const handleRedo = useCallback(() => {
+    if (historyIndex < history.length - 1) {
+      const nextIndex = historyIndex + 1
+      setAnnotations(history[nextIndex])
+      setHistoryIndex(nextIndex)
+    }
+  }, [history, historyIndex])
+  
+  const [color, setColor] = useState('#ef4444')
+  const [pageSize, setPageSize] = useState<{width: number, height: number} | null>(null)
+
+  // Load PDF page size so annotations can be scaled from CSS pixels to PDF points
+  useEffect(() => {
+    if (!current) return
+    const file = current.file
+    let cancelled = false
+    async function loadSize() {
+      try {
+        const pdf = await PDFDocument.load(await file.arrayBuffer())
+        if (cancelled) return
+        const page = pdf.getPages()[currentPage - 1]
+        if (!page) return
+        setPageSize(page.getSize())
+      } catch (e) {
+        console.error('Failed to load page size', e)
+      }
+    }
+    loadSize()
+    return () => { cancelled = true }
+  }, [current, currentPage])
+
+  const getScale = useCallback(() => {
+    if (!pageSize || !overlayRef.current) return 1
+    const overlayWidth = overlayRef.current.clientWidth
+    if (!overlayWidth) return 1
+    return pageSize.width / overlayWidth
+  }, [pageSize])
+
   // Interactive overlay state
   const overlayRef = useRef<HTMLDivElement>(null)
   const [isDrawing, setIsDrawing] = useState(false)
   const [currentDraw, setCurrentDraw] = useState<{x: number, y: number, w: number, h: number} | null>(null)
   const [currentPath, setCurrentPath] = useState<{x: number, y: number}[]>([])
+  const [textInput, setTextInput] = useState<{x: number, y: number} | null>(null)
+
+  const processAnnotationsRef = useRef(processAnnotations)
+  processAnnotationsRef.current = processAnnotations
 
   const handlePointerDown = (e: React.PointerEvent) => {
     if (mode === 'none') return
@@ -35,22 +105,13 @@ export function EditAnnotateView() {
     if (!rect) return
     const x = e.clientX - rect.left
     const y = e.clientY - rect.top
-    
+
+    // Capture pointer so strokes continue even if the pointer leaves the overlay
+    ;(e.target as HTMLElement).setPointerCapture?.(e.pointerId)
+
     if (mode === 'text') {
-      const text = window.prompt('Enter text:')
-      if (text) {
-        setAnnotations(prev => [...prev, {
-          id: crypto.randomUUID(),
-          pageIndex: currentPage,
-          type: 'text',
-          x,
-          y: y - 16, // Adjust roughly for baseline
-          content: text,
-          color,
-          height: 16 // font size
-        }])
-      }
-      setMode('none')
+      if (textInput) return // Already typing
+      setTextInput({ x, y: y - 16 })
     } else if (mode === 'draw' || mode === 'highlight') {
       setIsDrawing(true)
       setCurrentPath([{x, y}])
@@ -79,26 +140,31 @@ export function EditAnnotateView() {
     }
   }
 
-  const handlePointerUp = () => {
+  const handlePointerUp = (e?: React.PointerEvent) => {
     if (!isDrawing) return
     setIsDrawing(false)
-    
+    if (e) {
+      ;(e.target as HTMLElement).releasePointerCapture?.(e.pointerId)
+    }
+
+    const scale = getScale()
     if (mode === 'draw' || mode === 'highlight') {
       if (currentPath.length > 2) {
         const pathData = 'M ' + currentPath.map(p => `${p.x} ${p.y}`).join(' L ')
-        setAnnotations(prev => [...prev, {
+        setAnnotationsWithHistory(prev => [...prev, {
           id: crypto.randomUUID(),
           pageIndex: currentPage,
           type: mode,
           x: 0, y: 0, width: 0, height: 0,
           content: pathData,
-          color
+          color,
+          scale
         }])
       }
       setCurrentPath([])
     } else if (currentDraw) {
       if (currentDraw.w > 5 && currentDraw.h > 5) {
-        setAnnotations(prev => [...prev, {
+        setAnnotationsWithHistory(prev => [...prev, {
           id: crypto.randomUUID(),
           pageIndex: currentPage,
           type: mode as any,
@@ -106,11 +172,30 @@ export function EditAnnotateView() {
           y: currentDraw.y,
           width: currentDraw.w,
           height: currentDraw.h,
-          color
+          color,
+          scale
         }])
       }
       setCurrentDraw(null)
     }
+    // Keep the selected tool active so multiple strokes can be drawn without re-tapping
+  }
+
+  const handleTextComplete = (text: string) => {
+    if (textInput && text.trim()) {
+      setAnnotationsWithHistory(prev => [...prev, {
+        id: crypto.randomUUID(),
+        pageIndex: currentPage,
+        type: 'text',
+        x: textInput.x,
+        y: textInput.y,
+        content: text.trim(),
+        color,
+        height: 16,
+        scale: getScale()
+      }])
+    }
+    setTextInput(null)
     setMode('none')
   }
 
@@ -138,37 +223,65 @@ export function EditAnnotateView() {
     }
   }
 
+  // Keyboard Shortcuts
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      // Ctrl+Z or Cmd+Z for undo; Ctrl+Shift+Z / Ctrl+Y for redo
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
+        e.preventDefault()
+        if (e.shiftKey) {
+          handleRedo()
+        } else {
+          handleUndo()
+        }
+      }
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') {
+        e.preventDefault()
+        handleRedo()
+      }
+      // Ctrl+S or Cmd+S for download
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+        e.preventDefault()
+        if (result) {
+          download(result.name, result.bytes, result.type)
+        } else {
+          processAnnotationsRef.current()
+        }
+      }
+      // Escape for dashboard
+      if (e.key === 'Escape' && !textInput) {
+        e.preventDefault()
+        setTool('dashboard')
+      }
+    }
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [handleUndo, handleRedo, result, setTool, textInput])
+
   if (result) {
     return (
-      <div className="toolEmptyState">
-        <div className="toolHero">
-          <div className="success-icon-container">
-            <Check size={32} className="success-tick" />
-          </div>
-          <h2>Document Ready!</h2>
-          <p>Your annotations have been flattened into the PDF.</p>
-          <div style={{ display: 'flex', gap: 12, justifyContent: 'center', marginTop: 32 }}>
-            <button className="secondary" onClick={() => setResult(null)}>← Back to Editor</button>
+      <SuccessScreen 
+        title="Document Ready!"
+        description="Your annotations have been flattened into the PDF."
+        actions={
+          <>
+            <button className="secondary" onClick={() => setResult(null)}>Annotate Another</button>
             <button className="secondary" onClick={() => { setTool('dashboard') }}>Back to Home</button>
-            <button className="secondary" onClick={() => { setResult(null); setAnnotations([]) }}>Annotate Another</button>
             <button className="primary" onClick={() => download(result.name, result.bytes, result.type)}>
-              <Download size={18} style={{ marginRight: 8 }} /> Download PDF
+              <Download size={18} /> Download PDF
             </button>
-          </div>
-        </div>
-      </div>
+          </>
+        }
+      />
     )
   }
 
   if (!current) {
     return (
-      <div className="toolEmptyState">
-        <div className="toolHero">
-          <h2>Edit & Annotate</h2>
-          <p>Add text, shapes, highlights, and draw directly on your PDF.</p>
-          <Upload />
-        </div>
-      </div>
+      <EmptyState 
+        title="Edit & Annotate"
+        description="Add text, shapes, highlights, and draw directly on your PDF."
+      />
     )
   }
 
@@ -181,81 +294,108 @@ export function EditAnnotateView() {
         <Queue files={files} activeId={activeId} />
         
         {/* Toolbar */}
-        <div style={{ background: 'var(--bg-surface)', borderRight: '1px solid rgba(255,255,255,0.05)', padding: 20 }}>
-          <h3 style={{ margin: '0 0 16px 0', fontSize: 14 }}>Tools</h3>
-          
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-            <button 
-              className={`toolOption ${mode === 'text' ? 'active' : ''}`}
-              onClick={() => setMode(mode === 'text' ? 'none' : 'text')}
-            >
-              <Type size={16} /> Add Text
-            </button>
-            <button 
-              className={`toolOption ${mode === 'rect' ? 'active' : ''}`}
-              onClick={() => setMode(mode === 'rect' ? 'none' : 'rect')}
-            >
-              <Square size={16} /> Draw Rectangle
-            </button>
-            <button 
-              className={`toolOption ${mode === 'circle' ? 'active' : ''}`}
-              onClick={() => setMode(mode === 'circle' ? 'none' : 'circle')}
-            >
-              <Circle size={16} /> Draw Circle
-            </button>
-            <button 
-              className={`toolOption ${mode === 'highlight' ? 'active' : ''}`}
-              onClick={() => setMode(mode === 'highlight' ? 'none' : 'highlight')}
-            >
-              <Highlighter size={16} /> Highlight
-            </button>
-            <button 
-              className={`toolOption ${mode === 'draw' ? 'active' : ''}`}
-              onClick={() => setMode(mode === 'draw' ? 'none' : 'draw')}
-            >
-              <PenTool size={16} /> Draw
-            </button>
+        <div className="edit-toolbar">
+          <div className="edit-toolbar-section">
+            <h3 className="edit-toolbar-title">Tools</h3>
+            <div className="edit-tool-list">
+              <button 
+                className={`toolOption ${mode === 'text' ? 'active' : ''}`}
+                onClick={() => setMode(mode === 'text' ? 'none' : 'text')}
+              >
+                <Type size={16} /> Add Text
+              </button>
+              <button 
+                className={`toolOption ${mode === 'rect' ? 'active' : ''}`}
+                onClick={() => setMode(mode === 'rect' ? 'none' : 'rect')}
+              >
+                <Square size={16} /> Draw Rectangle
+              </button>
+              <button 
+                className={`toolOption ${mode === 'circle' ? 'active' : ''}`}
+                onClick={() => setMode(mode === 'circle' ? 'none' : 'circle')}
+              >
+                <Circle size={16} /> Draw Circle
+              </button>
+              <button 
+                className={`toolOption ${mode === 'highlight' ? 'active' : ''}`}
+                onClick={() => setMode(mode === 'highlight' ? 'none' : 'highlight')}
+              >
+                <Highlighter size={16} /> Highlight
+              </button>
+              <button 
+                className={`toolOption ${mode === 'draw' ? 'active' : ''}`}
+                onClick={() => setMode(mode === 'draw' ? 'none' : 'draw')}
+              >
+                <PenTool size={16} /> Draw
+              </button>
+            </div>
           </div>
 
-          <h3 style={{ margin: '24px 0 16px 0', fontSize: 14 }}>Color</h3>
-          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-            {['var(--danger)', '#3b82f6', 'var(--success)', 'var(--warning)', '#000000', 'var(--white)'].map(c => (
-              <button 
-                key={c}
-                onClick={() => setColor(c)}
-                style={{ 
-                  width: 24, height: 24, borderRadius: '50%', background: c, 
-                  border: color === c ? '2px solid white' : '1px solid rgba(255,255,255,0.2)',
-                  padding: 0
-                }}
-              />
-            ))}
+          <div className="edit-toolbar-section">
+            <h3 className="edit-toolbar-title">Color</h3>
+            <div className="color-picker">
+              {['#ef4444', '#3b82f6', '#22c55e', '#f59e0b', '#000000', '#ffffff'].map(c => (
+                <button 
+                  key={c}
+                  onClick={() => setColor(c)}
+                  className="color-swatch"
+                  style={{ 
+                    background: c, 
+                    border: color === c ? '2px solid var(--text-primary)' : '1px solid var(--border-subtle)',
+                  }}
+                  aria-label={`Select color ${c}`}
+                />
+              ))}
+            </div>
           </div>
           
-          <h3 style={{ margin: '24px 0 16px 0', fontSize: 14 }}>Annotations ({annotations.length})</h3>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-            {annotations.map(ann => (
-              <div key={ann.id} style={{ display: 'flex', justifyContent: 'space-between', background: 'var(--border-subtle)', padding: '6px 10px', borderRadius: 'var(--radius)', fontSize: 12 }}>
-                <span>{ann.type} (Pg {ann.pageIndex})</span>
-                <button onClick={() => setAnnotations(prev => prev.filter(a => a.id !== ann.id))} style={{ color: 'var(--danger)', padding: 0, background: 'transparent' }}><X size={14} /></button>
+          <div className="edit-toolbar-section">
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 'var(--space-2)' }}>
+              <h3 className="edit-toolbar-title" style={{ margin: 0 }}>Annotations ({annotations.length})</h3>
+              <div style={{ display: 'flex', gap: 'var(--space-1)' }}>
+                <button
+                  className="iconButton"
+                  onClick={handleUndo}
+                  disabled={historyIndex < 0}
+                  aria-label="Undo last annotation"
+                  title="Undo (Ctrl+Z)"
+                >
+                  <Undo2 size={16} />
+                </button>
+                <button
+                  className="iconButton"
+                  onClick={handleRedo}
+                  disabled={historyIndex >= history.length - 1}
+                  aria-label="Redo last annotation"
+                  title="Redo (Ctrl+Shift+Z)"
+                >
+                  <Redo2 size={16} />
+                </button>
               </div>
-            ))}
+            </div>
+            <div className="annotation-list">
+              {annotations.map(ann => (
+                <div key={ann.id} className="annotation-item">
+                  <span>{ann.type} (Pg {ann.pageIndex})</span>
+                  <button className="annotation-remove" onClick={() => setAnnotationsWithHistory(prev => prev.filter(a => a.id !== ann.id))} aria-label="Delete annotation"><X size={16} /></button>
+                </div>
+              ))}
+            </div>
           </div>
         </div>
 
         {/* Canvas Area */}
-        <div style={{ display: 'flex', flexDirection: 'column', background: 'var(--bg-base)', overflow: 'hidden' }}>
-          
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '12px 24px', background: 'var(--bg-glass)', borderBottom: '1px solid rgba(255,255,255,0.05)' }}>
-            <span className="eyebrow clamp-1" style={{ minWidth: 0, flex: 1, paddingRight: 16 }}>{current.name}</span>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
+        <div className="edit-canvas-area">
+          <div className="edit-canvas-header">
+            <span className="eyebrow clamp-1" style={{ flex: 1 }}>{current.name}</span>
+            <div className="edit-canvas-nav">
               <button disabled={currentPage <= 1} onClick={() => setCurrentPage(p => p - 1)} className="secondary" style={{ padding: '4px 12px' }}>Prev</button>
               <span>Page {currentPage} of {current.pages}</span>
               <button disabled={currentPage >= current.pages} onClick={() => setCurrentPage(p => p + 1)} className="secondary" style={{ padding: '4px 12px' }}>Next</button>
             </div>
           </div>
 
-          <div style={{ flex: 1, padding: 40, overflowY: 'auto', display: 'grid', placeItems: 'center' }}>
+          <div className="edit-canvas-container">
             <div 
               style={{ 
                 position: 'relative', 
@@ -268,7 +408,7 @@ export function EditAnnotateView() {
               </div>
               
               {/* Interactive Overlay */}
-              <div 
+              <div
                 ref={overlayRef}
                 onPointerDown={handlePointerDown}
                 onPointerMove={handlePointerMove}
@@ -299,7 +439,7 @@ export function EditAnnotateView() {
                       width: ann.width, height: ann.height,
                       background: ann.type === 'rect' || ann.type === 'circle' ? ann.color : 'transparent',
                       border: (ann.type === 'rect' || ann.type === 'circle') ? `2px solid ${ann.color}` : 'none',
-                      borderRadius: ann.type === 'circle' ? '50%' : 0,
+                      borderRadius: ann.type === 'circle' ? 'var(--radius-full)' : 0,
                       color: ann.color,
                       fontSize: ann.height,
                       pointerEvents: 'none'
@@ -323,6 +463,34 @@ export function EditAnnotateView() {
                   </svg>
                 )}
                 
+                {/* Inline Text Input */}
+                {textInput && (
+                  <input
+                    type="text"
+                    autoFocus
+                    onBlur={(e) => handleTextComplete(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') {
+                        handleTextComplete(e.currentTarget.value)
+                      } else if (e.key === 'Escape') {
+                        setTextInput(null)
+                        setMode('none')
+                      }
+                    }}
+                    style={{
+                      position: 'absolute',
+                      left: textInput.x,
+                      top: textInput.y,
+                      color: color,
+                      fontSize: '16px',
+                      background: 'transparent',
+                      border: `1px dashed ${color}`,
+                      outline: 'none',
+                      minWidth: '200px'
+                    }}
+                  />
+                )}
+                
                 {/* Current Draw Preview */}
                 {isDrawing && currentDraw && mode !== 'text' && mode !== 'draw' && mode !== 'highlight' && (
                   <div style={{
@@ -331,7 +499,7 @@ export function EditAnnotateView() {
                     width: currentDraw.w, height: currentDraw.h,
                     background: 'transparent',
                     border: `2px solid ${color}`,
-                    borderRadius: mode === 'circle' ? '50%' : 0,
+                    borderRadius: mode === 'circle' ? 'var(--radius-full)' : 0,
                     pointerEvents: 'none'
                   }} />
                 )}
@@ -342,14 +510,19 @@ export function EditAnnotateView() {
         </div>
       </div>
 
-      <footer className="toolFooter" style={{ justifyContent: 'center' }}>
-        <div className="footerActions" style={{ width: '100%', justifyContent: 'center' }}>
-          <button className="primary" onClick={processAnnotations} disabled={working || annotations.length === 0}>
-            {working ? <LoaderCircle className="spin" /> : <Check />}
-            {working ? 'Flattening...' : 'Apply to File'}
-          </button>
-        </div>
-      </footer>
+      <ToolFooter
+        onClear={() => {
+          reset();
+          setAnnotations([]);
+          setHistory([]);
+          setHistoryIndex(-1);
+        }}
+        onProcess={processAnnotations}
+        isProcessing={working}
+        processLabel="Apply to File"
+        processIcon={<Check size={18} />}
+        processDisabled={annotations.length === 0}
+      />
     </div>
   )
 }

@@ -6,6 +6,19 @@ dist/
 .env.*
 !.env.example
 
+# Android local configuration
+android/local.properties
+
 # Android Keystores
 *.keystore
 *.jks
+keystore.properties
+
+# IDE
+.idea/
+
+# Test artifacts
+test-results/
+playwright-report/
+playwright/.cache/
+e2e/sample.pdf

@@ -1,74 +1,117 @@
 import { useRef, useState } from 'react'
 import JSZip from 'jszip'
-import { Download, LoaderCircle, Minimize2, Check } from 'lucide-react'
+import { Download, Minimize2, FileText, ArrowRight, Shield, Zap, Flame } from 'lucide-react'
 import { toast } from 'sonner'
-import { download } from '../../services/fileHelpers'
+import { download, formatBytes } from '../../services/fileHelpers'
 import { compressPdf, CompressionLevel } from '../../services/pdfCompression'
 import { forgetPreview } from '../../PagePreview'
 import { usePdfStore } from '../../store'
-import { Upload } from '../Upload'
 import { Queue } from '../Queue'
+import { EmptyState } from '../common/EmptyState'
+import { SuccessScreen } from '../common/SuccessScreen'
+import { ToolFooter } from '../common/ToolFooter'
 import type { PdfFile } from '../../types'
 
-function CompressOptions({ 
-  current, 
-  level, 
-  setLevel 
-}: { 
-  current: PdfFile | undefined, 
-  level: CompressionLevel, 
-  setLevel: (l: CompressionLevel) => void 
+const LEVEL_META: Record<CompressionLevel, { title: string; desc: string; icon: React.ReactNode; ratio: number; badge: string; color: string }> = {
+  low: {
+    title: 'Low Compression',
+    desc: 'Highest quality, minimal size reduction. Lossless cleanup.',
+    icon: <Shield size={18} />,
+    ratio: 0.8,
+    badge: '-20%',
+    color: 'var(--color-success, #22c55e)'
+  },
+  medium: {
+    title: 'Medium Compression',
+    desc: 'Good quality with noticeable size reduction. Rasterized at 1.5x.',
+    icon: <Zap size={18} />,
+    ratio: 0.5,
+    badge: '-50%',
+    color: 'var(--color-accent, #f43f5e)'
+  },
+  high: {
+    title: 'High Compression',
+    desc: 'Lower quality, maximum size reduction. Rasterized at 1.0x.',
+    icon: <Flame size={18} />,
+    ratio: 0.25,
+    badge: '-75%',
+    color: 'var(--color-danger, #ef4444)'
+  }
+}
+
+function CompressOptions({
+  current,
+  level,
+  setLevel
+}: {
+  current: PdfFile | undefined,
+  level: CompressionLevel,
+  setLevel: (l: CompressionLevel) => void
 }) {
   if (!current) return null
 
+  const estimate = Math.round(current.size * LEVEL_META[level].ratio)
+  const savings = Math.round((1 - LEVEL_META[level].ratio) * 100)
+
   return (
-    <aside>
+    <aside className="compress-aside">
       <div className="panelHeading">
         <span>COMPRESSION LEVEL</span>
       </div>
-      
-      <div style={{ padding: '24px', display: 'flex', flexDirection: 'column', gap: '16px' }}>
-        {[
-          { id: 'low' as const, title: 'Low Compression', desc: 'Highest quality, minimal size reduction. (Lossless cleanup)' },
-          { id: 'medium' as const, title: 'Medium Compression', desc: 'Good quality, noticeable size reduction. (Rasterized at 1.5x)' },
-          { id: 'high' as const, title: 'High Compression', desc: 'Lower quality, maximum size reduction. (Rasterized at 1.0x)' }
-        ].map(opt => (
-          <label 
-            key={opt.id}
-            style={{ 
-              display: 'flex', gap: '16px', cursor: 'pointer', alignItems: 'center',
-              padding: '16px', borderRadius: 'var(--radius)',
-              background: level === opt.id ? 'var(--bg-elevated)' : 'transparent',
-              border: level === opt.id ? '2px solid var(--color-accent)' : '2px solid var(--border-color)',
-              boxShadow: level === opt.id ? '0 4px 16px rgba(0,0,0,0.2)' : 'none',
-              transform: level === opt.id ? 'scale(1.02)' : 'scale(1)',
-              transition: 'all 0.2s cubic-bezier(0.16, 1, 0.3, 1)'
-            }}
-          >
-            <div style={{
-              width: 20, height: 20, borderRadius: '50%', flexShrink: 0,
-              border: level === opt.id ? '6px solid var(--color-accent)' : '2px solid var(--text-muted)',
-              background: 'transparent'
-            }} />
-            <div style={{ flex: 1 }}>
-              <div style={{ fontWeight: 600, color: level === opt.id ? 'var(--text-primary)' : 'var(--text-secondary)' }}>{opt.title}</div>
-              <div style={{ fontSize: '0.85em', color: 'var(--text-secondary)', marginTop: 4, lineHeight: 1.4 }}>{opt.desc}</div>
-            </div>
-            <input 
-              type="radio" 
-              name="compression" 
-              checked={level === opt.id} 
-              onChange={() => setLevel(opt.id)} 
-              style={{ display: 'none' }}
-            />
-          </label>
-        ))}
+
+      <div className="compression-options">
+        {(Object.keys(LEVEL_META) as CompressionLevel[]).map(opt => {
+          const meta = LEVEL_META[opt]
+          const active = level === opt
+          return (
+            <label
+              key={opt}
+              className={`compression-option ${active ? 'active' : ''}`}
+            >
+              <div className="compression-radio">{active && <span />}</div>
+              <div className="compression-icon" style={{ color: active ? meta.color : 'var(--text-secondary)' }}>
+                {meta.icon}
+              </div>
+              <div className="compression-body">
+                <div className="compression-title-row">
+                  <div className="compression-title">{meta.title}</div>
+                  <span className="compression-badge" style={{ background: active ? meta.color : 'var(--bg-elevated)', color: active ? '#fff' : 'var(--text-secondary)' }}>
+                    {meta.badge}
+                  </span>
+                </div>
+                <div className="compression-desc">{meta.desc}</div>
+              </div>
+              <input
+                type="radio"
+                name="compression"
+                checked={active}
+                onChange={() => setLevel(opt)}
+                style={{ display: 'none' }}
+              />
+            </label>
+          )
+        })}
       </div>
 
-      <div className="preview">
+      <div className="preview compress-preview">
         <span>OUTPUT PREVIEW</span>
-        <div>
-          {current.name.replace(/\.pdf$/i, '')}_compressed.pdf
+        <div className="preview-card">
+          <div className="preview-icon">
+            <FileText size={28} strokeWidth={1.5} />
+          </div>
+          <div className="preview-body">
+            <div className="preview-name">
+              {current.name.replace(/\.pdf$/i, '')}_compressed.pdf
+            </div>
+            <div className="preview-sizes">
+              <span className="preview-original">{formatBytes(current.size)}</span>
+              <ArrowRight size={14} className="preview-arrow" />
+              <span className="preview-estimate">~{formatBytes(estimate)}</span>
+            </div>
+          </div>
+          <div className="preview-savings" style={{ background: LEVEL_META[level].color }}>
+            -{savings}%
+          </div>
         </div>
       </div>
     </aside>
@@ -78,34 +121,55 @@ function CompressOptions({
 export function CompressView() {
   const { files, activeId, results, setStatus, setResults, reset, setTool } = usePdfStore()
   const [working, setWorking] = useState(false)
-  const [resultsOpen, setResultsOpen] = useState(true)
+  const [progress, setProgress] = useState<number | undefined>(undefined)
+  const abortControllerRef = useRef<AbortController | null>(null)
+
   const [level, setLevel] = useState<CompressionLevel>('medium')
-  const mainRef = useRef<HTMLElement>(null)
+  const [noImprovement, setNoImprovement] = useState(false)
 
   const current = files.find((file) => file.id === activeId)
-  const currentResults = current ? results.filter((result) => result.fileId === current.id) : []
+
 
   async function processAll() {
     if (!files.length) return toast.error('Add at least one PDF first.')
     setWorking(true)
     const output = []
-    try {
-      for (const file of files) {
+    let i = 0
+    let failed = 0
+    abortControllerRef.current = new AbortController()
+    for (const file of files) {
+      if (abortControllerRef.current.signal.aborted) break
+      try {
         setStatus(file.id, 'processing')
         // Only one result per file for compression
-        const result = await compressPdf(file, level)
+        const result = await compressPdf(file, level, (p) => setProgress((i + p) / files.length), abortControllerRef.current.signal)
         output.push(...result)
         setStatus(file.id, 'done')
+      } catch (err: any) {
+        if (err.message === 'Aborted') break
+        failed++
+        console.error('Compression failed for', file.name, err)
+        setStatus(file.id, 'error')
+        toast.error(`Could not compress ${file.name}.`)
       }
+      i++
+    }
+
+    if (abortControllerRef.current.signal.aborted) {
+      toast.message('Compression cancelled.')
+    } else if (output.length > 0) {
+      setNoImprovement(output.every(r => r.noImprovement))
       setResults(output)
-      setResultsOpen(true)
+      if (failed > 0) {
+        toast.error(`${failed} file(s) could not be compressed.`)
+      }
+    } else if (failed > 0) {
+      toast.error('None of the PDFs could be compressed.', { action: { label: 'Try Again', onClick: processAll } })
     }
-    catch (err) {
-      console.error(err)
-      toast.error('One of the PDFs could not be compressed.')
-      files.forEach((file) => setStatus(file.id, 'error'))
-    }
-    finally { setWorking(false) }
+
+    setWorking(false)
+    setProgress(undefined)
+    abortControllerRef.current = null
   }
 
   async function downloadAll() {
@@ -120,40 +184,76 @@ export function CompressView() {
 
   function startOver() {
     files.forEach((file) => forgetPreview(file.file))
+    setNoImprovement(false)
     reset()
   }
 
   if (results.length > 0) {
+    const totalOriginal = results.reduce((sum, r) => sum + (r.originalSize ?? 0), 0)
+    const totalFinal = results.reduce((sum, r) => sum + r.bytes.length, 0)
+    const totalReduction = totalOriginal > 0 ? Math.max(0, (1 - totalFinal / totalOriginal) * 100) : 0
+
     return (
-      <div className="toolEmptyState">
-        <div className="toolHero">
-          <div className="success-icon-container">
-            <Check size={32} className="success-tick" />
-          </div>
-          <h2>Compression Complete!</h2>
-          <p>Your PDFs have been successfully compressed.</p>
-          <div style={{ display: 'flex', gap: 12, justifyContent: 'center', marginTop: 32, flexWrap: 'wrap' }}>
+      <SuccessScreen
+        title={noImprovement ? 'Already Well Compressed' : 'Compression Complete!'}
+        description={noImprovement
+          ? 'These files could not be made smaller without quality loss. The original files are ready for download.'
+          : 'Your PDFs have been successfully compressed.'}
+        actions={
+          <>
             <button className="secondary" onClick={() => setResults([])}>← Back to Editor</button>
             <button className="secondary" onClick={() => { setTool('dashboard') }}>Back to Home</button>
             <button className="secondary" onClick={() => { setResults([]); startOver(); }}>Compress Another</button>
             <button className="primary" onClick={downloadAll}>
               <Download size={18} style={{ marginRight: 8 }} /> Download
             </button>
-          </div>
+          </>
+        }
+      >
+        <div className="compress-result-summary">
+          {results.map((r) => {
+            const before = r.originalSize ?? 0
+            const after = r.bytes.length
+            const reduction = before > 0 ? Math.max(0, (1 - after / before) * 100) : 0
+            return (
+              <div key={r.id} className="compress-result-row">
+                <span className="clamp-1 compress-result-name">{r.name.replace(/\.pdf$/i, '')}</span>
+                <span className="compress-result-sizes">
+                  <span className="preview-original">{formatBytes(before)}</span>
+                  <ArrowRight size={14} className="preview-arrow" />
+                  <span className="preview-estimate">{formatBytes(after)}</span>
+                </span>
+                <span
+                  className="compress-result-badge"
+                  style={{ background: reduction > 0 ? 'var(--color-success, #22c55e)' : 'var(--text-muted)' }}
+                >
+                  {reduction > 0 ? `-${reduction.toFixed(1)}%` : 'No reduction'}
+                </span>
+              </div>
+            )
+          })}
+          {results.length > 1 && (
+            <div className="compress-result-total">
+              <span>Total</span>
+              <span>
+                {formatBytes(totalOriginal)} → {formatBytes(totalFinal)}
+                {totalReduction > 0 && ` · -${totalReduction.toFixed(1)}%`}
+              </span>
+            </div>
+          )}
         </div>
-      </div>
+      </SuccessScreen>
     )
   }
 
-  if (!files.length) return (
-    <div className="toolEmptyState">
-      <div className="toolHero">
-        <h2>Compress PDF</h2>
-        <p>Reduce file size while optimizing for maximal PDF quality.</p>
-        <Upload />
-      </div>
-    </div>
-  )
+  if (!files.length) {
+    return (
+      <EmptyState 
+        title="Compress PDF"
+        description="Reduce file size while optimizing for maximal PDF quality."
+      />
+    )
+  }
 
   return (
     <div className="toolWorkspace">
@@ -161,22 +261,22 @@ export function CompressView() {
         <div style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
           <Queue files={files} activeId={activeId} />
         </div>
-        <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', width: '100%', padding: '40px' }}>
-          <div style={{ width: '100%', maxWidth: '400px', background: 'var(--bg-surface)', border: '1px solid var(--border-color)', borderRadius: 'var(--radius)', overflow: 'hidden' }}>
+        <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', width: '100%', padding: 'var(--space-10)' }}>
+          <div className="card" style={{ width: '100%', maxWidth: '400px', padding: 0, overflow: 'hidden' }}>
             <CompressOptions current={current} level={level} setLevel={setLevel} />
           </div>
         </div>
       </div>
-      <footer className="toolFooter" style={{ justifyContent: 'center' }}>
-        <div className="footerActions" style={{ width: '100%', justifyContent: 'center' }}>
-          <button className="secondary" onClick={() => { startOver(); setTool('dashboard') }}>Back to Home</button>
-          <button className="secondary" onClick={startOver}>Clear files</button>
-          <button className="primary" onClick={processAll} disabled={working}>
-            {working ? <LoaderCircle className="spin" /> : <Minimize2 />}
-            {working ? 'Compressing…' : 'Compress PDFs'}
-          </button>
-        </div>
-      </footer>
+      <ToolFooter
+        onClear={() => { setResults([]); setNoImprovement(false) }}
+        onProcess={processAll}
+        isProcessing={working}
+        processLabel={progress !== undefined ? `Compressing... ${Math.round(progress * 100)}%` : "Compress PDFs"}
+        processIcon={<Minimize2 size={18} />}
+        processDisabled={!files.length}
+        progress={progress}
+        onCancel={() => abortControllerRef.current?.abort()}
+      />
     </div>
   )
 }

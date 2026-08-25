@@ -1,0 +1,192 @@
+:root {
+  /* The "Evening Studio" Dark Palette */
+  --bg-base: #17181F;
+  --bg-surface: #20212A;
+  --bg-elevated: #282934;
+
+  --text-primary: #F3F1EA;
+  --text-secondary: #B7B7B2;
+  --text-muted: #858681;
+
+  --border-color: rgba(243, 241, 234, 0.08);
+  --border-subtle: rgba(243, 241, 234, 0.04);
+
+  /* Semantic Core Colors */
+  --color-accent: #F3F1EA;
+  --color-accent-text: #17181F;
+  --color-danger: #FF8178;
+
+  /* Tool Semantic Colors - Evening Studio */
+  /* Split (Coral) */
+  --surface-split: #2A2021;
+  --border-split: #382829;
+  --accent-split: #FF8178;
+  --text-split: #FFB3AE;
+  --icon-text-split: #17181F;
+
+  /* Merge (Cobalt) */
+  --surface-merge: #20243A;
+  --border-merge: #292E4A;
+  --accent-merge: #6A83FF;
+  --text-merge: #A9B8FF;
+  --icon-text-merge: #17181F;
+
+  /* Organize / Compress (Mint) */
+  --surface-mint: #1F2B26;
+  --border-mint: #273831;
+  --accent-mint: #6FE0A8;
+  --text-mint: #A6EECD;
+  --icon-text-mint: #17181F;
+
+  /* Edit / Forms (Butter) */
+  --surface-butter: #2D2920;
+  --border-butter: #3A3528;
+  --accent-butter: #F6D46B;
+  --text-butter: #FAE7A5;
+  --icon-text-butter: #17181F;
+
+  /* Convert / Stamps (Lavender) */
+  --surface-lavender: #242031;
+  --border-lavender: #2E283F;
+  --accent-lavender: #B59DFF;
+  --text-lavender: #D3C5FF;
+  --icon-text-lavender: #17181F;
+
+  /* Scan / Repair (Orange) */
+  --surface-orange: #2E221D;
+  --border-orange: #3B2B24;
+  --accent-orange: #FFAA70;
+  --text-orange: #FFCEAD;
+  --icon-text-orange: #17181F;
+
+  /* Protect / Crop (Blue-Grey) */
+  --surface-navy: #1C2028;
+  --border-navy: #242933;
+  --accent-navy: #7FA0B8;
+  --text-navy: #B5C9D8;
+  --icon-text-navy: #17181F;
+
+  --shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.2);
+  --shadow-md: 0 12px 32px rgba(0, 0, 0, 0.3);
+  --shadow-lg: 0 24px 64px rgba(0, 0, 0, 0.4);
+
+  --radius-sm: 8px;
+  --radius-md: 16px;
+  --radius-lg: 24px;
+  --radius-xl: 32px;
+  --radius-full: 9999px;
+
+  /* Spacing Scale */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+
+  /* Typography Scale */
+  --font-xs: 12px;
+  --font-sm: 14px;
+  --font-base: 16px;
+  --font-lg: 18px;
+  --font-xl: 20px;
+  --font-2xl: 24px;
+  --font-3xl: 30px;
+  --font-4xl: 36px;
+  --font-5xl: 48px;
+
+  /* Component Tokens */
+  --input-padding: var(--space-3) var(--space-4);
+  --card-padding: var(--space-6);
+  --button-padding: var(--space-3) var(--space-5);
+  --gap-sm: var(--space-2);
+  --gap-md: var(--space-4);
+  --gap-lg: var(--space-6);
+
+  /* Legacy / alias tokens (kept for compatibility) */
+  --color-primary: var(--color-accent);
+  --accent-primary: var(--color-accent);
+  --font-mono: 'JetBrains Mono', monospace;
+  --bg-app: var(--bg-base);
+  --bg-card: var(--bg-surface);
+  --danger: var(--color-danger);
+  --bg-danger-subtle: rgba(255, 129, 120, 0.12);
+  --text-tertiary: var(--text-muted);
+}
+
+.light-theme {
+  /* The "Digital Paper Atelier" Light Palette */
+  --bg-base: #F7F5EF;
+  --bg-surface: #FFFFFF;
+  --bg-elevated: #FFFFFF;
+
+  --text-primary: #1C1C1A;
+  --text-secondary: #6C6B68;
+  --text-muted: #6C6B68;
+
+  --border-color: rgba(28, 28, 26, 0.08);
+  --border-subtle: rgba(28, 28, 26, 0.04);
+
+  /* Semantic Core Colors */
+  --color-accent: #1C1C1A;
+  --color-accent-text: #FFFFFF;
+  --color-danger: #D13F33;
+
+  /* Tool Semantic Colors - Digital Paper */
+  /* Split (Coral) */
+  --surface-split: #FFF4F3;
+  --border-split: #FFE5E3;
+  --accent-split: #FF6B5F;
+  --text-split: #D13F33;
+  --icon-text-split: #FFFFFF;
+
+  /* Merge (Cobalt) */
+  --surface-merge: #F3F5FF;
+  --border-merge: #E6EBFF;
+  --accent-merge: #4263EB;
+  --text-merge: #2A47B8;
+  --icon-text-merge: #FFFFFF;
+
+  /* Organize / Compress (Mint) */
+  --surface-mint: #F2FDF7;
+  --border-mint: #DDF8EA;
+  --accent-mint: #63D7A0;
+  --text-mint: #1C1C1A;
+  --icon-text-mint: #1C1C1A;
+
+  /* Edit / Forms (Butter) */
+  --surface-butter: #FFFDF2;
+  --border-butter: #FFF9DD;
+  --accent-butter: #FFD966;
+  --text-butter: #1C1C1A;
+  --icon-text-butter: #1C1C1A;
+
+  /* Convert / Stamps (Lavender) */
+  --surface-lavender: #F8F5FF;
+  --border-lavender: #F0E6FF;
+  --accent-lavender: #A98CFF;
+  --text-lavender: #1C1C1A;
+  --icon-text-lavender: #FFFFFF;
+
+  /* Scan / Repair (Orange) */
+  --surface-orange: #FFF7F0;
+  --border-orange: #FFEFE0;
+  --accent-orange: #FF9B54;
+  --text-orange: #1C1C1A;
+  --icon-text-orange: #FFFFFF;
+
+  /* Protect / Crop (Navy) */
+  --surface-navy: #F3F5F8;
+  --border-navy: #E2E7ED;
+  --accent-navy: #18233A;
+  --text-navy: #1C1C1A;
+  --icon-text-navy: #FFFFFF;
+
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.04);
+  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.06);
+  --shadow-lg: 0 24px 48px rgba(0, 0, 0, 0.08);
+}

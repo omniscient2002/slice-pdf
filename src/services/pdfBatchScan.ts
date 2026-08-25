@@ -12,54 +12,67 @@ const loadImage = (url: string): Promise<HTMLImageElement> => {
   })
 }
 
+interface CompressedImage {
+  dataUrl: string
+  originalWidth: number
+  originalHeight: number
+}
+
 // Compress a single image to hit a target byte size
 async function compressImageToTarget(
-  imgUrl: string, 
+  imgUrl: string,
   targetBytes: number
-): Promise<string> {
+): Promise<CompressedImage> {
   const img = await loadImage(imgUrl)
-  
+  const originalWidth = img.width
+  const originalHeight = img.height
+
+  const canvas = document.createElement('canvas')
+  const ctx = canvas.getContext('2d')!
+
+  // Draw image once to ensure we have a data URL (not a blob/http URL)
+  canvas.width = originalWidth
+  canvas.height = originalHeight
+  ctx.drawImage(img, 0, 0, canvas.width, canvas.height)
+  let currentDataUrl = canvas.toDataURL('image/jpeg', 1.0)
+
   // Starting parameters
   let quality = 0.8
   let scale = 1.0
-  let currentDataUrl = imgUrl
-  
-  const canvas = document.createElement('canvas')
-  const ctx = canvas.getContext('2d')!
 
   // Iterative compression loop
   let iterations = 0
   while (iterations < 10) {
-    canvas.width = img.width * scale
-    canvas.height = img.height * scale
-    
+    canvas.width = originalWidth * scale
+    canvas.height = originalHeight * scale
+
     // Convert to grayscale for better legibility at low quality
     ctx.filter = 'grayscale(100%)'
     ctx.drawImage(img, 0, 0, canvas.width, canvas.height)
-    
+
     currentDataUrl = canvas.toDataURL('image/jpeg', quality)
-    
+
     // Check approximate byte size of base64 (length * 0.75)
     const currentBytes = currentDataUrl.length * 0.75
-    
+
     if (currentBytes <= targetBytes) {
       break
     }
-    
+
     // Aggressively reduce if too large
     if (currentBytes > targetBytes * 2) {
       scale *= 0.8
     } else {
       quality -= 0.15
     }
-    
+
     if (quality < 0.1) quality = 0.1
     if (scale < 0.2) scale = 0.2
-    
+
     iterations++
   }
-  
-  return currentDataUrl
+
+  return { dataUrl: currentDataUrl, originalWidth, originalHeight }
 }
 
 // Build a PDF from compressed images
@@ -75,16 +88,17 @@ export async function buildTargetCompressedPdf(
   const targetBytesPerPage = availableBytes / imageUrls.length
 
   for (const url of imageUrls) {
-    const compressedDataUrl = await compressImageToTarget(url, targetBytesPerPage)
-    const imgBytes = Uint8Array.from(atob(compressedDataUrl.split(',')[1]), c => c.charCodeAt(0))
-    
+    const compressed = await compressImageToTarget(url, targetBytesPerPage)
+    const imgBytes = Uint8Array.from(atob(compressed.dataUrl.split(',')[1]), c => c.charCodeAt(0))
+
     const pdfImage = await pdfDoc.embedJpg(imgBytes)
-    const page = pdfDoc.addPage([pdfImage.width, pdfImage.height])
+    // Keep the PDF page at the original captured dimensions so it matches the scanned photo
+    const page = pdfDoc.addPage([compressed.originalWidth, compressed.originalHeight])
     page.drawImage(pdfImage, {
       x: 0,
       y: 0,
-      width: pdfImage.width,
-      height: pdfImage.height,
+      width: compressed.originalWidth,
+      height: compressed.originalHeight,
     })
   }
 

@@ -1,60 +1,160 @@
 import type { PdfFile } from '../types'
+import type { LoadOptions } from 'pdf-lib'
+import { Capacitor } from '@capacitor/core'
+import { toast } from 'sonner'
 
-export async function readPdf(file: File): Promise<number> { 
-  const { PDFDocument } = await import('pdf-lib'); 
-  return (await PDFDocument.load(await file.arrayBuffer(), { ignoreEncryption: false })).getPageCount() 
+export { getPdfJs } from './pdfJs'
+
+/** Android-safe file size limit to avoid OOM on low-memory WebViews. */
+export function getMaxFileSize(): number {
+  if (Capacitor.isNativePlatform()) {
+    return 25 * 1024 * 1024 // 25 MB
+  }
+  // Web/desktop: keep the original 100 MB cap.
+  return 100 * 1024 * 1024
 }
 
-export async function download(name: string, bytes: Uint8Array, type = 'application/pdf') { 
-  const content = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer; 
-  const blob = new Blob([content], { type });
+export function formatBytes(bytes: number, decimals = 2) {
+  if (!+bytes) return '0 B'
+  const k = 1024
+  const dm = decimals < 0 ? 0 : decimals
+  const sizes = ['B', 'KB', 'MB', 'GB', 'TB']
+  const i = Math.floor(Math.log(bytes) / Math.log(k))
+  return `${parseFloat((bytes / Math.pow(k, i)).toFixed(dm))} ${sizes[i]}`
+}
 
-  // 1. Try Web Share API (Mobile native sharing)
-  if (navigator.canShare && navigator.share) {
-    const file = new File([blob], name, { type });
-    if (navigator.canShare({ files: [file] })) {
-      try {
-        await navigator.share({
-          files: [file],
-          title: name,
-        });
-        return; // Successfully shared
-      } catch (err: any) {
-        // If user cancelled, don't fallback to a generic download
-        if (err.name === 'AbortError') return; 
-        console.error('Web Share failed:', err);
-      }
+export async function loadPdfDocument(item: PdfFile, options: LoadOptions = { ignoreEncryption: false }) {
+  const { PDFDocument } = await import('pdf-lib')
+  return PDFDocument.load(item.bytes || await item.file.arrayBuffer(), options)
+}
+
+function isEncryptedPdfError(err: unknown): boolean {
+  if (!(err instanceof Error)) return false
+  const msg = err.message.toLowerCase()
+  return err.name === 'EncryptedPDFError' || msg.includes('encrypted') || msg.includes('password')
+}
+
+export async function readPdfFromBytes(bytes: ArrayBuffer | Uint8Array): Promise<number> {
+  const { PDFDocument } = await import('pdf-lib')
+  return (await PDFDocument.load(bytes, { ignoreEncryption: false })).getPageCount()
+}
+
+export { isEncryptedPdfError }
+
+/**
+ * Detect a PDF by its magic bytes. Useful for files picked from cloud providers
+ * (Google Files/Photos) that may arrive with a missing extension or generic MIME type.
+ */
+export function isPdfBuffer(bytes: ArrayBuffer | Uint8Array): boolean {
+  const view = new Uint8Array(bytes)
+  // PDF header starts with "%PDF-"
+  const header = Array.from(view.slice(0, 5)).map(b => String.fromCharCode(b)).join('')
+  return header === '%PDF-'
+}
+
+export async function readPdf(file: File): Promise<number> { 
+  return readPdfFromBytes(await file.arrayBuffer())
+}
+
+function toBase64(bytes: Uint8Array): Promise<string> {
+  const copy = new Uint8Array(bytes)
+  const blob = new Blob([copy.buffer])
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader()
+    reader.onloadend = () => resolve((reader.result as string).split(',')[1])
+    reader.onerror = reject
+    reader.readAsDataURL(blob)
+  })
+}
+
+export async function download(name: string, bytes: Uint8Array, type = 'application/pdf') {
+  const content = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer
+
+  if (Capacitor.isNativePlatform()) {
+    try {
+      const { Filesystem, Directory } = await import('@capacitor/filesystem')
+      const { Share } = await import('@capacitor/share')
+      const base64 = await toBase64(bytes)
+      await Filesystem.writeFile({
+        path: name,
+        data: base64,
+        directory: Directory.Cache,
+      })
+      const { uri } = await Filesystem.getUri({
+        path: name,
+        directory: Directory.Cache,
+      })
+      await Share.share({
+        title: name,
+        files: [uri],
+        dialogTitle: `Share ${name}`,
+      })
+      return
+    } catch (e) {
+      console.error('Native share failed:', e)
+      toast.error('Unable to share file')
     }
+    return
   }
 
-  // 2. Try File System Access API (Desktop specific save prompt)
   if ('showSaveFilePicker' in window) {
     try {
-      const ext = name.split('.').pop() || '';
+      const ext = name.split('.').pop() || ''
       const handle = await (window as any).showSaveFilePicker({
         suggestedName: name,
         types: [{
           description: type === 'application/pdf' ? 'PDF Document' : 'Archive',
           accept: { [type]: [`.${ext}`] },
         }],
-      });
-      const writable = await handle.createWritable();
-      await writable.write(blob);
-      await writable.close();
-      return;
+      })
+      const writable = await handle.createWritable()
+      await writable.write(content)
+      await writable.close()
+      return
     } catch (err: any) {
-      // If user aborted, return
-      if (err.name === 'AbortError') return;
-      console.error('File System Access failed:', err);
-      // Fallthrough to classic download (e.g. if SecurityError due to async delay)
+      if (err.name === 'AbortError') return
+      console.error('File System Access failed:', err)
     }
   }
 
-  // 3. Classic Fallback
-  const url = URL.createObjectURL(blob); 
-  const link = document.createElement('a'); 
-  link.href = url; 
-  link.download = name; 
-  link.click(); 
-  setTimeout(() => URL.revokeObjectURL(url), 500) 
+  const blob = new Blob([content], { type })
+  const url = URL.createObjectURL(blob)
+  const a = document.createElement('a')
+  a.href = url
+  a.download = name
+  a.style.display = 'none'
+  document.body.appendChild(a)
+  a.click()
+  setTimeout(() => {
+    document.body.removeChild(a)
+    URL.revokeObjectURL(url)
+  }, 100)
+  toast.success(`Downloading: ${name}`)
+}
+
+export async function openFile(name: string, bytes: Uint8Array, type = 'application/pdf') {
+  if (!Capacitor.isNativePlatform()) {
+    const url = URL.createObjectURL(new Blob([bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer], { type }))
+    window.open(url, '_blank')
+    return
+  }
+
+  try {
+    const { Filesystem, Directory } = await import('@capacitor/filesystem')
+    const { FileOpener } = await import('@capawesome-team/capacitor-file-opener')
+    const base64 = await toBase64(bytes)
+    await Filesystem.writeFile({
+      path: name,
+      data: base64,
+      directory: Directory.Cache,
+    })
+    const { uri } = await Filesystem.getUri({
+      path: name,
+      directory: Directory.Cache,
+    })
+    await FileOpener.openFile({ path: uri, mimeType: type })
+  } catch (e) {
+    console.error('Open file failed:', e)
+    toast.error('Unable to open file')
+  }
 }

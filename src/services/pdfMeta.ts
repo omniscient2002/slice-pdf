@@ -1,4 +1,5 @@
-import type { PdfFile, SplitResult } from '../types'
+import type { PdfFile, ProcessedOutput } from '../types'
+import { loadPdfDocument } from './fileHelpers'
 
 export interface PdfMetadata {
   title: string;
@@ -9,9 +10,9 @@ export interface PdfMetadata {
   producer: string;
 }
 
-export async function getPdfMetadata(file: File): Promise<PdfMetadata> {
+export async function getPdfMetadata(file: PdfFile): Promise<PdfMetadata> {
   const { PDFDocument } = await import('pdf-lib')
-  const source = await PDFDocument.load(await file.arrayBuffer(), { ignoreEncryption: false })
+  const source = await loadPdfDocument(file)
   
   return {
     title: source.getTitle() || '',
@@ -23,9 +24,9 @@ export async function getPdfMetadata(file: File): Promise<PdfMetadata> {
   }
 }
 
-export async function setPdfMetadata(item: PdfFile, meta: PdfMetadata, progress?: (value: number) => void): Promise<SplitResult[]> {
-  const { PDFDocument } = await import('pdf-lib')
-  const source = await PDFDocument.load(await item.file.arrayBuffer(), { ignoreEncryption: false })
+export async function setPdfMetadata(item: PdfFile, meta: PdfMetadata, progress?: (value: number) => void, signal?: AbortSignal): Promise<ProcessedOutput[]> {
+  const source = await loadPdfDocument(item)
+  if (signal?.aborted) throw new Error('Aborted')
   
   if (meta.title) source.setTitle(meta.title)
   if (meta.author) source.setAuthor(meta.author)
@@ -42,8 +43,6 @@ export async function setPdfMetadata(item: PdfFile, meta: PdfMetadata, progress?
     id: crypto.randomUUID(),
     fileId: item.id,
     name: `${item.name.replace(/\.pdf$/i, '')}_meta.pdf`,
-    start: 1,
-    end: item.pages,
     bytes
   }]
 }

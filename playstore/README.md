@@ -1,31 +1,47 @@
 # Android / Play Store handoff
 
+This app is built as a real **Capacitor 8** Android app (not a Trusted Web Activity). The web bundle in `dist/` is embedded into the APK/AAB, so no hosted domain or `assetlinks.json` is required for the Android build itself.
+
 ## Prerequisites
 
-- A deployed HTTPS URL such as `https://pdf.example.com`
 - A Google Play Console developer account
 - Java 17+ and Android SDK tooling
-- Bubblewrap: `npm install --global @bubblewrap/cli`
+- A release keystore (`.jks` or `.keystore`)
 
-## Build the Android wrapper
+## Build the Android app
 
-1. Deploy this PWA and verify it is installable in Android Chrome.
-2. Update `twa-manifest.json` with the real hostname and an unused Android application ID.
-3. In this directory, run:
+1. Build the web bundle:
 
    ```bash
-   bubblewrap init --manifest=https://YOUR_DOMAIN/manifest.webmanifest
-   bubblewrap build
+   npm ci
+   npm run build
    ```
 
-4. Bubblewrap creates a signed Android App Bundle (`.aab`) after you configure a keystore. Keep that keystore and its passwords private and backed up.
-5. Copy the SHA-256 fingerprint Bubblewrap prints into `assetlinks.json`, then publish it at:
+2. Sync Capacitor assets:
 
-   ```text
-   https://YOUR_DOMAIN/.well-known/assetlinks.json
+   ```bash
+   npx cap sync android
    ```
 
-6. Upload the `.aab` to Play Console’s internal-testing track first. Test PDF selection, offline app launch, downloads, and the Android back button before submitting to production.
+3. Create `android/app/keystore.properties` from your release keystore:
+
+    ```properties
+    storeFile=my-release-key.keystore
+    storePassword=your-store-password
+    keyAlias=your-key-alias
+    keyPassword=your-key-password
+    ```
+
+    Place the keystore file in `android/app/` (it is gitignored). The `release` build type reads this file automatically.
+
+4. Produce a release bundle:
+
+   ```bash
+   cd android
+   ./gradlew bundleRelease
+   ```
+
+5. Upload the `.aab` to Play Console’s internal-testing track first. Test PDF selection, offline app launch, downloads/share, camera/scanner, and the Android back button before submitting to production.
 
 ## Required Play Console assets
 

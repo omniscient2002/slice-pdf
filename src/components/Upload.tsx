@@ -1,14 +1,18 @@
 import { useCallback, useState } from 'react'
 import { useDropzone } from 'react-dropzone'
-import { LoaderCircle, UploadCloud, Camera } from 'lucide-react'
+import { LoaderCircle, UploadCloud, Camera, Clock, FileText, Trash2 } from 'lucide-react'
 import { toast } from 'sonner'
-import { readPdf } from '../services/fileHelpers'
+import { readPdfFromBytes, getMaxFileSize, formatBytes, isPdfBuffer, isEncryptedPdfError } from '../services/fileHelpers'
+import { Button } from './ui/Button'
 import { usePdfStore } from '../store'
 import type { PdfFile } from '../types'
 
 export function Upload({ compact = false }: { compact?: boolean }) {
   const add = usePdfStore((s) => s.add)
   const activeTool = usePdfStore((s) => s.activeTool)
+  const navigateTool = usePdfStore((s) => s.navigateTool)
+  const recentFiles = usePdfStore((s) => s.recentFiles)
+  const clearRecentFiles = usePdfStore((s) => s.clearRecentFiles)
   const [loading, setLoading] = useState(false)
   
   const onDrop = useCallback(async (droppedFiles: File[]) => {
@@ -26,81 +30,162 @@ export function Upload({ compact = false }: { compact?: boolean }) {
       return false
     }
     
+    const looksLikePdf = async (f: File) => {
+      try {
+        const buf = await f.arrayBuffer()
+        return isPdfBuffer(buf)
+      } catch {
+        return false
+      }
+    }
+    
     const accepted = droppedFiles.filter(isAccepted)
-    const rejected = droppedFiles.filter(f => !isAccepted(f))
+    const maybeCloudPdfs = droppedFiles.filter(f => !isAccepted(f) && (f.type === '' || f.type === 'application/octet-stream'))
+    const cloudPdfs = (await Promise.all(maybeCloudPdfs.map(async f => (await looksLikePdf(f)) ? f : null))).filter(Boolean) as File[]
+    accepted.push(...cloudPdfs)
+    
+    const rejected = droppedFiles.filter(f => !isAccepted(f) && !cloudPdfs.includes(f))
     
     if (rejected.length) toast.error(isConvert ? 'Unsupported file format.' : 'Only PDF files can be added.')
     if (!accepted.length) return
     setLoading(true)
+    const maxSize = getMaxFileSize()
     const items = await Promise.all(accepted.map(async (file): Promise<PdfFile | null> => {
-      if (file.size > 50 * 1024 * 1024) toast.warning(`${file.name} is larger than 50 MB.`)
-      try { 
-        return { id: crypto.randomUUID(), file, name: file.name, pages: await readPdf(file), size: file.size, status: 'ready' } 
-      } catch (err: unknown) { 
-        if (err instanceof Error && (err.message.toLowerCase().includes('encrypted') || err.name === 'EncryptedPDFError')) {
-          toast.error(`"${file.name}" is password protected. Please unlock it using the Security tool first.`)
-        } else {
-          toast.error(`Could not read ${file.name}. It may be damaged.`)
+      if (file.size > maxSize) {
+        toast.error(`"${file.name}" is larger than the ${formatBytes(maxSize)} limit on this device.`)
+        return null
+      }
+      try {
+        const buffer = await file.arrayBuffer()
+        
+        let pagesCount = 1
+        let encrypted = false
+        const isPdf = file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf') || isPdfBuffer(buffer)
+        
+        if (isPdf) {
+          try {
+            pagesCount = await readPdfFromBytes(buffer)
+          } catch (err) {
+            if (isEncryptedPdfError(err)) {
+              encrypted = true
+              pagesCount = 0
+            } else {
+              throw err
+            }
+          }
         }
-        return null 
+
+        if (encrypted) {
+          toast.info(`"${file.name}" is password-protected. Unlock it in the Protect tool.`)
+        }
+
+        return { id: crypto.randomUUID(), file, name: file.name, pages: pagesCount, size: file.size, status: 'ready' as const, bytes: buffer, encrypted }
+      } catch (err: unknown) {
+        toast.error(`Could not read ${file.name}. It may be damaged.`)
+        return null
       }
     }))
     add(items.filter((item): item is PdfFile => item !== null))
     setLoading(false)
   }, [add, activeTool])
-
-  const acceptString = activeTool === 'convert' 
-    ? '.pdf,application/pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,image/*' 
-    : '.pdf,application/pdf'
-    
-  const { getRootProps, getInputProps, isDragActive } = useDropzone({ onDrop, multiple: true })
   
-  const onCamera = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (!e.target.files?.length) return
+  const handleRecentClick = async (recent: import('../store').RecentFile) => {
+    if (!recent.bytes) {
+      toast.error(`"${recent.name}" exceeds the 2 MB recent-files limit. Please re-upload it.`)
+      return
+    }
     setLoading(true)
     try {
-      const file = e.target.files[0]
-      const { PDFDocument } = await import('pdf-lib')
-      
-      const pdf = await PDFDocument.create()
-      const arrayBuffer = await file.arrayBuffer()
-      
-      let image;
-      if (file.type === 'image/jpeg' || file.type === 'image/jpg') {
-        image = await pdf.embedJpg(arrayBuffer)
-      } else {
-        image = await pdf.embedPng(arrayBuffer)
+      const file = new File([recent.bytes as unknown as BlobPart], recent.name, { type: 'application/pdf' })
+      let pagesCount = 1
+      if (file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf')) {
+        pagesCount = await readPdfFromBytes(recent.bytes)
       }
-      
-      const page = pdf.addPage([image.width, image.height])
-      page.drawImage(image, { x: 0, y: 0, width: image.width, height: image.height })
-      
-      const pdfBytes = await pdf.save()
-      const pdfFile = new File([pdfBytes as any], `Scan-${Date.now()}.pdf`, { type: 'application/pdf' })
-      
-      const item = { id: crypto.randomUUID(), file: pdfFile, name: pdfFile.name, pages: 1, size: pdfFile.size, status: 'ready' as const }
-      add([item])
-      toast.success('Scan added to queue!')
-    } catch (err) {
-      toast.error('Failed to process scan.')
-    } finally {
-      setLoading(false)
+      add([{ id: crypto.randomUUID(), file, name: file.name, pages: pagesCount, size: file.size, status: 'ready', bytes: recent.bytes }])
+    } catch (e) {
+      console.error(e)
+      toast.error(`Could not load recent file ${recent.name}`)
     }
+    setLoading(false)
   }
 
+  const acceptConfig = activeTool === 'convert' 
+    ? {
+        'application/pdf': ['.pdf'],
+        'image/*': ['.png', '.jpg', '.jpeg'],
+        'application/msword': ['.doc'],
+        'application/vnd.openxmlformats-officedocument.wordprocessingml.document': ['.docx'],
+        'application/vnd.ms-excel': ['.xls'],
+        'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': ['.xlsx'],
+        'application/vnd.ms-powerpoint': ['.ppt'],
+        'application/vnd.openxmlformats-officedocument.presentationml.presentation': ['.pptx']
+      }
+    : {
+        'application/pdf': ['.pdf']
+      }
+    
+  const { getRootProps, getInputProps, isDragActive } = useDropzone({ onDrop, accept: acceptConfig as any, multiple: true })
+  
   return (
     <div className="upload-container">
-      <button {...getRootProps()} className={`upload ${compact ? 'uploadCompact' : ''} ${isDragActive ? 'dragging' : ''}`} style={{ flex: 1 }}>
-        <input {...getInputProps()} accept={acceptString} />
-        {loading ? <LoaderCircle className="spin" strokeWidth={2.5} /> : <UploadCloud size={compact ? 20 : 32} strokeWidth={2.5} />}
-        <span>{loading ? 'Reading files…' : compact ? 'Add files' : isDragActive ? 'Drop files to add them' : 'Drop files here'}</span>
-        {!compact && <small>or click to browse · files stay on this device</small>}
-      </button>
-      <button className={`upload ${compact ? 'uploadCompact' : ''}`} onClick={() => document.getElementById('camera-upload')?.click()} style={{ width: 'auto', padding: compact ? '0 16px' : '0 24px', flexShrink: 0 }}>
-        <input id="camera-upload" type="file" accept="image/*" capture="environment" style={{ display: 'none' }} onChange={onCamera} />
-        <Camera size={compact ? 20 : 32} strokeWidth={2.5} />
-        <span>Scan</span>
-      </button>
+      <div className="upload-row">
+        <button {...getRootProps()} className={`upload ${compact ? 'uploadCompact' : ''} ${isDragActive ? 'dragging' : ''}`} aria-busy={loading}>
+          <input {...getInputProps()} />
+          {loading ? <LoaderCircle className="spin" strokeWidth={2.5} /> : <UploadCloud size={compact ? 20 : 32} strokeWidth={2.5} />}
+          <span>{loading ? 'Reading files…' : compact ? 'Add files' : isDragActive ? 'Drop files to add them' : 'Drop files here'}</span>
+          {!compact && <small>or click to browse · up to {formatBytes(getMaxFileSize())} per file · files stay on this device</small>}
+          <span role="status" aria-live="polite" aria-atomic="true" className="visually-hidden">
+            {loading ? 'Reading files…' : ''}
+          </span>
+        </button>
+        <Button className="upload-scan-btn" variant="secondary" size={compact ? 'sm' : 'md'} onClick={() => navigateTool('scan')}>
+          <Camera size={compact ? 20 : 32} strokeWidth={2.5} />
+          <span>Scan</span>
+        </Button>
+      </div>
+      
+      {!compact && recentFiles.length > 0 && (
+        <div style={{ marginTop: 'var(--space-6)', width: '100%', textAlign: 'left' }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 'var(--space-3)' }}>
+            <span className="eyebrow" style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+              <Clock size={14} /> RECENT FILES
+            </span>
+            <button
+              onClick={clearRecentFiles}
+              aria-label="Clear recent files"
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                width: 44,
+                height: 44,
+                padding: 0,
+                background: 'transparent',
+                border: '1px solid var(--border-subtle)',
+                borderRadius: 'var(--radius-sm)',
+                color: 'var(--color-danger)',
+                cursor: 'pointer'
+              }}
+            >
+              <Trash2 size={16} />
+            </button>
+          </div>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+            {recentFiles.map(rf => (
+              <button 
+                key={rf.id} 
+                onClick={() => handleRecentClick(rf)}
+                className="secondary" 
+                style={{ justifyContent: 'flex-start', padding: '12px', width: '100%', border: '1px solid var(--border-subtle)' }}
+              >
+                <FileText size={16} style={{ color: 'var(--color-accent)', marginRight: 8, flexShrink: 0 }} />
+                <span className="clamp-1" style={{ flex: 1, textAlign: 'left' }}>{rf.name}</span>
+                <span style={{ color: 'var(--text-secondary)', fontSize: '11px' }}>{(rf.size / 1024 / 1024).toFixed(2)} MB</span>
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
     </div>
   )
 }

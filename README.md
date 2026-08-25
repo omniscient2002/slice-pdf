@@ -24,8 +24,24 @@ Use `npm run check` before deployment. The production output is created in `dist
 
 Deploy the `dist/` directory to any HTTPS static host, such as Cloudflare Pages, Netlify, Vercel, or GitHub Pages. Confirm that the deployed origin serves `/manifest.webmanifest` and `/sw.js` over HTTPS.
 
-## Play Store (Trusted Web Activity)
+## Play Store (Capacitor Android app)
 
-This app is Play Store-ready in architecture, but Android signing and a public HTTPS domain belong to the publisher. Follow [the TWA handoff guide](playstore/README.md) after hosting the app. Replace every `YOUR_DOMAIN` and package ID placeholder before running Bubblewrap.
+This project ships a real Capacitor 8 Android app in `android/`. The web bundle is embedded locally, so no Trusted Web Activity (TWA), no `assetlinks.json`, and no public HTTPS domain are required for the Android build itself.
 
-Do not publish `assetlinks.json` until you have generated the Android signing certificate fingerprint; it establishes the association between your domain and your Android app.
+To prepare a release:
+
+```bash
+npm run build
+npx cap sync android
+npx cap copy android   # if needed
+```
+
+Then open `android/` in Android Studio or run:
+
+```bash
+cd android
+./gradlew assembleRelease   # signed APK, requires keystore setup
+./gradlew bundleRelease     # signed AAB for Play Console
+```
+
+A release keystore must be configured before Play Console upload. Create `android/app/keystore.properties` with your keystore path and credentials (see `playstore/README.md` for details). Keep keystore passwords private and backed up.

@@ -32,7 +32,7 @@ export function Editor({ current }: { current: PdfFile | undefined }) {
     <aside className="editor">
       <div className="panelHeading">
         <span>SPLIT PLAN</span>
-        <button onClick={() => clearPoints(current.id)}>Clear</button>
+        <button className="editor-clear" onClick={() => clearPoints(current.id)}>Clear</button>
       </div>
       <div className="splitSummary">
         <Scissors />
@@ -51,7 +51,7 @@ export function Editor({ current }: { current: PdfFile | undefined }) {
               className="splitPoint"
             >
               <span>After page <b>{point}</b></span>
-              <button onClick={() => togglePoint(current.id, point)} aria-label={`Remove split after page ${point}`}>
+              <button className="editor-remove" onClick={() => togglePoint(current.id, point)} aria-label={`Remove split after page ${point}`}>
                 <Trash2 />
               </button>
             </motion.div>
@@ -67,7 +67,7 @@ export function Editor({ current }: { current: PdfFile | undefined }) {
             inputMode="numeric" 
             placeholder="Every N pages" 
           />
-          <button onClick={applyEvery}><Zap /></button>
+          <button className="editor-quick-split" onClick={applyEvery}><Zap /></button>
         </div>
       </div>
       <div className="preview">

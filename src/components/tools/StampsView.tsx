@@ -3,13 +3,16 @@ import { Download, Type, Hash, LoaderCircle, Check } from 'lucide-react'
 import { toast } from 'sonner'
 import { addWatermark, addPageNumbers } from '../../services/pdfFormat'
 import { download } from '../../services/fileHelpers'
+import type { ProcessedOutput } from '../../types'
 import { usePdfStore } from '../../store'
-import { Upload } from '../Upload'
+import { EmptyState } from '../common/EmptyState'
+import { SuccessScreen } from '../common/SuccessScreen'
+import { SegmentedControl } from '../common/SegmentedControl'
 
 export function StampsView() {
   const { files, activeId, reset, setTool } = usePdfStore()
   const [working, setWorking] = useState(false)
-  const [result, setResult] = useState<any>(null)
+  const [result, setResult] = useState<ProcessedOutput | null>(null)
   
   const current = files.find((file) => file.id === activeId)
   
@@ -37,35 +40,29 @@ export function StampsView() {
 
   if (result) {
     return (
-      <div className="toolEmptyState">
-        <div className="toolHero">
-          <div className="success-icon-container">
-            <Check size={32} className="success-tick" />
-          </div>
-          <h2>Document Ready!</h2>
-          <p>Your PDF has been successfully processed.</p>
-          <div style={{ display: 'flex', gap: 12, justifyContent: 'center', marginTop: 32 }}>
+      <SuccessScreen 
+        title="Document Ready!"
+        description="Your PDF has been successfully processed."
+        actions={
+          <>
             <button className="secondary" onClick={() => setResult(null)}>← Back to Editor</button>
             <button className="secondary" onClick={() => { setTool('dashboard') }}>Back to Home</button>
             <button className="secondary" onClick={() => { setResult(null) }}>Process Another</button>
             <button className="primary" onClick={() => download(result.name, result.bytes, result.type)}>
               <Download size={18} style={{ marginRight: 8 }} /> Download PDF
             </button>
-          </div>
-        </div>
-      </div>
+          </>
+        }
+      />
     )
   }
 
   if (!current) {
     return (
-      <div className="toolEmptyState">
-        <div className="toolHero">
-          <h2>Watermarks & Page Numbers</h2>
-          <p>Add a diagonal watermark text or insert page numbers at the bottom of each page.</p>
-          <Upload />
-        </div>
-      </div>
+      <EmptyState 
+        title="Watermarks & Page Numbers"
+        description="Add a diagonal watermark text or insert page numbers at the bottom of each page."
+      />
     )
   }
 
@@ -73,21 +70,17 @@ export function StampsView() {
     <div className="toolWorkspace">
       <div className="workspace workspace-center">
         
-        <div style={{ background: 'var(--bg-surface)', padding: 40, borderRadius: 'var(--radius)', border: '1px solid rgba(255,255,255,0.05)', maxWidth: 400, width: '100%', textAlign: 'center' }}>
+        <div className="card" style={{ maxWidth: 400, width: '100%', textAlign: 'center', margin: '0 auto' }}>
           
-          <div style={{ display: 'flex', background: 'var(--border-subtle)', borderRadius: 'var(--radius)', padding: 4, marginBottom: 30 }}>
-            <button 
-              style={{ flex: 1, padding: '10px 0', borderRadius: 'var(--radius)', background: mode === 'watermark' ? 'var(--bg-elevated)' : 'transparent', border: mode === 'watermark' ? '1px solid #6366f1' : '1px solid transparent', color: mode === 'watermark' ? 'white' : 'var(--text-secondary)' }}
-              onClick={() => setMode('watermark')}
-            >
-              Watermark
-            </button>
-            <button 
-              style={{ flex: 1, padding: '10px 0', borderRadius: 'var(--radius)', background: mode === 'numbers' ? 'var(--bg-elevated)' : 'transparent', border: mode === 'numbers' ? '1px solid #6366f1' : '1px solid transparent', color: mode === 'numbers' ? 'white' : 'var(--text-secondary)' }}
-              onClick={() => setMode('numbers')}
-            >
-              Page Numbers
-            </button>
+          <div style={{ marginBottom: 30 }}>
+            <SegmentedControl 
+              options={[
+                { id: 'watermark', label: 'Watermark' },
+                { id: 'numbers', label: 'Page Numbers' }
+              ]}
+              value={mode}
+              onChange={setMode as any}
+            />
           </div>
 
           {mode === 'watermark' ? (
@@ -98,7 +91,8 @@ export function StampsView() {
                 value={watermarkText}
                 onChange={e => setWatermarkText(e.target.value)}
                 placeholder="e.g. DRAFT"
-                style={{ width: '100%', padding: '12px 16px', borderRadius: 'var(--radius)', border: '1px solid rgba(255,255,255,0.1)', background: 'rgba(0,0,0,0.2)', color: 'white', marginBottom: 24, textAlign: 'center' }}
+                className="input"
+                style={{ width: '100%', marginBottom: 'var(--space-6)', textAlign: 'center' }}
               />
             </>
           ) : (

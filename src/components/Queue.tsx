@@ -1,18 +1,20 @@
-import { useState } from 'react'
-import { FileText, X, GripVertical, Download } from 'lucide-react'
+import { useState, useEffect } from 'react'
+import { FileText, X, GripVertical, Download, ChevronDown } from 'lucide-react'
 import { toast } from 'sonner'
 import JSZip from 'jszip'
 import { usePdfStore } from '../store'
+import { formatBytes } from '../services/fileHelpers'
 import { forgetPreview } from '../PagePreview'
 import { Upload } from './Upload'
 import { download } from '../services/fileHelpers'
 import type { PdfFile } from '../types'
 import { motion, AnimatePresence } from 'framer-motion'
-import { DndContext, closestCenter, KeyboardSensor, PointerSensor, TouchSensor, useSensor, useSensors, DragEndEvent } from '@dnd-kit/core'
+import { DndContext, closestCenter, DragEndEvent } from '@dnd-kit/core'
 import { SortableContext, verticalListSortingStrategy, useSortable } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
+import { useDndSensors } from '../hooks/useDndSensors'
 
-const formatBytes = (bytes: number) => bytes < 1024 * 1024 ? `${Math.ceil(bytes / 1024)} KB` : `${(bytes / 1024 / 1024).toFixed(1)} MB`
+
 
 function SortableQueueItem({ file, activeId }: { file: PdfFile; activeId: string | null }) {
   const { active, remove } = usePdfStore()
@@ -38,11 +40,11 @@ function SortableQueueItem({ file, activeId }: { file: PdfFile; activeId: string
       className={`fileItem ${activeId === file.id ? 'selected' : ''}`}
     >
       <div className="fileSelect" style={{ paddingLeft: 4, cursor: isDragging ? 'grabbing' : 'grab', touchAction: 'none' }} {...attributes} {...listeners}>
-        <div style={{ padding: '8px 4px', color: 'var(--text-muted)', display: 'flex', alignItems: 'center' }}>
+        <div className="queue-drag-handle" role="button" tabIndex={0} aria-label="Reorder file">
           <GripVertical size={14} />
         </div>
         <button 
-          style={{ flex: 1, display: 'flex', alignItems: 'center', gap: 9, textAlign: 'left', background: 'transparent', padding: '6px 0', minWidth: 0, cursor: 'pointer', color: 'inherit' }} 
+          className="queue-file-btn"
           onClick={(e) => { e.stopPropagation(); active(file.id); }} 
           aria-label={`Select ${file.name}`}
           onPointerDown={(e) => e.stopPropagation()}
@@ -66,11 +68,7 @@ function SortableQueueItem({ file, activeId }: { file: PdfFile; activeId: string
 export function Queue({ files, activeId }: { files: PdfFile[]; activeId: string | null }) {
   const { reorderFiles, setTool } = usePdfStore()
   
-  const sensors = useSensors(
-    useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
-    useSensor(TouchSensor, { activationConstraint: { distance: 5 } }),
-    useSensor(KeyboardSensor)
-  )
+  const sensors = useDndSensors()
 
   function handleDragEnd(event: DragEndEvent) {
     const { active, over } = event
@@ -92,21 +90,30 @@ export function Queue({ files, activeId }: { files: PdfFile[]; activeId: string 
   }
 
   const [isMobileOpen, setIsMobileOpen] = useState(false)
-  const isMobile = window.innerWidth < 768
+  const [isMobile, setIsMobile] = useState(window.innerWidth < 768)
+
+  useEffect(() => {
+    const handleResize = () => setIsMobile(window.innerWidth < 768)
+    window.addEventListener('resize', handleResize)
+    return () => window.removeEventListener('resize', handleResize)
+  }, [])
 
   return (
     <aside className="queue">
-      <div className="panelHeading" onClick={() => setIsMobileOpen(!isMobileOpen)} style={{ cursor: isMobile ? 'pointer' : 'default', marginBottom: isMobile && !isMobileOpen ? 0 : 24 }}>
-        <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+      <div 
+        className={`panelHeading queue-heading ${isMobile && !isMobileOpen ? 'mobile-closed' : ''}`}
+        onClick={() => setIsMobileOpen(!isMobileOpen)}
+      >
+        <span className="queue-heading-title">
           YOUR FILES 
           {isMobile && (
-            <span style={{ display: 'inline-block', transform: isMobileOpen ? 'rotate(180deg)' : 'none', transition: 'transform 0.2s' }}>▾</span>
+            <ChevronDown size={16} className={`queue-heading-toggle ${isMobileOpen ? 'open' : ''}`} style={{ color: 'var(--text-muted)' }} />
           )}
         </span>
-        <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+        <div className="queue-heading-stats">
           <span>{files.length}</span>
           {files.length > 0 && (
-            <button onClick={(e) => { e.stopPropagation(); downloadAll(); }} aria-label="Download All ZIP" style={{ background: 'transparent', padding: '4px', cursor: 'pointer', color: 'var(--accent-primary)' }}>
+            <button onClick={(e) => { e.stopPropagation(); downloadAll(); }} aria-label="Download All ZIP" className="queue-download-btn">
               <Download size={14} />
             </button>
           )}
@@ -126,10 +133,8 @@ export function Queue({ files, activeId }: { files: PdfFile[]; activeId: string 
               </SortableContext>
             </DndContext>
           </div>
-          <div style={{ marginTop: 14, display: 'flex', gap: 8, flexDirection: 'column' }}>
-            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-              <div style={{ flex: 1, minWidth: '100%' }}><Upload compact /></div>
-            </div>
+          <div className="queue-upload-wrapper">
+            <Upload compact />
           </div>
         </motion.div>
       )}

@@ -2,22 +2,15 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#000000" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#0f0f11" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#F7F5EF" />
     <meta name="description" content="Slice — Private, fast PDF tools that run entirely in your browser. Merge, split, compress, convert, edit, sign, and more. Your files never leave your device." />
     <meta property="og:title" content="Slice — Private PDF Tools" />
     <meta property="og:description" content="Merge, split, compress, convert, edit, sign, and protect PDFs — privately and instantly in your browser." />
     <meta property="og:type" content="website" />
     <title>Slice — Private PDF Tools</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-    <script>
-      window.addEventListener("error", (event) => {
-        document.body.innerHTML = '<pre style="white-space:pre-wrap;padding:20px;color:red;background:white;font-size:16px;position:absolute;top:0;left:0;z-index:9999;width:100%;height:100%;">' + (event.error?.stack || event.message) + '</pre>';
-      });
-      window.addEventListener("unhandledrejection", (event) => {
-        document.body.innerHTML = '<pre style="white-space:pre-wrap;padding:20px;color:red;background:white;font-size:16px;position:absolute;top:0;left:0;z-index:9999;width:100%;height:100%;">' + (event.reason?.stack || event.reason) + '</pre>';
-      });
-    </script>
+    <link href="/fonts/fonts.css" rel="stylesheet">
   </head>
   <body>
     <div id="root"></div>

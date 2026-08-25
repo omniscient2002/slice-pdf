@@ -1,12 +1,17 @@
 import { useState, useEffect } from 'react'
-import { Download, Files as MergeIcon, LoaderCircle, Check, X } from 'lucide-react'
+import { Download, Files as MergeIcon, X } from 'lucide-react'
 import { toast } from 'sonner'
 import { mergePdfs } from '../../services/pdfCore'
-import { download } from '../../services/fileHelpers'
+import { download, formatBytes } from '../../services/fileHelpers'
 import { usePdfStore } from '../../store'
+import { EmptyState } from '../common/EmptyState'
+import { SuccessScreen } from '../common/SuccessScreen'
+import { ToolFooter } from '../common/ToolFooter'
 import { Upload } from '../Upload'
+import type { ProcessedOutput } from '../../types'
 import { SortableContext, verticalListSortingStrategy, useSortable } from '@dnd-kit/sortable'
-import { DndContext, closestCenter, KeyboardSensor, PointerSensor, TouchSensor, useSensor, useSensors, DragEndEvent } from '@dnd-kit/core'
+import { DndContext, closestCenter, DragEndEvent } from '@dnd-kit/core'
+import { useDndSensors } from '../../hooks/useDndSensors'
 import { CSS } from '@dnd-kit/utilities'
 import type { PdfFile } from '../../types'
 
@@ -20,7 +25,7 @@ function SortableFileItem({ id, file, onRemove }: { id: string, file: PdfFile, o
         <MergeIcon style={{ flexShrink: 0 }} />
         <span style={{ minWidth: 0 }}>
           <b className="clamp-2">{file.name}</b>
-          <small>{file.pages} pages • {(file.size / 1024 / 1024).toFixed(2)} MB</small>
+          <small>{file.pages} pages • {formatBytes(file.size)}</small>
         </span>
         <button 
           className="removeFile" 
@@ -37,7 +42,8 @@ function SortableFileItem({ id, file, onRemove }: { id: string, file: PdfFile, o
 export function MergeView() {
   const { files, remove, reset, setTool } = usePdfStore()
   const [working, setWorking] = useState(false)
-  const [result, setResult] = useState<any>(null)
+  const [result, setResult] = useState<ProcessedOutput | null>(null)
+  const [normalizeToA4, setNormalizeToA4] = useState(false)
   
   // Local state to manage order so we don't mess up global store while dragging
   const [fileOrder, setFileOrder] = useState<string[]>([])
@@ -51,11 +57,7 @@ export function MergeView() {
     }
   }, [files, fileOrder, result])
 
-  const sensors = useSensors(
-    useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
-    useSensor(TouchSensor, { activationConstraint: { distance: 5 } }),
-    useSensor(KeyboardSensor)
-  )
+  const sensors = useDndSensors()
 
   function handleDragEnd(event: DragEndEvent) {
     const { active, over } = event
@@ -75,12 +77,12 @@ export function MergeView() {
     if (files.length < 2) return toast.error('Add at least two PDFs to merge.')
     setWorking(true)
     try {
-      const orderedFiles = fileOrder.map(id => files.find(f => f.id === id)!)
-      const output = await mergePdfs(orderedFiles)
+      const orderedFiles = fileOrder.map(id => files.find(f => f.id === id)).filter(Boolean) as PdfFile[]
+      const output = await mergePdfs(orderedFiles, { normalizeToA4 })
       setResult(output)
     } catch (e) {
       console.error(e)
-      toast.error('Failed to merge PDFs.')
+      toast.error('Failed to merge PDFs: ' + String(e), { action: { label: 'Try Again', onClick: processMerge } })
     } finally {
       setWorking(false)
     }
@@ -93,35 +95,29 @@ export function MergeView() {
 
   if (result) {
     return (
-      <div className="toolEmptyState">
-        <div className="toolHero">
-          <div className="success-icon-container">
-            <Check size={32} className="success-tick" />
-          </div>
-          <h2>Merge Complete!</h2>
-          <p>Your PDFs have been successfully merged into a single document.</p>
-          <div style={{ display: 'flex', gap: 12, justifyContent: 'center', marginTop: 32 }}>
-            <button className="secondary" onClick={() => setResult(null)}>← Back to Editor</button>
+      <SuccessScreen 
+        title="Merge Complete!"
+        description="Your PDFs have been successfully merged into a single document."
+        actions={
+          <>
+            <button className="secondary" onClick={() => setResult(null)}>← Editor</button>
             <button className="secondary" onClick={() => { setTool('dashboard') }}>Back to Home</button>
             <button className="secondary" onClick={() => { setResult(null); setFileOrder([]) }}>Start Over</button>
             <button className="primary" onClick={() => download(result.name, result.bytes)}>
-              <Download size={18} style={{ marginRight: 8 }} /> Download PDF
+              <Download size={18} /> Download PDF
             </button>
-          </div>
-        </div>
-      </div>
+          </>
+        }
+      />
     )
   }
 
   if (!files.length) {
     return (
-      <div className="toolEmptyState">
-        <div className="toolHero">
-          <h2>Merge PDF</h2>
-          <p>Combine PDFs in the order you want with the easiest PDF merger available.</p>
-          <Upload />
-        </div>
-      </div>
+      <EmptyState 
+        title="Merge PDF"
+        description="Combine PDFs in the order you want with the easiest PDF merger available."
+      />
     )
   }
 
@@ -129,14 +125,27 @@ export function MergeView() {
     <div className="toolWorkspace">
       <div className="workspace workspace-merge">
         <div style={{ width: '100%', maxWidth: 600 }}>
-          <div style={{ textAlign: 'center', marginBottom: 30 }}>
+          <div className="merge-header">
             <h3>Arrange your files</h3>
-            <p style={{ color: 'var(--text-secondary)', fontSize: 14 }}>Drag and drop to reorder files. They will be merged from top to bottom.</p>
+            <p>Drag and drop to reorder files. They will be merged from top to bottom.</p>
+          </div>
+          
+          <div style={{ marginBottom: 'var(--space-4)', display: 'flex', alignItems: 'center', gap: 'var(--space-2)' }}>
+            <input
+              type="checkbox"
+              id="normalizeA4"
+              checked={normalizeToA4}
+              onChange={e => setNormalizeToA4(e.target.checked)}
+              style={{ width: 16, height: 16, cursor: 'pointer' }}
+            />
+            <label htmlFor="normalizeA4" style={{ fontSize: 'var(--font-sm)', color: 'var(--text-secondary)', cursor: 'pointer' }}>
+              Normalize all pages to A4
+            </label>
           </div>
           
           <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
             <SortableContext items={fileOrder} strategy={verticalListSortingStrategy}>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+              <div className="merge-list">
                 {fileOrder.map(id => {
                   const file = files.find(f => f.id === id)
                   if (!file) return null
@@ -146,23 +155,23 @@ export function MergeView() {
             </SortableContext>
           </DndContext>
           
-          <div style={{ marginTop: 24 }}>
+          <div style={{ marginTop: 'var(--space-6)' }}>
              <Upload compact />
           </div>
-          <div style={{ display: 'flex', gap: 12, marginTop: 40, flexWrap: 'wrap', justifyContent: 'center' }}>
-            <button className="secondary" onClick={() => { setFileOrder([]) }}>Clear files</button>
+          <div className="merge-actions">
+            <button className="secondary" onClick={() => { setFileOrder([]); reset() }}>Clear files</button>
           </div>
         </div>
       </div>
 
-      <footer className="toolFooter" style={{ justifyContent: 'center' }}>
-        <div className="footerActions" style={{ width: '100%', justifyContent: 'center' }}>
-          <button className="primary" onClick={processMerge} disabled={working || files.length < 2}>
-            {working ? <LoaderCircle className="spin" /> : <MergeIcon />}
-            {working ? 'Merging…' : 'Merge PDFs'}
-          </button>
-        </div>
-      </footer>
+      <ToolFooter
+        onClear={() => setFileOrder([])}
+        onProcess={processMerge}
+        isProcessing={working}
+        processLabel="Merge PDFs"
+        processIcon={<MergeIcon size={18} />}
+        processDisabled={files.length < 2}
+      />
     </div>
   )
 }

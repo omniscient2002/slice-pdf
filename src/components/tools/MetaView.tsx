@@ -1,13 +1,15 @@
 import { useEffect, useRef, useState } from 'react'
 import JSZip from 'jszip'
-import { Download, FilePlus2, LoaderCircle, Settings, X, Check } from 'lucide-react'
+import { Download, Settings } from 'lucide-react'
 import { toast } from 'sonner'
 import { download } from '../../services/fileHelpers'
 import { getPdfMetadata, setPdfMetadata, PdfMetadata } from '../../services/pdfMeta'
 import { forgetPreview } from '../../PagePreview'
 import { usePdfStore } from '../../store'
-import { Upload } from '../Upload'
 import { Queue } from '../Queue'
+import { EmptyState } from '../common/EmptyState'
+import { SuccessScreen } from '../common/SuccessScreen'
+import { ToolFooter } from '../common/ToolFooter'
 import type { PdfFile } from '../../types'
 
 function MetaSettings({ 
@@ -26,35 +28,35 @@ function MetaSettings({
   }
 
   return (
-    <aside className="editor" style={{ width: '320px', overflowY: 'auto' }}>
+    <aside className="editor meta-aside">
       <div className="panelHeading">
         <span>EDIT METADATA</span>
       </div>
       
-      <div className="splitList" style={{ padding: '16px', display: 'flex', flexDirection: 'column', gap: '12px' }}>
-        <label style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
-          <span style={{ fontSize: '0.85em', fontWeight: 600 }}>Title</span>
-          <input type="text" name="title" value={meta.title} onChange={handleChange} />
+      <div className="splitList meta-form">
+        <label className="meta-label">
+          <span>Title</span>
+          <input type="text" name="title" className="input" value={meta.title} onChange={handleChange} />
         </label>
-        <label style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
-          <span style={{ fontSize: '0.85em', fontWeight: 600 }}>Author</span>
-          <input type="text" name="author" value={meta.author} onChange={handleChange} />
+        <label className="meta-label">
+          <span>Author</span>
+          <input type="text" name="author" className="input" value={meta.author} onChange={handleChange} />
         </label>
-        <label style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
-          <span style={{ fontSize: '0.85em', fontWeight: 600 }}>Subject</span>
-          <input type="text" name="subject" value={meta.subject} onChange={handleChange} />
+        <label className="meta-label">
+          <span>Subject</span>
+          <input type="text" name="subject" className="input" value={meta.subject} onChange={handleChange} />
         </label>
-        <label style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
-          <span style={{ fontSize: '0.85em', fontWeight: 600 }}>Keywords</span>
-          <input type="text" name="keywords" value={meta.keywords} onChange={handleChange} />
+        <label className="meta-label">
+          <span>Keywords</span>
+          <input type="text" name="keywords" className="input" value={meta.keywords} onChange={handleChange} />
         </label>
-        <label style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
-          <span style={{ fontSize: '0.85em', fontWeight: 600 }}>Creator</span>
-          <input type="text" name="creator" value={meta.creator} onChange={handleChange} />
+        <label className="meta-label">
+          <span>Creator</span>
+          <input type="text" name="creator" className="input" value={meta.creator} onChange={handleChange} />
         </label>
-        <label style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
-          <span style={{ fontSize: '0.85em', fontWeight: 600 }}>Producer</span>
-          <input type="text" name="producer" value={meta.producer} onChange={handleChange} />
+        <label className="meta-label">
+          <span>Producer</span>
+          <input type="text" name="producer" className="input" value={meta.producer} onChange={handleChange} />
         </label>
       </div>
     </aside>
@@ -64,15 +66,17 @@ function MetaSettings({
 export function MetaView() {
   const { files, activeId, results, setStatus, setResults, reset, setTool } = usePdfStore()
   const [working, setWorking] = useState(false)
-  const [resultsOpen, setResultsOpen] = useState(true)
+  const [progress, setProgress] = useState<number | undefined>(undefined)
+  const abortControllerRef = useRef<AbortController | null>(null)
+
   const [meta, setMeta] = useState<PdfMetadata>({ title: '', author: '', subject: '', keywords: '', creator: '', producer: '' })
 
   const current = files.find((file) => file.id === activeId)
-  const currentResults = current ? results.filter((result) => result.fileId === current.id) : []
+
 
   useEffect(() => {
     if (current) {
-      getPdfMetadata(current.file).then(setMeta).catch(console.error)
+      getPdfMetadata(current).then(setMeta).catch(console.error)
     }
   }, [current])
 
@@ -81,21 +85,32 @@ export function MetaView() {
     setWorking(true)
     const output = []
     try {
+      let i = 0
+      abortControllerRef.current = new AbortController()
       for (const file of files) {
+        if (abortControllerRef.current.signal.aborted) throw new Error('Aborted')
         setStatus(file.id, 'processing')
-        const result = await setPdfMetadata(file, meta)
+        const result = await setPdfMetadata(file, meta, (p) => setProgress((i + p) / files.length), abortControllerRef.current.signal)
         output.push(...result)
         setStatus(file.id, 'done')
+        i++
       }
       setResults(output)
-      setResultsOpen(true)
+
     }
-    catch (err) {
-      console.error(err)
-      toast.error('One of the PDFs could not be updated.')
-      files.forEach((file) => setStatus(file.id, 'error'))
+    catch (e: any) {
+      if (e.message !== 'Aborted') {
+        toast.error('One of the PDFs could not be updated.')
+        files.forEach((file) => setStatus(file.id, 'error'))
+      } else {
+        toast.message('Update cancelled.')
+      }
     }
-    finally { setWorking(false) }
+    finally { 
+      setWorking(false)
+      setProgress(undefined)
+      abortControllerRef.current = null
+    }
   }
 
   async function downloadAll() {
@@ -115,35 +130,31 @@ export function MetaView() {
 
   if (results.length > 0) {
     return (
-      <div className="toolEmptyState">
-        <div className="toolHero">
-          <div className="success-icon-container">
-            <Check size={32} className="success-tick" />
-          </div>
-          <h2>Metadata Updated!</h2>
-          <p>Your PDFs have been successfully updated.</p>
-          <div style={{ display: 'flex', gap: 12, justifyContent: 'center', marginTop: 32, flexWrap: 'wrap' }}>
+      <SuccessScreen 
+        title="Metadata Updated!"
+        description="Your PDF metadata has been successfully updated."
+        actions={
+          <>
             <button className="secondary" onClick={() => setResults([])}>← Back to Editor</button>
             <button className="secondary" onClick={() => { setTool('dashboard') }}>Back to Home</button>
-            <button className="secondary" onClick={() => { setResults([]); startOver(); }}>Process Another</button>
+            <button className="secondary" onClick={() => { setResults([]); startOver(); }}>Update Another</button>
             <button className="primary" onClick={downloadAll}>
               <Download size={18} style={{ marginRight: 8 }} /> Download
             </button>
-          </div>
-        </div>
-      </div>
+          </>
+        }
+      />
     )
   }
 
-  if (!files.length) return (
-    <div className="toolEmptyState">
-      <div className="toolHero">
-        <h2>Metadata & Compare</h2>
-        <p>Edit PDF metadata properties.</p>
-        <Upload />
-      </div>
-    </div>
-  )
+  if (!files.length) {
+    return (
+      <EmptyState 
+        title="Edit PDF Metadata"
+        description="Change the author, title, keywords, creator, and other metadata fields."
+      />
+    )
+  }
 
   return (
     <div className="toolWorkspace">
@@ -151,17 +162,16 @@ export function MetaView() {
         <Queue files={files} activeId={activeId} />
         <MetaSettings current={current} meta={meta} setMeta={setMeta} />
       </div>
-      <footer className="toolFooter" style={{ justifyContent: 'center' }}>
-        <Upload compact />
-        <div className="footerActions" style={{ width: '100%', justifyContent: 'center' }}>
-          <button className="secondary" onClick={() => { startOver(); setTool('dashboard') }}>Back to Home</button>
-          <button className="secondary" onClick={startOver}>Clear files</button>
-          <button className="primary" onClick={processAll} disabled={working}>
-            {working ? <LoaderCircle className="spin" /> : <Settings />}
-            {working ? 'Applying…' : 'Apply Metadata'}
-          </button>
-        </div>
-      </footer>
+      <ToolFooter 
+        onClear={() => setResults([])}
+        onProcess={processAll}
+        isProcessing={working}
+        processLabel={progress !== undefined ? `Updating... ${Math.round(progress * 100)}%` : "Update Metadata"}
+        processIcon={<Settings size={18} />}
+        processDisabled={!files.length}
+        progress={progress}
+        onCancel={() => abortControllerRef.current?.abort()}
+      />
     </div>
   )
 }

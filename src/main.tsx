@@ -2,30 +2,36 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { registerSW } from 'virtual:pwa-register'
 import { Toaster } from 'sonner'
+import { usePdfStore } from './store'
 import App from './App'
-import './styles.css'
+import './styles/index.css'
 
-// Polyfill for mobile local network testing over HTTP
-if (typeof window !== 'undefined') {
-  try {
-    if (!window.crypto) (window as any).crypto = {}
-    if (!window.crypto.randomUUID) {
-      window.crypto.randomUUID = () => {
-        return '10000000-1000-4000-8000-100000000000'.replace(/[018]/g, (c: any) =>
-          (c ^ crypto.getRandomValues(new Uint8Array(1))[0] & 15 >> c / 4).toString(16)
-        ) as any
-      }
-    }
-    // Fallback for getRandomValues if completely missing (e.g. very old browsers)
-    if (!window.crypto.getRandomValues) {
-      window.crypto.getRandomValues = (arr: any) => {
-        for (let i = 0; i < arr.length; i++) arr[i] = Math.floor(Math.random() * 256)
-        return arr
-      }
-    }
-  } catch (e) {
-    console.warn("Could not polyfill crypto:", e);
-  }
+// Self-host fonts so the app works offline and never phones home.
+import '@fontsource/inter/400.css'
+import '@fontsource/inter/500.css'
+import '@fontsource/inter/600.css'
+import '@fontsource/space-grotesk/500.css'
+import '@fontsource/space-grotesk/600.css'
+import '@fontsource/space-grotesk/700.css'
+import '@fontsource/jetbrains-mono/400.css'
+
+function AppWrapper() {
+  const theme = usePdfStore((s) => s.theme)
+  return (
+    <>
+      <App />
+      <Toaster
+        theme={theme}
+        richColors
+        closeButton
+        position="top-center"
+        duration={4000}
+        style={{
+          paddingTop: 'env(safe-area-inset-top, 0px)'
+        }}
+      />
+    </>
+  )
 }
 
 import { ErrorBoundary } from './components/ErrorBoundary'
@@ -34,8 +40,7 @@ registerSW({ immediate: true })
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <ErrorBoundary>
-      <App />
-      <Toaster theme="dark" richColors closeButton duration={1000} />
+      <AppWrapper />
     </ErrorBoundary>
   </StrictMode>
 )

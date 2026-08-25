@@ -2,12 +2,29 @@ import { HelpCircle, Scissors, ShieldCheck, ArrowLeft, Sun, Moon } from 'lucide-
 import { usePdfStore } from '../store'
 
 export function Navigation() {
-  const { activeTool, setTool, theme, toggleTheme } = usePdfStore()
+  const { files, activeTool, navigateTool, setTool, theme, toggleTheme, requestConfirm, openHelp } = usePdfStore()
+
+  function confirmThenGoHome(onConfirm: () => void) {
+    if (files.length > 0) {
+      requestConfirm({
+        title: 'Unsaved work',
+        message: 'Going back will clear all loaded files. Continue?',
+        confirmLabel: 'Continue',
+        onConfirm
+      })
+    } else {
+      onConfirm()
+    }
+  }
+
+  function handleBackToTools() {
+    confirmThenGoHome(() => setTool('dashboard'))
+  }
 
   return (
     <header className="main-header">
       <div className="header-top">
-        <div className="brand" onClick={() => setTool('dashboard')} style={{ cursor: 'pointer' }}>
+        <div className="brand" onClick={() => confirmThenGoHome(() => setTool('dashboard'))} style={{ cursor: 'pointer' }}>
           <span><Scissors strokeWidth={2.5} size={24} /></span>Slice.
         </div>
         
@@ -22,17 +39,36 @@ export function Navigation() {
           >
             {theme === 'dark' ? <Sun size={20} strokeWidth={2.5} /> : <Moon size={20} strokeWidth={2.5} />}
           </button>
-          <button className="iconButton" aria-label="Help" onClick={() => setTool('help')}><HelpCircle size={20} strokeWidth={2.5} /></button>
+          <button className="iconButton" aria-label="Help" onClick={() => {
+            if (activeTool !== 'dashboard' && activeTool !== 'help') {
+              openHelp(activeTool)
+            } else {
+              navigateTool('help')
+            }
+          }}><HelpCircle size={20} strokeWidth={2.5} /></button>
         </div>
       </div>
       
       {activeTool !== 'dashboard' && (
         <div className="header-nav-row">
           <button 
-            onClick={() => setTool('dashboard')} 
+            onClick={handleBackToTools} 
             className="backToToolsBtn"
           >
             <ArrowLeft size={16} strokeWidth={2.5} /> Back to Tools
+            {files.length > 0 && (
+              <span style={{ 
+                background: 'var(--color-accent)', 
+                color: 'var(--color-accent-text)', 
+                padding: '2px 8px', 
+                borderRadius: 'var(--radius-full)', 
+                fontSize: '11px', 
+                fontWeight: 600,
+                marginLeft: '8px'
+              }}>
+                {files.length} {files.length === 1 ? 'file' : 'files'}
+              </span>
+            )}
           </button>
         </div>
       )}

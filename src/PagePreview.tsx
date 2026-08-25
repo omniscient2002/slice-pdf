@@ -1,16 +1,16 @@
 import { useEffect, useRef, useState } from 'react'
 import type { PDFDocumentProxy } from 'pdfjs-dist/legacy/build/pdf.mjs'
-import { FileWarning, LoaderCircle } from 'lucide-react'
+import { FileWarning } from 'lucide-react'
+import { getPdfJs } from './services/pdfJs'
 import './page-preview.css'
 
-interface PagePreviewProps { file: File; pageNumber: number }
+interface PagePreviewProps { file: File; pageNumber: number; onClick?: (e: React.MouseEvent<HTMLCanvasElement>) => void }
 const documents = new WeakMap<File, Promise<PDFDocumentProxy>>()
 
 async function documentFor(file: File) {
   const cached = documents.get(file)
   if (cached) return cached
-  const promise = import('pdfjs-dist/legacy/build/pdf.mjs').then(async (pdfjs) => {
-    pdfjs.GlobalWorkerOptions.workerSrc = new URL('pdfjs-dist/legacy/build/pdf.worker.min.mjs', import.meta.url).toString()
+  const promise = getPdfJs().then(async (pdfjs) => {
     return pdfjs.getDocument({ data: new Uint8Array(await file.arrayBuffer()) }).promise
   })
   documents.set(file, promise)
@@ -18,7 +18,7 @@ async function documentFor(file: File) {
 }
 
 /** Renders a page into a canvas. One shared PDF.js document is kept for all thumbnails of a file. */
-export function PagePreview({ file, pageNumber }: PagePreviewProps) {
+export function PagePreview({ file, pageNumber, onClick }: PagePreviewProps) {
   const containerRef = useRef<HTMLDivElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const [state, setState] = useState<'idle' | 'loading' | 'ready' | 'error'>('idle')
@@ -59,8 +59,8 @@ export function PagePreview({ file, pageNumber }: PagePreviewProps) {
 
   return (
     <div ref={containerRef} style={{ width: '100%', height: '100%', minHeight: 120, position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-      {isVisible && <canvas ref={canvasRef} className={`pageCanvas ${state === 'ready' ? 'visible' : ''}`} aria-label={`Preview of page ${pageNumber}`} />}
-      {(state === 'loading' || state === 'idle') && <LoaderCircle className="spin pageLoading" aria-label="Loading page preview" />}
+      {isVisible && <canvas ref={canvasRef} onClick={onClick} className={`pageCanvas ${state === 'ready' ? 'visible' : ''}`} aria-label={`Preview of page ${pageNumber}`} />}
+      {(state === 'loading' || state === 'idle') && <div className="skeleton pageLoading" style={{ width: '100%', height: '100%', aspectRatio: '1 / 1.414', borderRadius: 'var(--radius-sm)' }} aria-label="Loading page preview" />}
       {state === 'error' && <FileWarning className="pageError" aria-label="Could not render page preview" />}
     </div>
   )
