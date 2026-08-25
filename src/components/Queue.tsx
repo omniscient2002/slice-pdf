@@ -16,7 +16,7 @@ import { useDndSensors } from '../hooks/useDndSensors'
 
 
 
-function SortableQueueItem({ file, activeId }: { file: PdfFile; activeId: string | null }) {
+function SortableQueueItem({ file, activeId, renderFileMeta }: { file: PdfFile; activeId: string | null; renderFileMeta?: (file: PdfFile) => React.ReactNode }) {
   const active = usePdfStore(s => s.active)
   const remove = usePdfStore(s => s.remove)
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: file.id })
@@ -62,11 +62,16 @@ function SortableQueueItem({ file, activeId }: { file: PdfFile; activeId: string
           <X size={16} />
         </button>
       </div>
+      {renderFileMeta && (
+        <div className="queue-file-meta" onClick={(e) => e.stopPropagation()} onPointerDown={(e) => e.stopPropagation()}>
+          {renderFileMeta(file)}
+        </div>
+      )}
     </motion.div>
   )
 }
 
-export function Queue({ files, activeId }: { files: PdfFile[]; activeId: string | null }) {
+export function Queue({ files, activeId, renderFileMeta }: { files: PdfFile[]; activeId: string | null; renderFileMeta?: (file: PdfFile) => React.ReactNode }) {
   const reorderFiles = usePdfStore(s => s.reorderFiles)
   const setTool = usePdfStore(s => s.setTool)
   
@@ -132,7 +137,7 @@ export function Queue({ files, activeId }: { files: PdfFile[]; activeId: string 
               <SortableContext items={files.map(f => f.id)} strategy={verticalListSortingStrategy}>
                 <AnimatePresence initial={false}>
                   {files.map((file) => (
-                    <SortableQueueItem key={file.id} file={file} activeId={activeId} />
+                    <SortableQueueItem key={file.id} file={file} activeId={activeId} renderFileMeta={renderFileMeta} />
                   ))}
                 </AnimatePresence>
               </SortableContext>

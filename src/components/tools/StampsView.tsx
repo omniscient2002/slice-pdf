@@ -50,7 +50,7 @@ export function StampsView() {
           <>
             <button className="secondary" onClick={() => setResult(null)}>← Back to Editor</button>
             <button className="secondary" onClick={() => { setTool('dashboard') }}>Back to Home</button>
-            <button className="secondary" onClick={() => { setResult(null) }}>Process Another</button>
+            <button className="secondary" onClick={() => { setResult(null); reset() }}>Process Another</button>
             <button className="primary" onClick={() => download(result.name, result.bytes, result.type)}>
               <Download size={18} style={{ marginRight: 8 }} /> Download PDF
             </button>

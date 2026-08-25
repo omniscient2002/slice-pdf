@@ -182,7 +182,7 @@ export function OrganizeView() {
           <>
             <button className="secondary" onClick={() => setResult(null)}>← Back to Editor</button>
             <button className="secondary" onClick={() => { setTool('dashboard') }}>Back to Home</button>
-            <button className="secondary" onClick={() => { setResult(null); setPages([]); pagesRef.current = []; historyIndexRef.current = -1 }}>Start Over</button>
+            <button className="secondary" onClick={() => { setResult(null); setPages([]); pagesRef.current = []; historyIndexRef.current = -1; reset() }}>Start Over</button>
             <button className="primary" onClick={() => download(result.name, result.bytes)}>
               <Download size={18} style={{ marginRight: 8 }} /> Download PDF
             </button>

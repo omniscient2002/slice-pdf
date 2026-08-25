@@ -70,7 +70,7 @@ export function ProtectView() {
         description="Your PDF security settings have been updated successfully."
         actions={
           <>
-            <Button variant="secondary" onClick={() => { setResult(null); setPassword('') }}>Process Another</Button>
+            <Button variant="secondary" onClick={() => { setResult(null); setPassword(''); reset() }}>Process Another</Button>
             <Button variant="secondary" onClick={() => { setTool('dashboard') }}>Back to Home</Button>
             <Button variant="primary" onClick={() => download(result.name, result.bytes, result.type)}>
               <Download size={18} /> Download

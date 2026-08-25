@@ -81,7 +81,7 @@ export function ConvertView() {
         description={`Your ${files.length > 1 ? 'files have' : 'file has'} been successfully converted.`}
         actions={
           <>
-            <button className="secondary" onClick={() => { setResults([]) }}>Convert Another</button>
+            <button className="secondary" onClick={() => { setResults([]); reset() }}>Convert Another</button>
             <button className="secondary" onClick={() => { setTool('dashboard') }}>Back to Home</button>
             <button className="primary" onClick={handleDownload}>
               <Download size={18} /> {results.length > 1 ? 'Download ZIP' : 'Download File'}

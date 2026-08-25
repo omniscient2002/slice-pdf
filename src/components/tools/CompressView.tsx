@@ -130,8 +130,11 @@ export function CompressView() {
   const [progress, setProgress] = useState<number | undefined>(undefined)
   const abortControllerRef = useRef<AbortController | null>(null)
 
-  const [level, setLevel] = useState<CompressionLevel>('medium')
+  const [levels, setLevels] = useState<Record<string, CompressionLevel>>({})
   const [noImprovement, setNoImprovement] = useState(false)
+
+  const getLevel = (id: string): CompressionLevel => levels[id] ?? 'medium'
+  const setFileLevel = (id: string, lvl: CompressionLevel) => setLevels(prev => ({ ...prev, [id]: lvl }))
 
   const current = files.find((file) => file.id === activeId)
 
@@ -147,8 +150,8 @@ export function CompressView() {
       if (abortControllerRef.current.signal.aborted) break
       try {
         setStatus(file.id, 'processing')
-        // Only one result per file for compression
-        const result = await compressPdf(file, level, (p) => setProgress((i + p) / files.length), abortControllerRef.current.signal)
+        // Per-file compression level
+        const result = await compressPdf(file, getLevel(file.id), (p) => setProgress((i + p) / files.length), abortControllerRef.current.signal)
         output.push(...result)
         setStatus(file.id, 'done')
       } catch (err: any) {
@@ -268,11 +271,33 @@ export function CompressView() {
     <div className="toolWorkspace">
       <div className="workspace workspace-split-2">
         <div style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
-          <Queue files={files} activeId={activeId} />
+          <Queue
+            files={files}
+            activeId={activeId}
+            renderFileMeta={(file) => (
+              <div className="queue-level-select" role="radiogroup" aria-label={`Compression level for ${file.name}`}>
+                {(['low', 'medium', 'high'] as CompressionLevel[]).map(lvl => (
+                  <button
+                    key={lvl}
+                    type="button"
+                    className={`queue-level-btn ${getLevel(file.id) === lvl ? 'active' : ''}`}
+                    onClick={() => setFileLevel(file.id, lvl)}
+                    aria-pressed={getLevel(file.id) === lvl}
+                  >
+                    {lvl}
+                  </button>
+                ))}
+              </div>
+            )}
+          />
         </div>
         <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', width: '100%', padding: 'var(--space-10)' }}>
           <div className="card" style={{ width: '100%', maxWidth: '400px', padding: 0, overflow: 'hidden' }}>
-            <CompressOptions current={current} level={level} setLevel={setLevel} />
+            <CompressOptions
+              current={current}
+              level={current ? getLevel(current.id) : 'medium'}
+              setLevel={(l) => { if (current) setFileLevel(current.id, l) }}
+            />
           </div>
         </div>
       </div>

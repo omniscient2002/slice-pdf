@@ -137,6 +137,42 @@
   color: var(--color-danger);
 }
 
+.queue-file-meta {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+}
+
+.queue-level-select {
+  display: flex;
+  gap: 4px;
+}
+
+.queue-level-btn {
+  padding: 3px 8px;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: capitalize;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--border-color);
+  background: var(--bg-elevated);
+  color: var(--text-secondary);
+  cursor: pointer;
+  min-height: 26px;
+  transition: all 0.15s;
+}
+
+.queue-level-btn:hover {
+  color: var(--text-primary);
+  border-color: var(--text-muted);
+}
+
+.queue-level-btn.active {
+  background: var(--accent-mint);
+  color: var(--icon-text-mint);
+  border-color: var(--accent-mint);
+}
+
 .fileItem.selected .removeFile {
   color: var(--color-accent-text);
   opacity: 0.8;

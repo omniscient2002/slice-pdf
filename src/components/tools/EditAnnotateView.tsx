@@ -274,7 +274,7 @@ export function EditAnnotateView() {
         description="Your annotations have been flattened into the PDF."
         actions={
           <>
-            <button className="secondary" onClick={() => setResult(null)}>Annotate Another</button>
+            <button className="secondary" onClick={() => { setResult(null); reset() }}>Annotate Another</button>
             <button className="secondary" onClick={() => { setTool('dashboard') }}>Back to Home</button>
             <button className="primary" onClick={() => download(result.name, result.bytes, result.type)}>
               <Download size={18} /> Download PDF

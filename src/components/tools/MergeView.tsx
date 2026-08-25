@@ -105,7 +105,7 @@ export function MergeView() {
           <>
             <button className="secondary" onClick={() => setResult(null)}>← Editor</button>
             <button className="secondary" onClick={() => { setTool('dashboard') }}>Back to Home</button>
-            <button className="secondary" onClick={() => { setResult(null); setFileOrder([]) }}>Start Over</button>
+            <button className="secondary" onClick={() => { setResult(null); setFileOrder([]); reset() }}>Start Over</button>
             <button className="primary" onClick={() => download(result.name, result.bytes)}>
               <Download size={18} /> Download PDF
             </button>

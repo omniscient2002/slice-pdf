@@ -10,25 +10,29 @@ export async function addWatermark(file: PdfFile, text: string): Promise<Process
   
   const helveticaFont = await pdf.embedFont(StandardFonts.HelveticaBold)
   const pages = pdf.getPages()
+
+  const angle = 45 * (Math.PI / 180)
+  const cos = Math.cos(angle)
+  const sin = Math.sin(angle)
   
   for (const page of pages) {
     const { width, height } = page.getSize()
-    // Scale the watermark to the page so it is clearly visible on any size.
-    const size = Math.max(42, Math.min(width, height) * 0.14)
+    // Scale the watermark to the page so the full word stays visible.
+    const size = Math.max(28, Math.min(width, height) * 0.09)
     const textWidth = helveticaFont.widthOfTextAtSize(text, size)
     const textHeight = helveticaFont.heightAtSize(size)
     
-    // Center of the page
-    const centerX = width / 2
-    const centerY = height / 2
+    // Position the origin so the ROTATED text is centered on the page.
+    const x = width / 2 - (cos * textWidth - sin * textHeight) / 2
+    const y = height / 2 - (sin * textWidth + cos * textHeight) / 2
     
     page.drawText(text, {
-      x: centerX - (textWidth / 2),
-      y: centerY - (textHeight / 2),
+      x,
+      y,
       size,
       font: helveticaFont,
       color: rgb(0.5, 0.5, 0.5),
-      opacity: 0.55,
+      opacity: 0.5,
       rotate: degrees(45)
     })
   }
