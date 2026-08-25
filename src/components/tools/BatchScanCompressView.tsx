@@ -407,9 +407,8 @@ export function BatchScanCompressView() {
               disabled={currentPages.length === 0}
               className="batch-camera-btn-stage"
               style={{
-                background: currentPages.length > 0 ? 'var(--surface-orange)' : 'rgba(255,255,255,0.1)',
-                color: currentPages.length > 0 ? 'var(--text-orange)' : 'rgba(255,255,255,0.5)',
-                opacity: currentPages.length === 0 ? 0.7 : 1,
+                background: currentPages.length > 0 ? 'var(--surface-orange)' : 'rgba(255,255,255,0.22)',
+                color: currentPages.length > 0 ? 'var(--text-orange)' : 'rgba(255,255,255,0.95)',
               }}
             >
               Stage ({currentPages.length})
@@ -434,7 +433,7 @@ export function BatchScanCompressView() {
               className="batch-camera-btn-done"
               style={{
                 background: 'var(--color-accent)', color: 'var(--color-accent-text)',
-                opacity: (stagedDocs.length === 0 && currentPages.length === 0) ? 0.5 : 1
+                opacity: (stagedDocs.length === 0 && currentPages.length === 0) ? 0.85 : 1
               }}
             >
               Done

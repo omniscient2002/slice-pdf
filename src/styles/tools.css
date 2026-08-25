@@ -388,20 +388,13 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
+  padding: var(--space-5);
 }
 
 .compression-options {
-  padding: var(--space-4);
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
-}
-
-@media (min-width: 768px) {
-  .compression-options {
-    padding: var(--space-5);
-    gap: var(--space-3);
-  }
 }
 
 .compression-option {
@@ -530,7 +523,7 @@
 
 /* Compression output preview */
 .compress-preview {
-  padding: 0 var(--space-4) var(--space-4);
+  padding: 0;
 }
 
 @media (min-width: 768px) {
@@ -1209,9 +1202,9 @@
   gap: var(--space-2);
   padding: var(--space-3) var(--space-5);
   border-radius: var(--radius-md);
-  background: rgba(255, 255, 255, 0.1);
-  color: var(--text-primary);
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.22);
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.4);
   font-weight: 600;
   font-size: 14px;
   cursor: pointer;
@@ -1219,7 +1212,7 @@
 }
 
 .batch-camera-btn-upload:hover {
-  background: rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.32);
 }
 
 .batch-camera-btn-upload:focus-visible {

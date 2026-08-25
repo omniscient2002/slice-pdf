@@ -81,13 +81,10 @@ const getInitialTheme = (): 'dark' | 'light' => {
       if (saved === 'light') document.documentElement.classList.add('light-theme')
       return saved
     }
-    const prefersLight = window.matchMedia('(prefers-color-scheme: light)').matches
-    if (prefersLight) {
-      document.documentElement.classList.add('light-theme')
-      return 'light'
-    }
   }
-  return 'dark'
+  // Light mode is the default.
+  document.documentElement.classList.add('light-theme')
+  return 'light'
 }
 
 const VALID_TOOLS: ToolId[] = [

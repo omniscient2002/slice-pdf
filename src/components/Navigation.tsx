@@ -1,4 +1,4 @@
-import { HelpCircle, Scissors, ShieldCheck, ArrowLeft, Sun, Moon, Info } from 'lucide-react'
+import { HelpCircle, ArrowLeft, Sun, Moon, Info } from 'lucide-react'
 import { usePdfStore } from '../store'
 
 export function Navigation() {
@@ -39,7 +39,8 @@ export function Navigation() {
           onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); confirmThenGoHome(() => setTool('dashboard')) } }}
           style={{ cursor: 'pointer' }}
         >
-          <span><Scissors strokeWidth={2.5} size={24} /></span>Slice.
+          <img className="brand-icon" src="/founder/app-icon.png" alt="Slice. PDF" />
+          <span>Slice. PDF</span>
         </div>
         
         <div className="headerActions">
@@ -61,7 +62,7 @@ export function Navigation() {
             <Info size={20} strokeWidth={2.5} />
           </button>
           <button className="iconButton" aria-label="Help" onClick={() => {
-            if (activeTool !== 'dashboard' && activeTool !== 'help') {
+            if (activeTool !== 'dashboard' && activeTool !== 'help' && activeTool !== 'founder') {
               openHelp(activeTool)
             } else {
               navigateTool('help')
