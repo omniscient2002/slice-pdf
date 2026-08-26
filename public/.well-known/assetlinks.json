@@ -4,7 +4,7 @@
     "target": {
       "namespace": "android_app",
       "package_name": "com.likhith.slicepdf",
-      "sha256_cert_fingerprints": ["31:C7:09:30:0A:BC:E0:16:C7:CD:B6:2B:7B:A9:1D:D1:D5:C9:AA:E9:3B:90:A7:D7:A8:61:02:57:32:C8:B2:1B"]
+      "sha256_cert_fingerprints": ["55:30:08:23:0D:30:E0:F6:35:53:D5:50:3E:1B:39:AD:50:32:E4:C2:5B:D1:D7:C8:69:67:6A:C1:97:FB:FC:DF"]
     }
   }
 ]
