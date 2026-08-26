@@ -1,0 +1,10 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.likhith.slicepdf",
+      "sha256_cert_fingerprints": ["31:C7:09:30:0A:BC:E0:16:C7:CD:B6:2B:7B:A9:1D:D1:D5:C9:AA:E9:3B:90:A7:D7:A8:61:02:57:32:C8:B2:1B"]
+    }
+  }
+]
