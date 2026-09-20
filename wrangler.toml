@@ -1,0 +1,11 @@
+# Cloudflare Workers project that serves the built static site.
+# The dashboard build command should be:
+#   npx playwright install --with-deps chromium && npm run build:seo
+name = "slice-pdf"
+compatibility_date = "2026-09-01"
+
+[assets]
+# Serve the production build (43 prerendered pages, sitemap, robots, 404).
+directory = "./dist"
+# Return dist/404.html with a real 404 for unknown paths (no SPA fallback).
+not_found_handling = "404-page"
