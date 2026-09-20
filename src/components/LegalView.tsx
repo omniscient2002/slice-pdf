@@ -1,5 +1,6 @@
 import { SITE_CONTACT, type SeoRoute } from '../seo/routes'
 import { RelatedLinks, SiteFooter } from './SeoNav'
+import { RazorpayButton } from './RazorpayButton'
 
 function slugify(heading: string): string {
   return heading
@@ -57,11 +58,16 @@ export function LegalView({ route }: { route: SeoRoute }) {
 
         {route.cta && (
           <div className="legal-cta">
-            {route.cta.href ? (
+            {route.razorpayButtonId ? (
+              <>
+                <p className="legal-cta-note">{route.cta.label}</p>
+                <RazorpayButton buttonId={route.razorpayButtonId} />
+              </>
+            ) : route.cta.href ? (
               <a className="guide-cta" href={route.cta.href}>{route.cta.label}</a>
             ) : (
               <>
-                <p className="legal-cta-note">{route.cta.note}</p>
+                {route.cta.note && <p className="legal-cta-note">{route.cta.note}</p>}
                 <a className="guide-cta" href={`mailto:${SITE_CONTACT}?subject=Support%20Slice%20PDF`}>
                   Email us to support Slice PDF
                 </a>

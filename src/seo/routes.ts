@@ -46,6 +46,8 @@ export interface SeoRoute {
   sections?: SeoSection[]
   faq?: SeoFaq[]
   cta?: SeoCta
+  /** Razorpay Payment Button id (renders the hosted support button). */
+  razorpayButtonId?: string
   related: string[]
   priority?: number
   changefreq?: string

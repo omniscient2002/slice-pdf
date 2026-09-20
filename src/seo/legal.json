@@ -78,7 +78,7 @@
       {
         "heading": "10. Third-Party Services",
         "paragraphs": [
-          "Some features rely on third-party services. Support payments, when enabled, are processed by our payment provider, Razorpay. The Slice PDF Studio Android app may use Google Play Services components for on-device document scanning. Your use of those services may be subject to their own terms and privacy policies."
+          "Some features rely on third-party services. Support payments are processed by our payment provider, Razorpay. The Slice PDF Studio Android app may use Google Play Services components for on-device document scanning. Your use of those services may be subject to their own terms and privacy policies."
         ]
       },
       {
@@ -86,7 +86,7 @@
         "paragraphs": [
           "The core tools are free. You may optionally support the continued development, maintenance, infrastructure and improvement of the project by making a voluntary support contribution, which some users refer to as a donation.",
           "A support contribution is voluntary and, under the current model, one-time. It is not a purchase of goods or services, not a subscription, not a premium licence, and not a charitable donation. Supporting the project does not entitle you to additional features unless a specific offer says so.",
-          "Support payments, when enabled, are processed by our third-party payment provider, Razorpay. We do not store your card details. Refunds are governed by our Refund Policy, and cancellations by our Cancellation Policy."
+          "Support payments are processed by our third-party payment provider, Razorpay. We do not store your card details. Refunds are governed by our Refund Policy, and cancellations by our Cancellation Policy."
         ]
       },
       {
@@ -206,7 +206,7 @@
       {
         "heading": "6. Cookies",
         "paragraphs": [
-          "We do not set cookies for tracking, advertising or analytics. We do not use cookies to identify you."
+          "We do not set cookies for tracking, advertising or analytics, and we do not use cookies to identify you. Our third-party payment provider may set cookies when you use the support payment flow (see section 9)."
         ]
       },
       {
@@ -229,7 +229,7 @@
       {
         "heading": "9. Payment Processing",
         "paragraphs": [
-          "Support contributions, when enabled, are optional. Payments are processed by our third-party payment provider, Razorpay. When you make a support payment, the payment details needed to complete the transaction are handled by Razorpay and are subject to Razorpay's own terms and privacy policy.",
+          "Support contributions are optional. Payments are processed by our third-party payment provider, Razorpay. When you open the support page, the payment provider's button script is loaded from Razorpay so the support button can work, and Razorpay may set cookies and process data as part of the payment flow. When you make a support payment, the payment details needed to complete the transaction are handled by Razorpay and are subject to Razorpay's own terms and privacy policy.",
           "We do not store your card or bank details on our systems. We may receive limited information related to the payment, such as confirmation that a payment was completed and a payment reference, which we use to administer support and respond to enquiries."
         ]
       },
@@ -505,9 +505,9 @@
       }
     ],
     "cta": {
-      "label": "Support via Razorpay",
-      "note": "Support payments are being set up. Email slice.pdf.india@gmail.com and we'll let you know as soon as they are live."
+      "label": "Support via Razorpay"
     },
+    "razorpayButtonId": "pl_TeS7MgsZDhpqcn",
     "related": ["/terms", "/privacy", "/refund", "/cancellation"],
     "priority": 0.4,
     "changefreq": "yearly"
