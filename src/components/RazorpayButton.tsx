@@ -16,11 +16,15 @@ export function RazorpayButton({ buttonId }: { buttonId: string }) {
     const el = ref.current
     if (!el) return
     el.innerHTML = ''
+    // Razorpay's payment-button.js requires its script tag to live inside a
+    // <form>; otherwise it raises an alert instead of rendering the button.
+    const form = document.createElement('form')
     const script = document.createElement('script')
     script.src = 'https://checkout.razorpay.com/v1/payment-button.js'
     script.async = true
     script.setAttribute('data-payment_button_id', buttonId)
-    el.appendChild(script)
+    form.appendChild(script)
+    el.appendChild(form)
     return () => {
       el.innerHTML = ''
     }
