@@ -7,6 +7,12 @@
 name = "slice-pdf"
 compatibility_date = "2026-09-01"
 
+# Attach the production domain as a Workers Custom Domain (wrangler manages the
+# DNS record and certificate). Comment this out to take the site offline.
+routes = [
+  { pattern = "slicepdf.site", custom_domain = true }
+]
+
 [assets]
 # Serve the production build (43 prerendered pages, sitemap, robots, 404).
 directory = "./dist"
