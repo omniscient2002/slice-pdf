@@ -1,6 +1,9 @@
 # Cloudflare Workers project that serves the built static site.
-# The dashboard build command should be:
-#   npx playwright install --with-deps chromium && npm run build:seo
+#
+# Cloudflare's build image cannot run the Playwright prerender (missing system
+# libraries and no root to install them), so we build locally and deploy the
+# finished output:
+#   npm run build:seo && npx wrangler deploy
 name = "slice-pdf"
 compatibility_date = "2026-09-01"
 
@@ -9,3 +12,6 @@ compatibility_date = "2026-09-01"
 directory = "./dist"
 # Return dist/404.html with a real 404 for unknown paths (no SPA fallback).
 not_found_handling = "404-page"
+# Serve /merge-pdf (matching our canonical URLs and sitemap) instead of
+# 307-redirecting it to /merge-pdf/.
+html_handling = "drop-trailing-slash"

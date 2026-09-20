@@ -1,0 +1,45 @@
+name: Deploy
+
+# Manual only until CLOUDFLARE_API_TOKEN / CLOUDFLARE_ACCOUNT_ID secrets exist.
+# After adding them, restore:
+#   on:
+#     push:
+#       branches: [main]
+on:
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      # GitHub's runners allow installing Chromium's system libraries, which
+      # Cloudflare's builder cannot. This is why the prerender runs here.
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Build (prerender 43 pages)
+        run: npm run build:seo
+
+      - name: Verify build output
+        run: |
+          test -f dist/sitemap.xml
+          test -f dist/404.html
+          test -f dist/privacy/index.html
+          echo "routes: $(find dist -name index.html | wc -l)"
+
+      - name: Deploy to Cloudflare
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: deploy
