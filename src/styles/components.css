@@ -475,7 +475,7 @@
 }
 
 /* Bottom Action Bar */
-footer {
+footer.toolFooter {
   position: fixed;
   bottom: 0;
   left: 0;
@@ -496,7 +496,7 @@ footer {
 }
 
 @media (min-width: 768px) {
-  footer {
+  footer.toolFooter {
     bottom: 40px;
     right: 10%;
     left: auto;
@@ -1573,6 +1573,8 @@ footer {
 .modal-panel {
   width: 100%;
   max-width: 420px;
+  max-height: 85dvh;
+  overflow-y: auto;
   background: var(--bg-surface);
   border-radius: var(--radius-lg) var(--radius-lg) 0 0;
   padding: var(--space-5);

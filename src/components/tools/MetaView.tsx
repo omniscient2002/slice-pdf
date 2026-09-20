@@ -1,10 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
-import JSZip from 'jszip'
 import { Download, Settings } from 'lucide-react'
 import { toast } from 'sonner'
-import { download } from '../../services/fileHelpers'
+import { download, buildZip } from '../../services/fileHelpers'
 import { getPdfMetadata, setPdfMetadata, PdfMetadata } from '../../services/pdfMeta'
-import { forgetPreview } from '../../PagePreview'
+import { forgetPreview } from '../../services/previewCache'
 import { usePdfStore } from '../../store'
 import { Queue } from '../Queue'
 import { EmptyState } from '../common/EmptyState'
@@ -130,9 +129,7 @@ export function MetaView() {
     if (results.length === 1) {
        return download(results[0].name, results[0].bytes)
     }
-    const zip = new JSZip()
-    results.forEach((result) => zip.file(result.name, result.bytes))
-    download('metadata-pdfs.zip', new Uint8Array(await zip.generateAsync({ type: 'uint8array' })), 'application/zip')
+    download('metadata-pdfs.zip', await buildZip(results.map((result) => ({ name: result.name, bytes: result.bytes }))), 'application/zip')
   }
 
   function startOver() {

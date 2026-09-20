@@ -1,0 +1,328 @@
+/* Snip — the Slice PDF companion. Fixed identity colours (paper + ink) so the
+   character looks the same in light and dark themes. */
+:root {
+  --snip-ball-light: #c9b8ff;
+  --snip-ball-dark: #8b6cf0;
+  --snip-eye: #ffffff;
+  --snip-ink: #2b2a33;
+  --snip-blush: #ffb4a8;
+  --snip-gloss: rgba(255, 255, 255, 0.65);
+}
+
+/* The root is anchored at the viewport origin; its position is driven by the
+   movement director in Mascot.tsx via a framer-motion x/y transform. The bubble
+   and menu are absolutely positioned so they never affect the anchor. */
+.mascot-root {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 900;
+  width: max-content;
+  pointer-events: none;
+}
+
+.mascot-root > * {
+  pointer-events: auto;
+}
+
+/* While perched on a hovered tile the ball must not steal hover/clicks. */
+.mascot-root[data-perched='true'] > * {
+  pointer-events: none;
+}
+
+.mascot-dock {
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+}
+
+.mascot-character {
+  background: transparent;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  line-height: 0;
+  border-radius: 50%;
+  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.18));
+  transition: transform 0.2s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.mascot-character:hover {
+  transform: translateY(-2px);
+}
+
+.mascot-character:active {
+  transform: translateY(0);
+}
+
+.mascot-character:focus-visible,
+.mascot-settings:focus-visible,
+.mascot-bubble-close:focus-visible,
+.mascot-btn:focus-visible,
+.mascot-menu button:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.mascot-svg {
+  display: block;
+}
+
+.mascot-settings {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 1px solid var(--border-color);
+  background: var(--bg-elevated);
+  color: var(--text-secondary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  opacity: 0.6;
+  transition: opacity 0.2s ease;
+}
+
+.mascot-settings:hover,
+.mascot-settings[aria-expanded='true'] {
+  opacity: 1;
+}
+
+.mascot-bubble {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  right: 0;
+  max-width: min(78vw, 264px);
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+  border: 1px solid var(--border-color);
+  border-radius: 14px;
+  padding: 10px 12px;
+  box-shadow: var(--shadow-lg);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.mascot-bubble-body {
+  padding-right: 14px;
+}
+
+.mascot-bubble-close {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  width: 22px;
+  height: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.mascot-bubble-close:hover {
+  background: var(--bg-surface);
+}
+
+.mascot-bubble-actions {
+  display: flex;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.mascot-bubble-tail {
+  position: absolute;
+  right: 22px;
+  bottom: -6px;
+  width: 12px;
+  height: 12px;
+  background: var(--bg-elevated);
+  border-right: 1px solid var(--border-color);
+  border-bottom: 1px solid var(--border-color);
+  transform: rotate(45deg);
+}
+
+/* Keep the bubble and tail inside the viewport when the character is on the
+   left half of the screen, or near the top. */
+.mascot-root[data-bubble-align='left'] .mascot-bubble {
+  left: 0;
+  right: auto;
+}
+
+.mascot-root[data-bubble-align='left'] .mascot-bubble-tail {
+  left: 22px;
+  right: auto;
+}
+
+.mascot-root[data-bubble-pos='below'] .mascot-bubble {
+  top: calc(100% + 8px);
+  bottom: auto;
+}
+
+.mascot-root[data-bubble-pos='below'] .mascot-bubble-tail {
+  top: -6px;
+  bottom: auto;
+  border-right: none;
+  border-bottom: none;
+  border-left: 1px solid var(--border-color);
+  border-top: 1px solid var(--border-color);
+}
+
+.mascot-btn {
+  font: inherit;
+  font-size: 12px;
+  padding: 5px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border-color);
+  background: transparent;
+  color: var(--text-primary);
+  cursor: pointer;
+}
+
+.mascot-btn-primary {
+  background: var(--color-accent);
+  color: var(--color-accent-text);
+  border-color: transparent;
+  font-weight: 600;
+}
+
+.mascot-menu {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  right: 0;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  box-shadow: var(--shadow-lg);
+  padding: 4px;
+  display: flex;
+  flex-direction: column;
+  min-width: 156px;
+}
+
+.mascot-menu button {
+  text-align: left;
+  font: inherit;
+  font-size: 12px;
+  padding: 8px 10px;
+  border-radius: 6px;
+  border: none;
+  background: transparent;
+  color: var(--text-primary);
+  cursor: pointer;
+}
+
+.mascot-menu button:hover {
+  background: var(--bg-surface);
+}
+
+.mascot-root[data-bubble-align='left'] .mascot-menu {
+  left: 0;
+  right: auto;
+}
+
+/* Debug (development only) */
+.mascot-debug-toggle {
+  position: fixed;
+  left: max(12px, env(safe-area-inset-left));
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 12px);
+  z-index: 951;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font: inherit;
+  font-size: 10px;
+  padding: 3px 7px;
+  border-radius: 999px;
+  border: 1px dashed var(--border-color);
+  background: var(--bg-elevated);
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.mascot-debug {
+  position: fixed;
+  left: max(12px, env(safe-area-inset-left));
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 12px);
+  width: min(88vw, 340px);
+  max-height: 62vh;
+  overflow-y: auto;
+  z-index: 950;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  padding: 10px;
+  box-shadow: var(--shadow-lg);
+  font-size: 11px;
+  color: var(--text-primary);
+}
+
+.mascot-debug-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+
+.mascot-debug-head button {
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.mascot-debug-state {
+  margin: 0 0 8px;
+  color: var(--text-secondary);
+}
+
+.mascot-debug-group {
+  margin-bottom: 8px;
+}
+
+.mascot-debug-group > span {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.mascot-debug-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.mascot-debug-grid button {
+  font: inherit;
+  font-size: 10px;
+  padding: 3px 6px;
+  border-radius: 6px;
+  border: 1px solid var(--border-color);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  cursor: pointer;
+}
+
+@media (max-width: 480px) {
+  .mascot-character svg {
+    width: 54px;
+    height: 54px;
+  }
+
+  .mascot-bubble {
+    max-width: min(76vw, 232px);
+    font-size: 12.5px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mascot-character {
+    transition: none;
+  }
+}

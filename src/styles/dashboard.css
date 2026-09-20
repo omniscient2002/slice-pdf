@@ -12,7 +12,9 @@
 
 @media (max-width: 767px) {
   .dashboard-container {
-    padding-top: 100px;
+    /* The mobile header is in normal flow, so no large offset is needed. */
+    padding-top: var(--space-6);
+    min-height: auto;
   }
 }
 
@@ -77,6 +79,10 @@
   flex-direction: column;
   gap: 12px;
   cursor: pointer;
+  text-decoration: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
   position: relative;
   overflow: hidden;
   transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);

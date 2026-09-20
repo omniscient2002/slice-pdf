@@ -28,15 +28,14 @@ export async function setPdfMetadata(item: PdfFile, meta: PdfMetadata, progress?
   const source = await loadPdfDocument(item)
   if (signal?.aborted) throw new Error('Aborted')
   
-  if (meta.title) source.setTitle(meta.title)
-  if (meta.author) source.setAuthor(meta.author)
-  if (meta.subject) source.setSubject(meta.subject)
-  if (meta.keywords) {
-    const keywords = meta.keywords.split(',').map(s => s.trim()).filter(Boolean)
-    if (keywords.length) source.setKeywords(keywords)
-  }
-  if (meta.creator) source.setCreator(meta.creator)
-  if (meta.producer) source.setProducer(meta.producer)
+  // Always apply the provided values so clearing a field actually removes the
+  // existing metadata instead of silently keeping the old value.
+  source.setTitle(meta.title ?? '')
+  source.setAuthor(meta.author ?? '')
+  source.setSubject(meta.subject ?? '')
+  source.setKeywords(meta.keywords ? meta.keywords.split(',').map(s => s.trim()).filter(Boolean) : [])
+  source.setCreator(meta.creator ?? '')
+  source.setProducer(meta.producer ?? '')
   
   progress?.(0.5)
   const bytes = await source.save()

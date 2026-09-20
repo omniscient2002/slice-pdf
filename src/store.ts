@@ -1,6 +1,7 @@
 import { create } from 'zustand'
 import { get as getIDB, set as setIDB } from 'idb-keyval'
 import type { PdfFile, ProcessedOutput, ToolId, CropOptions } from './types'
+import { routeByPath, pathForTool, routes } from './seo/routes'
 
 export interface StagedDoc {
   id: string
@@ -16,6 +17,7 @@ export interface RecentFile {
   name: string
   size: number
   date: number
+  type?: string
   bytes?: Uint8Array
 }
 
@@ -32,6 +34,7 @@ interface PdfState {
   files: PdfFile[]
   activeId: string | null
   activeTool: ToolId
+  activePath: string
   points: Record<string, number[]>
   results: ProcessedOutput[]
   theme: 'dark' | 'light'
@@ -46,6 +49,7 @@ interface PdfState {
   active: (id: string) => void
   setTool: (tool: ToolId) => void
   navigateTool: (tool: ToolId) => void
+  setRoute: (path: string) => void
   reorderFiles: (oldIndex: number, newIndex: number) => void
 
   togglePoint: (fileId: string, page: number) => void
@@ -90,34 +94,39 @@ const getInitialTheme = (): 'dark' | 'light' => {
   return 'light'
 }
 
-const VALID_TOOLS: ToolId[] = [
-  'dashboard', 'help', 'split', 'merge', 'organize',
-  'convert', 'scan', 'edit', 'security', 'forms', 'stamps',
-  'compress', 'crop', 'repair', 'meta', 'batchScan', 'founder'
-]
-
 /**
- * Restore the active tool from the URL hash so deep links and browser refreshes
- * land on the correct tool instead of always resetting to the dashboard.
+ * Resolve the initial route from a real path (e.g. /merge-pdf). Legacy hash URLs
+ * (#/merge) are migrated to their clean path so old links keep working and only
+ * one canonical URL form is ever used.
  */
-const getInitialTool = (): ToolId => {
+const resolveInitialRoute = (): { tool: ToolId; path: string } => {
   if (typeof window !== 'undefined') {
-    const hash = window.location.hash.replace(/^#\/?/, '')
-    const tool = hash.split('/')[0] as ToolId
-    if (tool && VALID_TOOLS.includes(tool)) return tool
+    const hashTool = window.location.hash.replace(/^#\/?/, '').split('/')[0]
+    if (hashTool) {
+      const legacy = routes.find((r) => r.tool === hashTool)
+      if (legacy) {
+        window.history.replaceState(null, '', legacy.path)
+        return { tool: legacy.tool, path: legacy.path }
+      }
+    }
+    const route = routeByPath(window.location.pathname)
+    return { tool: route.tool, path: route.path }
   }
-  return 'dashboard'
+  return { tool: 'dashboard', path: '/' }
 }
 
-// Tracks whether recents were modified before the async IndexedDB load resolves,
-// so a slow initial load can't overwrite fresh recents with stale data.
-let recentsModified = false
+const initialRoute = resolveInitialRoute()
+
+// Tracks whether the async IndexedDB load has finished, so a file added during
+// startup cannot overwrite previously persisted recents with a partial list.
+let recentsLoaded = false
 
 export const usePdfStore = create<PdfState>((set, get) => ({
   theme: getInitialTheme(),
   files: [],
   activeId: null,
-  activeTool: getInitialTool(),
+  activeTool: initialRoute.tool,
+  activePath: initialRoute.path,
   points: {},
   results: [],
   cropOptions: {},
@@ -143,23 +152,28 @@ export const usePdfStore = create<PdfState>((set, get) => ({
       const idx = recents.findIndex(r => r.name === f.name)
       if (idx !== -1) recents.splice(idx, 1)
       const size = f.bytes instanceof ArrayBuffer ? f.bytes.byteLength : (f.bytes?.length ?? f.size)
-      recents.unshift({ 
-        id: f.id, 
-        name: f.name, 
-        size: f.size, 
-        date: Date.now(), 
-        bytes: size <= MAX_RECENT_BYTES
-          ? (f.bytes instanceof ArrayBuffer ? new Uint8Array(f.bytes) : f.bytes)
-          : undefined
+      // Only remember files whose bytes we can actually cache; a recent entry
+      // without bytes is a dead end that always fails when clicked.
+      if (size > MAX_RECENT_BYTES) return
+      recents.unshift({
+        id: f.id,
+        name: f.name,
+        size: f.size,
+        date: Date.now(),
+        type: f.file.type || undefined,
+        bytes: f.bytes instanceof ArrayBuffer ? new Uint8Array(f.bytes) : f.bytes
       })
     })
     const limited = recents.slice(0, 5)
-    recentsModified = true
-    setIDB('recentFiles', limited).catch(console.error)
-    
+    // Before the initial IndexedDB load finishes, keep the list in memory only;
+    // loadRecentFiles will merge and persist it so we never wipe stored recents.
+    if (recentsLoaded) {
+      setIDB('recentFiles', limited).catch(console.error)
+    }
+
     set({ 
       files: [...s.files, ...newFiles], 
-      activeId: s.activeId ?? newFiles[0]?.id ?? null,
+      activeId: s.activeId ?? newFiles[0]?.id ?? null, 
       recentFiles: limited
     })
   },
@@ -184,11 +198,17 @@ export const usePdfStore = create<PdfState>((set, get) => ({
   }),
   
   /** Switches to a different tool without clearing the current workspace state (files, points, results) */
-  navigateTool: (activeTool) => set({ activeTool }),
-  
+  navigateTool: (activeTool) => set({ activeTool, activePath: pathForTool(activeTool) }),
+
+  /** Applies the tool and URL derived from a pathname (used for back/forward navigation) */
+  setRoute: (path) => {
+    const route = routeByPath(path)
+    set({ activeTool: route.tool, activePath: route.path })
+  },
+
   /** Switches to a different tool and completely resets the workspace state */
   setTool: (activeTool) => {
-    set({ activeTool, files: [], activeId: null, points: {}, results: [], cropOptions: {} })
+    set({ activeTool, activePath: pathForTool(activeTool), files: [], activeId: null, points: {}, results: [], cropOptions: {} })
   },
   
   togglePoint: (fileId, page) => set((s) => { 
@@ -244,12 +264,25 @@ export const usePdfStore = create<PdfState>((set, get) => ({
 
   loadRecentFiles: async () => {
     try {
-      const recents = await getIDB<RecentFile[]>('recentFiles')
-      if (recents && !recentsModified) {
-        set({ recentFiles: recents })
+      const stored = (await getIDB<RecentFile[]>('recentFiles')) ?? []
+      const current = get().recentFiles
+      if (current.length === 0) {
+        set({ recentFiles: stored })
+      } else {
+        // The user added files while IndexedDB was still loading. Keep the new
+        // ones first, append stored ones that are not already present, and persist.
+        const merged = [...current]
+        for (const r of stored) {
+          if (!merged.some(m => m.name === r.name)) merged.push(r)
+        }
+        const limited = merged.slice(0, 5)
+        set({ recentFiles: limited })
+        setIDB('recentFiles', limited).catch(console.error)
       }
     } catch (e) {
       console.error('Failed to load recent files', e)
+    } finally {
+      recentsLoaded = true
     }
   },
 

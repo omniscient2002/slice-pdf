@@ -8,7 +8,7 @@ test('has title', async ({ page }) => {
 test('can navigate to split tool', async ({ page }) => {
   await page.goto('/');
   await page.click('[data-tool-id="split"]');
-  await expect(page.locator('h2')).toContainText('Split PDF');
+  await expect(page.getByRole('heading', { name: 'Split PDF', exact: true })).toBeVisible();
   await page.click('text=Back to Tools');
   await expect(page.locator('[data-tool-id="split"]')).toBeVisible();
 });
@@ -16,5 +16,5 @@ test('can navigate to split tool', async ({ page }) => {
 test('can navigate to merge tool', async ({ page }) => {
   await page.goto('/');
   await page.click('[data-tool-id="merge"]');
-  await expect(page.locator('h2')).toContainText('Merge PDF');
+  await expect(page.getByRole('heading', { name: 'Merge PDF', exact: true })).toBeVisible();
 });

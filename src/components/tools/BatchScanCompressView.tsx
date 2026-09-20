@@ -335,7 +335,11 @@ export function BatchScanCompressView() {
         bytes: d.pdfBytes!
       }))
       const zipBytes = await packagePdfsToZip(files)
-      await download(`scanned_documents_${Date.now()}.zip`, zipBytes, 'application/zip')
+      const saved = await download(`scanned_documents_${Date.now()}.zip`, zipBytes, 'application/zip')
+      if (!saved) {
+        toast.error('The ZIP could not be saved on this device. Try exporting individual PDFs.')
+        return
+      }
       setBatchScanState({ stage: 'SUCCESS' })
     } catch (err: any) {
       console.error('Download failed:', err)
@@ -484,9 +488,9 @@ export function BatchScanCompressView() {
 
               <div style={{ display: 'flex', flexDirection: 'column', gap: 16, marginBottom: 32 }}>
                 {stagedDocs.map(doc => (
-                  <div key={doc.id} className="stage-doc-card" style={{ display: 'flex', gap: 16, background: 'var(--bg-surface)', padding: 16, borderRadius: 'var(--radius-md)', alignItems: 'center' }}>
+                  <div key={doc.id} className="stage-doc-card" style={{ display: 'flex', gap: 16, background: 'var(--bg-surface)', padding: 16, borderRadius: 'var(--radius-md)', alignItems: 'center', flexWrap: 'wrap' }}>
                     <img src={doc.imageUrls[0]} alt="" style={{ width: 40, height: 40, objectFit: 'cover', borderRadius: 'var(--radius-sm)' }} />
-                    <div style={{ flex: 1, color: 'var(--text-primary)' }}>{doc.finalName}</div>
+                    <div style={{ flex: 1, minWidth: 0, color: 'var(--text-primary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{doc.finalName}</div>
 
                     <div style={{ display: 'flex', alignItems: 'center', gap: 8, background: 'var(--bg-base)', padding: '8px 12px', borderRadius: 'var(--radius-sm)' }}>
                       <input
@@ -517,7 +521,7 @@ export function BatchScanCompressView() {
           ) : (
             <div style={{ textAlign: 'center' }}>
               <h2 style={{ marginBottom: 16 }}>Compressing...</h2>
-              <div style={{ width: 300, height: 8, background: 'var(--bg-surface)', borderRadius: 'var(--radius-sm)', overflow: 'hidden' }}>
+              <div style={{ width: '100%', maxWidth: 300, height: 8, background: 'var(--bg-surface)', borderRadius: 'var(--radius-sm)', overflow: 'hidden' }}>
                 <div style={{ width: `${compressProgress}%`, height: '100%', background: 'var(--color-accent)', transition: 'width 0.3s' }} />
               </div>
               <p style={{ marginTop: 16, color: 'var(--text-secondary)' }}>{compressProgress}%</p>
@@ -565,7 +569,7 @@ export function BatchScanCompressView() {
 
   return (
     <div style={{ width: '100%', flex: 1, background: 'var(--bg-base)', overflowY: 'auto' }}>
-      <div className="toolHero" style={{ paddingTop: 140 }}>
+      <div className="toolHero" style={{ paddingTop: 'clamp(24px, 12vh, 140px)' }}>
         <CheckCircle size={48} color="var(--color-accent)" style={{ marginBottom: 24 }} />
         <h2>All Done!</h2>
         <p>Your documents have been compressed and packaged.</p>

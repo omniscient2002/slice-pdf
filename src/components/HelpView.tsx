@@ -1,7 +1,14 @@
 import { motion, Variants } from 'framer-motion'
-import { Scissors, Files, ArrowLeftRight, FileType2, ScanLine, Edit3, Shield, PenTool, Stamp } from 'lucide-react'
+import { Scissors, Files, ArrowLeftRight, FileType2, ScanLine, Edit3, Shield, PenTool, Stamp, Sparkles, ShieldCheck } from 'lucide-react'
+import { mascotConfig, useMascotStore } from '../mascot'
+import { PolicyLinks } from './PolicyLinks'
 
 export function HelpView() {
+  const companionEnabled = useMascotStore((s) => s.enabled)
+  const companionHints = useMascotStore((s) => s.hints)
+  const setCompanionEnabled = useMascotStore((s) => s.setEnabled)
+  const setCompanionHints = useMascotStore((s) => s.setHints)
+
   const container: Variants = {
     hidden: { opacity: 0 },
     show: { opacity: 1, transition: { staggerChildren: 0.1 } }
@@ -29,8 +36,34 @@ export function HelpView() {
         
         <motion.div variants={item} className="help-privacy-callout">
           <p className="help-privacy-text">
-            <strong>Privacy-First Architecture.</strong> All of our tools process your documents entirely locally in your browser—your files are never uploaded to any server.
+            <strong>Privacy-first by design.</strong> Where supported, our tools process your documents
+            entirely locally in your browser — your files are never uploaded to us. Read our{' '}
+            <a href="/privacy">Privacy Policy</a> for the details.
           </p>
+        </motion.div>
+
+        <motion.div variants={item} className="helpSection help-feature-item">
+          <div className="help-feature-icon">
+            <Sparkles />
+          </div>
+          <div style={{ flex: 1, minWidth: 0 }}>
+            <h3 className="help-feature-title">{mascotConfig.name} the companion</h3>
+            <p className="help-feature-desc">
+              A small guide that reacts while you work. It stays out of the way and you can switch it off anytime.
+            </p>
+            <div style={{ display: 'flex', gap: 8, marginTop: 10, flexWrap: 'wrap' }}>
+              <button className="secondary" onClick={() => setCompanionEnabled(!companionEnabled)}>
+                {companionEnabled ? `Mute ${mascotConfig.name}` : `Wake ${mascotConfig.name}`}
+              </button>
+              <button
+                className="secondary"
+                onClick={() => setCompanionHints(!companionHints)}
+                disabled={!companionEnabled}
+              >
+                Tips: {companionHints ? 'on' : 'off'}
+              </button>
+            </div>
+          </div>
         </motion.div>
 
         <div className="help-feature-list">
@@ -46,6 +79,20 @@ export function HelpView() {
             </motion.div>
           ))}
         </div>
+
+        <motion.div variants={item} className="helpSection help-feature-item">
+          <div className="help-feature-icon">
+            <ShieldCheck />
+          </div>
+          <div>
+            <h3 className="help-feature-title">Policies &amp; support</h3>
+            <p className="help-feature-desc">
+              Slice PDF is free to use. You can optionally support the project, and these pages
+              explain how we handle your documents, data and payments.
+            </p>
+            <PolicyLinks />
+          </div>
+        </motion.div>
       </motion.div>
     </div>
   )

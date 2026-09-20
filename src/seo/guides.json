@@ -1,0 +1,813 @@
+[
+  {
+    "path": "/guides",
+    "type": "guides-index",
+    "tool": "guides",
+    "title": "PDF Guides & Tutorials — Free, Private PDF Help | Slice PDF",
+    "description": "Step-by-step guides for splitting, merging, compressing, converting, signing and protecting PDFs, using free tools that run privately in your browser.",
+    "h1": "PDF guides and tutorials",
+    "intro": "Clear, practical guides to the PDF tasks people search for most. Every guide uses a free Slice PDF tool that runs entirely in your browser, so you can follow along without installing anything or uploading your documents.",
+    "keywords": ["pdf guides", "pdf tutorials", "how to pdf", "pdf help", "pdf how-to"],
+    "howTo": {
+      "name": "How to use these guides",
+      "steps": [
+        "Pick the guide that matches what you need to do.",
+        "Follow the numbered steps for your task.",
+        "Open the linked tool to do it yourself for free.",
+        "Your files stay on your device the whole time."
+      ]
+    },
+    "faq": [
+      {
+        "q": "Are these guides free?",
+        "a": "Yes. Every guide links to a free Slice PDF tool with no account and no watermark."
+      },
+      {
+        "q": "Do I need to upload my PDF?",
+        "a": "No. Slice PDF tools process files in your browser, so your documents never leave your device."
+      },
+      {
+        "q": "Which guide should I start with?",
+        "a": "Start with splitting, merging or compressing if you are organising documents, or the PDF to Word guide if you need to edit text."
+      }
+    ],
+    "related": [
+      "/guides/how-to-split-a-pdf",
+      "/guides/how-to-merge-pdf-files",
+      "/guides/how-to-compress-a-pdf",
+      "/guides/how-to-convert-pdf-to-word",
+      "/guides/how-to-edit-a-pdf",
+      "/guides/how-to-sign-a-pdf",
+      "/guides/how-to-add-page-numbers-to-a-pdf",
+      "/guides/how-to-password-protect-a-pdf",
+      "/guides/how-to-make-a-pdf-searchable",
+      "/guides/are-online-pdf-tools-safe"
+    ],
+    "priority": 0.8,
+    "changefreq": "weekly"
+  },
+  {
+    "path": "/guides/how-to-split-a-pdf",
+    "type": "guide",
+    "tool": "guide",
+    "toolLink": "/split-pdf",
+    "date": "2026-09-20",
+    "title": "How to Split a PDF Into Separate Files (Free & Private) | Slice PDF",
+    "description": "Learn how to split a PDF into separate files or extract single pages. Free, step-by-step, and private — the PDF is processed in your browser, never uploaded.",
+    "h1": "How to split a PDF into separate files",
+    "intro": "Splitting a PDF means breaking one document into several smaller ones, or pulling out just the pages you need. It is useful for sending only a section of a contract, separating scanned chapters, or turning a combined report back into individual documents. This guide shows two ways to do it, and both run privately in your browser.",
+    "keywords": ["how to split a pdf", "split pdf into separate files", "extract pages from pdf", "separate pdf pages", "split pdf free"],
+    "howTo": {
+      "name": "How to split a PDF",
+      "steps": [
+        "Open the Split PDF tool and add your PDF.",
+        "Click between pages to add split points, or choose a fixed interval.",
+        "Run the split to create the new files.",
+        "Download each part individually or all of them as a ZIP archive."
+      ]
+    },
+    "sections": [
+      {
+        "heading": "Split at specific points",
+        "paragraphs": [
+          "The most flexible way to split a PDF is to place cut marks exactly where you want the document to break. Slice PDF shows every page as a thumbnail, and you click the gap between two pages to add a split point.",
+          "For example, if pages 1 to 5 are an invoice and pages 6 to 12 are an appendix, add one split point between page 5 and page 6. You then get two files: the invoice and the appendix."
+        ]
+      },
+      {
+        "heading": "Extract a single page",
+        "paragraphs": [
+          "To pull one page out of a long PDF, add a split point before it and another after it. The resulting file contains only that page.",
+          "This is the quickest way to share a single signed page, a specific table, or one page of a scanned book without sending the whole document."
+        ]
+      },
+      {
+        "heading": "Split every page into its own file",
+        "paragraphs": [
+          "If you need one file per page, use the fixed interval option. Setting the interval to one page turns every page of the PDF into a separate document.",
+          "This is handy for archiving forms, turning a scanned stack into individual records, or preparing pages for a system that accepts one page at a time."
+        ]
+      },
+      {
+        "heading": "Does splitting reduce quality?",
+        "paragraphs": [
+          "No. Splitting copies the original pages without re-compressing them, so text stays sharp and images keep their original resolution.",
+          "Because nothing is re-rendered, the output pages are identical to the pages in the source document."
+        ]
+      },
+      {
+        "heading": "Keep the document private",
+        "paragraphs": [
+          "Most online splitters upload your file to a server to process it. Slice PDF does the work on your own device using the PDF engine built into the browser, so the document is never transmitted or stored.",
+          "That matters when the PDF contains contracts, medical records, identity documents or anything else you would not want sitting on someone else's server."
+        ]
+      }
+    ],
+    "faq": [
+      {
+        "q": "Can I split a PDF without uploading it?",
+        "a": "Yes. Slice PDF splits files locally in your browser, so the document is never uploaded."
+      },
+      {
+        "q": "Can I split a password-protected PDF?",
+        "a": "Unlock the PDF first with the Protect tool using the correct password, then split the unlocked copy."
+      },
+      {
+        "q": "Can I split a PDF on my phone?",
+        "a": "Yes. The tool works in mobile browsers and in the Slice PDF Android app."
+      },
+      {
+        "q": "How many files can I split at once?",
+        "a": "You can add several PDFs to the queue and split them in one run, limited only by your device's memory."
+      }
+    ],
+    "related": [
+      "/split-pdf",
+      "/guides/how-to-merge-pdf-files",
+      "/guides/how-to-compress-a-pdf",
+      "/organize-pdf"
+    ],
+    "priority": 0.7,
+    "changefreq": "monthly"
+  },
+  {
+    "path": "/guides/how-to-merge-pdf-files",
+    "type": "guide",
+    "tool": "guide",
+    "toolLink": "/merge-pdf",
+    "date": "2026-09-20",
+    "title": "How to Merge PDF Files Into One Document (Free) | Slice PDF",
+    "description": "Combine multiple PDF files into a single document, in the order you choose. Free, step-by-step, and private — merging happens in your browser, not on a server.",
+    "h1": "How to merge PDF files into one document",
+    "intro": "Merging PDFs joins several documents into a single file with a continuous page order. It is the standard way to assemble a report from separate chapters, combine signed pages with a main contract, or turn a stack of scans into one file. Here is how to do it, and how to get the page order right.",
+    "keywords": ["how to merge pdf", "combine pdf files", "join pdf files", "merge pdf into one", "merge pdf free"],
+    "howTo": {
+      "name": "How to merge PDF files",
+      "steps": [
+        "Open the Merge PDF tool and add two or more PDF files.",
+        "Drag the file cards to set the order you want.",
+        "Click Merge to combine them into one document.",
+        "Download the merged PDF."
+      ]
+    },
+    "sections": [
+      {
+        "heading": "Put the files in the right order",
+        "paragraphs": [
+          "A merge is only as good as its page order, so arrange the files before you combine them. In Slice PDF you drag the file cards in the queue until the order matches the final document you want.",
+          "The pages inside each file keep their original order. The merge simply stacks the files one after another."
+        ]
+      },
+      {
+        "heading": "Combine signed pages with a main document",
+        "paragraphs": [
+          "A common task is adding a signed signature page or an approval form to the front or back of a contract. Add both files, drag the signature page into position, and merge.",
+          "The result is a single PDF that opens as one continuous document."
+        ]
+      },
+      {
+        "heading": "Merge scans and photos into one file",
+        "paragraphs": [
+          "If you have photographed several pages of a document, convert the images to PDF first, then merge them in reading order. This produces one tidy file instead of a folder of pictures."
+        ]
+      },
+      {
+        "heading": "Keep the merge private",
+        "paragraphs": [
+          "Merging happens on your device, so the combined document is never uploaded. That is important when you are joining financial records, legal documents or anything confidential."
+        ]
+      }
+    ],
+    "faq": [
+      {
+        "q": "Can I merge PDFs without an account?",
+        "a": "Yes. Slice PDF has no sign-up and no file limits beyond your device's memory."
+      },
+      {
+        "q": "Can I merge a PDF with a password-protected PDF?",
+        "a": "Unlock the protected file first using its password, then merge the unlocked copy."
+      },
+      {
+        "q": "Does merging add a watermark?",
+        "a": "No. Slice PDF never adds watermarks or branding to your documents."
+      },
+      {
+        "q": "Will the merged file be larger than the originals combined?",
+        "a": "Roughly the same size, since the original page data is copied rather than re-encoded."
+      }
+    ],
+    "related": [
+      "/merge-pdf",
+      "/guides/how-to-split-a-pdf",
+      "/guides/how-to-compress-a-pdf",
+      "/guides/how-to-add-page-numbers-to-a-pdf"
+    ],
+    "priority": 0.7,
+    "changefreq": "monthly"
+  },
+  {
+    "path": "/guides/how-to-compress-a-pdf",
+    "type": "guide",
+    "tool": "guide",
+    "toolLink": "/compress-pdf",
+    "date": "2026-09-20",
+    "title": "How to Compress a PDF and Reduce File Size (Free) | Slice PDF",
+    "description": "Reduce PDF file size for email and uploads without losing quality. Free, step-by-step, and private — compression runs in your browser, never on a server.",
+    "h1": "How to compress a PDF and reduce its file size",
+    "intro": "PDF files get large for one main reason: images. A scanned page or a photo-heavy brochure can be tens of megabytes, which makes the file awkward to email or upload. Compressing a PDF re-encodes those images and removes redundant data so the file is smaller. This guide explains how much you can save and how to choose the right level.",
+    "keywords": ["how to compress a pdf", "reduce pdf file size", "make pdf smaller", "pdf compressor free", "compress pdf for email"],
+    "howTo": {
+      "name": "How to compress a PDF",
+      "steps": [
+        "Open the Compress PDF tool and add your PDF.",
+        "Choose a compression level for the balance of size and quality you want.",
+        "Run the compression.",
+        "Download the smaller file."
+      ]
+    },
+    "sections": [
+      {
+        "heading": "Why some PDFs shrink and others do not",
+        "paragraphs": [
+          "Scanned and image-heavy PDFs shrink dramatically because the images can be re-encoded at a lower resolution or quality. Reductions of 50 to 98 percent are common for scans.",
+          "Text-only PDFs that were already produced efficiently have little to remove. In that case a good compressor should tell you the file is already well compressed instead of producing a fake saving."
+        ]
+      },
+      {
+        "heading": "Choose the right compression level",
+        "paragraphs": [
+          "Higher compression means a smaller file but softer images. Use high compression when the document only needs to be read on screen, such as an emailed scan or a reference copy.",
+          "Use a lighter level when the PDF will be printed or when fine detail matters, such as photographs, diagrams or signatures."
+        ]
+      },
+      {
+        "heading": "Compress before you email",
+        "paragraphs": [
+          "Most email providers cap attachments at around 20 to 25 MB. Compressing a large scan first is usually enough to get it under the limit without splitting it into several emails."
+        ]
+      },
+      {
+        "heading": "Keep the original",
+        "paragraphs": [
+          "Compression produces a new file and leaves your original untouched. Keep the original as an archive and use the compressed copy for sending or uploading."
+        ]
+      }
+    ],
+    "faq": [
+      {
+        "q": "How much smaller will my PDF get?",
+        "a": "Scanned and image-heavy files often shrink by more than half. Text-only files that are already optimized may not shrink at all."
+      },
+      {
+        "q": "Does compression make text blurry?",
+        "a": "No. Text stays sharp; only images are affected by the compression level you choose."
+      },
+      {
+        "q": "Is there a file size limit?",
+        "a": "There is no server limit. The practical limit is your device's available memory."
+      },
+      {
+        "q": "Is my file uploaded to compress it?",
+        "a": "No. Slice PDF compresses in your browser, so the file stays on your device."
+      }
+    ],
+    "related": [
+      "/compress-pdf",
+      "/guides/how-to-split-a-pdf",
+      "/guides/how-to-merge-pdf-files",
+      "/guides/how-to-make-a-pdf-searchable"
+    ],
+    "priority": 0.7,
+    "changefreq": "monthly"
+  },
+  {
+    "path": "/guides/how-to-convert-pdf-to-word",
+    "type": "guide",
+    "tool": "guide",
+    "toolLink": "/pdf-to-word",
+    "date": "2026-09-20",
+    "title": "How to Convert a PDF to Word (DOCX) for Free | Slice PDF",
+    "description": "Turn a PDF into an editable Word document for free. Step-by-step guide with tips for keeping formatting, plus a private browser-based converter.",
+    "h1": "How to convert a PDF to Word",
+    "intro": "Converting a PDF to Word gives you an editable document you can revise, reuse and format. It is the standard way to turn a locked layout into working text. This guide covers how the conversion works, what survives the trip, and what to do when a PDF is a scan rather than real text.",
+    "keywords": ["how to convert pdf to word", "pdf to word", "pdf to docx", "edit pdf in word", "convert pdf to word free"],
+    "howTo": {
+      "name": "How to convert a PDF to Word",
+      "steps": [
+        "Open the PDF to Word converter and add your PDF.",
+        "Start the conversion.",
+        "Download the editable DOCX file.",
+        "Open it in Word, Google Docs or Pages and edit."
+      ]
+    },
+    "sections": [
+      {
+        "heading": "What converts well",
+        "paragraphs": [
+          "Paragraphs, headings, images and simple tables convert reliably. Text becomes editable, so you can rewrite sentences, fix typos and restyle the document.",
+          "Documents created digitally, such as exported invoices or reports, convert best because the text is stored as text rather than as a picture."
+        ]
+      },
+      {
+        "heading": "What may need a touch-up",
+        "paragraphs": [
+          "Multi-column layouts, floating text boxes and heavily designed pages can shift slightly during conversion. Expect to nudge a few elements after opening the file in Word.",
+          "This is normal for any converter, because PDF describes where things are drawn rather than how they are structured."
+        ]
+      },
+      {
+        "heading": "Converting a scanned PDF",
+        "paragraphs": [
+          "If your PDF is a scan, it contains images of text, not actual text. The converter cannot edit what it cannot read.",
+          "Run the PDF through OCR first to recognise the characters, then convert the searchable result to Word. Slice PDF includes an offline OCR tool for exactly this."
+        ]
+      },
+      {
+        "heading": "Convert privately",
+        "paragraphs": [
+          "Contracts, CVs and internal reports are exactly the kind of documents you should not upload to a random converter. Slice PDF converts in your browser, so the file never leaves your device."
+        ]
+      }
+    ],
+    "faq": [
+      {
+        "q": "Is the conversion free?",
+        "a": "Yes, with no account and no watermark."
+      },
+      {
+        "q": "Can I convert a scanned PDF to Word?",
+        "a": "Run OCR first to make the text searchable, then convert the OCR result to DOCX."
+      },
+      {
+        "q": "Will my tables survive the conversion?",
+        "a": "Simple, clearly ruled tables convert well. Very complex tables may need minor adjustment."
+      },
+      {
+        "q": "Can I convert a PDF to Word on my phone?",
+        "a": "Yes. The converter works in mobile browsers and in the Android app."
+      }
+    ],
+    "related": [
+      "/pdf-to-word",
+      "/guides/how-to-make-a-pdf-searchable",
+      "/guides/how-to-edit-a-pdf",
+      "/pdf-converter"
+    ],
+    "priority": 0.7,
+    "changefreq": "monthly"
+  },
+  {
+    "path": "/guides/how-to-edit-a-pdf",
+    "type": "guide",
+    "tool": "guide",
+    "toolLink": "/edit-pdf",
+    "date": "2026-09-20",
+    "title": "How to Edit a PDF Without Adobe (Free & Private) | Slice PDF",
+    "description": "Add text, highlights, shapes and drawings to a PDF for free. Step-by-step guide to editing PDFs in your browser without uploading the file.",
+    "h1": "How to edit a PDF",
+    "intro": "Editing a PDF usually means adding something: a note, a highlight, a correction, a signature or a diagram. Full layout editing is rare because PDFs are not word-processing files. This guide shows what you can change, what you cannot, and the fastest way to add the changes you need.",
+    "keywords": ["how to edit a pdf", "edit pdf free", "annotate pdf", "add text to pdf", "pdf editor without adobe"],
+    "howTo": {
+      "name": "How to edit a PDF",
+      "steps": [
+        "Open the Edit PDF tool and add your PDF.",
+        "Pick a tool: text, highlight, shape or freehand drawing.",
+        "Place and adjust the element on the page.",
+        "Save and download the edited PDF."
+      ]
+    },
+    "sections": [
+      {
+        "heading": "What you can add to a PDF",
+        "paragraphs": [
+          "You can add native text blocks, highlights, rectangles, circles, lines and freehand drawings. Text you add is real, selectable text rather than a picture of text.",
+          "These tools cover the majority of everyday edits: commenting on a draft, marking up a proof, labelling a form or drawing a quick diagram."
+        ]
+      },
+      {
+        "heading": "Why editing existing text is harder",
+        "paragraphs": [
+          "A PDF stores text as positioned fragments with embedded fonts, not as a flowing paragraph. That is why changing an existing sentence often breaks spacing and is awkward in most editors.",
+          "If you need to rewrite large amounts of text, convert the PDF to Word, edit it there, then convert it back to PDF."
+        ]
+      },
+      {
+        "heading": "Highlight and annotate for review",
+        "paragraphs": [
+          "Highlights and shapes are ideal for reviewing. Use a highlight to mark a passage, a rectangle to box a figure, and a text block to leave a comment next to it."
+        ]
+      },
+      {
+        "heading": "Edit without uploading",
+        "paragraphs": [
+          "Editing runs in your browser, so the document is never sent to a server. That keeps draft contracts, proofs and personal documents private."
+        ]
+      }
+    ],
+    "faq": [
+      {
+        "q": "Can I edit a PDF for free?",
+        "a": "Yes. Slice PDF's editing tools are free with no account."
+      },
+      {
+        "q": "Can I remove existing text from a PDF?",
+        "a": "Removing original text depends on how the PDF was made. For heavy rewrites, convert to Word, edit, then convert back."
+      },
+      {
+        "q": "Can I edit a PDF on a phone?",
+        "a": "Yes. The editor works with touch in mobile browsers and the Android app."
+      },
+      {
+        "q": "Does editing flatten the PDF?",
+        "a": "Your additions are drawn onto the pages so the file opens consistently in any PDF reader."
+      }
+    ],
+    "related": [
+      "/edit-pdf",
+      "/guides/how-to-sign-a-pdf",
+      "/guides/how-to-convert-pdf-to-word",
+      "/guides/how-to-add-page-numbers-to-a-pdf"
+    ],
+    "priority": 0.7,
+    "changefreq": "monthly"
+  },
+  {
+    "path": "/guides/how-to-sign-a-pdf",
+    "type": "guide",
+    "tool": "guide",
+    "toolLink": "/sign-pdf",
+    "date": "2026-09-20",
+    "title": "How to Sign a PDF Electronically (Free & Private) | Slice PDF",
+    "description": "Draw a signature, place it on any PDF and flatten form fields for free. Step-by-step eSign guide that runs privately in your browser.",
+    "h1": "How to sign a PDF",
+    "intro": "Signing a PDF electronically means placing a signature image on the document and, if it has form fields, filling and flattening them. It is fast, free and perfectly adequate for most everyday agreements. This guide walks through the process and explains what to consider for important documents.",
+    "keywords": ["how to sign a pdf", "esign pdf", "add signature to pdf", "fill pdf form", "sign pdf free"],
+    "howTo": {
+      "name": "How to sign a PDF",
+      "steps": [
+        "Open the Sign PDF tool and add your document.",
+        "Draw your signature and place it on the page.",
+        "Fill any form fields and flatten them if needed.",
+        "Save and download the signed PDF."
+      ]
+    },
+    "sections": [
+      {
+        "heading": "Draw and place your signature",
+        "paragraphs": [
+          "Draw your signature once with a mouse, trackpad or finger, then position it on the signature line. You can resize it and place it on several pages without redrawing.",
+          "Keep the signature reasonably sized and placed over the intended line so the document looks professional."
+        ]
+      },
+      {
+        "heading": "Fill and flatten forms",
+        "paragraphs": [
+          "If the PDF has interactive fields, fill them in and then flatten the form. Flattening turns the entries into fixed page content so they cannot be changed afterwards.",
+          "Flattening is important when you send the file on, because it locks in what you agreed to."
+        ]
+      },
+      {
+        "heading": "Is a drawn signature legally valid?",
+        "paragraphs": [
+          "Many countries accept electronic signatures for a wide range of agreements, but the rules vary by jurisdiction and by the type of document. Some documents, such as wills or certain property papers, still require specific formalities.",
+          "A drawn signature image is a simple electronic signature. For high-stakes documents, check the requirements or use a qualified e-signature service."
+        ]
+      },
+      {
+        "heading": "Sign privately",
+        "paragraphs": [
+          "Your signature and the document are sensitive. Slice PDF signs locally in your browser, so neither is uploaded anywhere."
+        ]
+      }
+    ],
+    "faq": [
+      {
+        "q": "Can I sign a PDF for free?",
+        "a": "Yes. Slice PDF's signing tool is free with no account."
+      },
+      {
+        "q": "Can I sign a PDF on my phone?",
+        "a": "Yes. Draw the signature with your finger in a mobile browser or the Android app."
+      },
+      {
+        "q": "What does flattening a form do?",
+        "a": "It converts interactive fields into fixed page content so the entries cannot be edited."
+      },
+      {
+        "q": "Is my signature uploaded?",
+        "a": "No. Signing happens entirely on your device."
+      }
+    ],
+    "related": [
+      "/sign-pdf",
+      "/guides/how-to-edit-a-pdf",
+      "/guides/how-to-password-protect-a-pdf",
+      "/guides/how-to-add-page-numbers-to-a-pdf"
+    ],
+    "priority": 0.7,
+    "changefreq": "monthly"
+  },
+  {
+    "path": "/guides/how-to-add-page-numbers-to-a-pdf",
+    "type": "guide",
+    "tool": "guide",
+    "toolLink": "/watermark-pdf",
+    "date": "2026-09-20",
+    "title": "How to Add Page Numbers to a PDF (Free & Private) | Slice PDF",
+    "description": "Add page numbers to a PDF across every page for free. Step-by-step guide plus how to add watermarks and stamps, privately in your browser.",
+    "h1": "How to add page numbers to a PDF",
+    "intro": "Page numbers make a PDF easier to reference, especially when it will be printed or discussed page by page. Adding them takes seconds and can be applied across the whole document at once. The same tool also handles watermarks and custom stamps.",
+    "keywords": ["how to add page numbers to a pdf", "pdf page numbers", "number pdf pages", "add watermark to pdf", "stamp pdf"],
+    "howTo": {
+      "name": "How to add page numbers to a PDF",
+      "steps": [
+        "Open the Stamps tool and add your PDF.",
+        "Choose page numbers and set the position and style.",
+        "Apply to all pages or a selected range.",
+        "Download the numbered PDF."
+      ]
+    },
+    "sections": [
+      {
+        "heading": "Number the whole document at once",
+        "paragraphs": [
+          "Instead of typing a number on each page, the tool inserts sequential page numbers automatically across the document. Set the starting number and position once and apply.",
+          "Place the number in a corner or at the bottom centre, where it will not overlap important content."
+        ]
+      },
+      {
+        "heading": "Skip the cover page",
+        "paragraphs": [
+          "Reports often look better when the cover page is unnumbered. Apply numbering to a page range that starts after the cover so the count begins where you want it."
+        ]
+      },
+      {
+        "heading": "Add a watermark at the same time",
+        "paragraphs": [
+          "The same tool can add a diagonal text watermark, such as DRAFT or CONFIDENTIAL, across the pages. Adjust the opacity so the watermark is visible without hiding the content underneath."
+        ]
+      },
+      {
+        "heading": "Do it privately",
+        "paragraphs": [
+          "Stamping runs in your browser, so the document is never uploaded. That keeps unpublished drafts and confidential reports private."
+        ]
+      }
+    ],
+    "faq": [
+      {
+        "q": "Can I start numbering from a page other than one?",
+        "a": "Yes. Set the starting number and the page range you want numbered."
+      },
+      {
+        "q": "Can I add page numbers to only some pages?",
+        "a": "Yes. Choose the pages that should receive the stamp."
+      },
+      {
+        "q": "Can I add a watermark instead of page numbers?",
+        "a": "Yes. The same tool adds watermarks, page numbers and custom stamps."
+      },
+      {
+        "q": "Is the PDF uploaded?",
+        "a": "No. Everything is applied locally in your browser."
+      }
+    ],
+    "related": [
+      "/watermark-pdf",
+      "/guides/how-to-merge-pdf-files",
+      "/guides/how-to-edit-a-pdf",
+      "/protect-pdf"
+    ],
+    "priority": 0.6,
+    "changefreq": "monthly"
+  },
+  {
+    "path": "/guides/how-to-password-protect-a-pdf",
+    "type": "guide",
+    "tool": "guide",
+    "toolLink": "/protect-pdf",
+    "date": "2026-09-20",
+    "title": "How to Password Protect a PDF (Free & Private) | Slice PDF",
+    "description": "Encrypt a PDF with a password, or unlock a protected PDF you have access to. Step-by-step guide that runs privately in your browser.",
+    "h1": "How to password protect a PDF",
+    "intro": "Password protection encrypts a PDF so it can only be opened by someone who knows the password. It is the simplest way to keep a sensitive document safe when emailing or storing it. This guide covers adding a password, choosing a strong one, and removing a password you already know.",
+    "keywords": ["how to password protect a pdf", "encrypt pdf", "lock pdf with password", "remove pdf password", "unlock pdf"],
+    "howTo": {
+      "name": "How to password protect a PDF",
+      "steps": [
+        "Open the Protect PDF tool and add your PDF.",
+        "Choose to encrypt the file with a password.",
+        "Enter and confirm a strong password.",
+        "Save and download the protected PDF."
+      ]
+    },
+    "sections": [
+      {
+        "heading": "Choose a strong password",
+        "paragraphs": [
+          "Use a password that is long rather than merely complex: a few unrelated words strung together is both strong and memorable. Avoid dates of birth, names and simple patterns.",
+          "Store the password in a password manager. If you lose it, the document cannot be opened."
+        ]
+      },
+      {
+        "heading": "Send the password separately",
+        "paragraphs": [
+          "If you email a protected PDF, send the password through a different channel, such as a phone call or a separate message. Sending both together defeats the purpose."
+        ]
+      },
+      {
+        "heading": "Remove a password you know",
+        "paragraphs": [
+          "To unlock a PDF you are allowed to access, provide the existing password and the tool will produce an unencrypted copy. This is useful when a document is being shared internally and the password is getting in the way.",
+          "Only remove protection from documents you have the right to access."
+        ]
+      },
+      {
+        "heading": "Protect without uploading",
+        "paragraphs": [
+          "Encryption and decryption happen on your device, so your password and document are never sent anywhere. That is safer than using a site that processes the file on a server."
+        ]
+      }
+    ],
+    "faq": [
+      {
+        "q": "Can I remove a password from a PDF?",
+        "a": "Yes, if you know the password. Slice PDF decrypts the file locally with the password you provide."
+      },
+      {
+        "q": "Where is my password stored?",
+        "a": "Nowhere. It is used in memory and never transmitted or saved."
+      },
+      {
+        "q": "Can I password protect a PDF on my phone?",
+        "a": "Yes. The tool works in mobile browsers and the Android app."
+      },
+      {
+        "q": "Does password protection prevent editing?",
+        "a": "PDF encryption can restrict opening and permissions. The exact options depend on the encryption used."
+      }
+    ],
+    "related": [
+      "/protect-pdf",
+      "/guides/how-to-sign-a-pdf",
+      "/guides/how-to-add-page-numbers-to-a-pdf",
+      "/guides/are-online-pdf-tools-safe"
+    ],
+    "priority": 0.6,
+    "changefreq": "monthly"
+  },
+  {
+    "path": "/guides/how-to-make-a-pdf-searchable",
+    "type": "guide",
+    "tool": "guide",
+    "toolLink": "/ocr-pdf",
+    "date": "2026-09-20",
+    "title": "How to Make a Scanned PDF Searchable With OCR | Slice PDF",
+    "description": "Use OCR to turn a scanned PDF into searchable, copyable text. Step-by-step guide to scanning and recognising text privately in your browser.",
+    "h1": "How to make a scanned PDF searchable with OCR",
+    "intro": "A scanned PDF is a set of pictures of pages, so you cannot select, search or copy the text. Optical character recognition (OCR) reads those pictures and adds a text layer. After OCR, the document can be searched, copied from and indexed. This guide explains the process and its limits.",
+    "keywords": ["how to make a pdf searchable", "ocr pdf", "scanned pdf to text", "searchable pdf", "pdf ocr free"],
+    "howTo": {
+      "name": "How to OCR a scanned PDF",
+      "steps": [
+        "Open the Scan & OCR tool.",
+        "Add scanned images or capture pages with your camera.",
+        "Run OCR to recognise the text.",
+        "Export the searchable result as a PDF or text file."
+      ]
+    },
+    "sections": [
+      {
+        "heading": "Why scanned PDFs are not searchable",
+        "paragraphs": [
+          "When a scanner or phone camera captures a page, it saves an image. That image looks like text but contains none, so the PDF has no words to search.",
+          "OCR bridges the gap by analysing the shapes in the image and converting them into real characters."
+        ]
+      },
+      {
+        "heading": "Get the best OCR results",
+        "paragraphs": [
+          "Start with a clean, straight, well-lit image. Higher contrast and a straight page help the recogniser enormously. Cropping away the background before OCR also helps.",
+          "The tool can apply a high-contrast filter to a photo before recognising the text."
+        ]
+      },
+      {
+        "heading": "What to do after OCR",
+        "paragraphs": [
+          "Once the text layer exists, you can search the PDF, copy passages, or convert the document to Word or plain text for editing.",
+          "Accuracy is never perfect, so proofread anything important before relying on it."
+        ]
+      },
+      {
+        "heading": "OCR offline and in private",
+        "paragraphs": [
+          "Slice PDF's OCR engine and language data are bundled, so recognition runs on your device without an internet connection. Scanned documents are never uploaded.",
+          "That is a meaningful difference for medical records, identity documents and anything else you would not send to a cloud service."
+        ]
+      }
+    ],
+    "faq": [
+      {
+        "q": "Which languages does OCR support?",
+        "a": "English, French and Spanish recognition data is bundled for offline use."
+      },
+      {
+        "q": "Does OCR work offline?",
+        "a": "Yes. The engine and language data are bundled, so no internet connection is needed."
+      },
+      {
+        "q": "How accurate is OCR?",
+        "a": "Accuracy depends on image quality. Clean, high-contrast scans are recognised very well; poor photos produce more errors."
+      },
+      {
+        "q": "Are my scans uploaded?",
+        "a": "No. Scanning and OCR both run on your device."
+      }
+    ],
+    "related": [
+      "/ocr-pdf",
+      "/guides/how-to-convert-pdf-to-word",
+      "/guides/how-to-compress-a-pdf",
+      "/batch-scan-pdf"
+    ],
+    "priority": 0.7,
+    "changefreq": "monthly"
+  },
+  {
+    "path": "/guides/are-online-pdf-tools-safe",
+    "type": "guide",
+    "tool": "guide",
+    "toolLink": "/",
+    "date": "2026-09-20",
+    "title": "Are Online PDF Tools Safe? What Happens to Your Files | Slice PDF",
+    "description": "Most online PDF tools upload your documents to a server. Learn the real privacy risks and how browser-based tools keep files on your device.",
+    "h1": "Are online PDF tools safe?",
+    "intro": "When you drop a PDF into an online tool, the first question worth asking is simple: where does the file actually go? Many popular tools upload it to a server to process it. That is fine for a takeaway menu and risky for a passport scan. This guide explains the difference and how to choose a safer tool.",
+    "keywords": ["are online pdf tools safe", "is it safe to upload pdf", "pdf tool privacy", "private pdf editor", "secure pdf tools"],
+    "howTo": {
+      "name": "How to tell if a PDF tool is safe",
+      "steps": [
+        "Check whether the tool says it processes files locally or uploads them.",
+        "Look for a clear statement about what happens to your file and when it is deleted.",
+        "Prefer tools that work offline once loaded, which proves local processing.",
+        "For sensitive documents, use a tool that never uploads the file at all."
+      ]
+    },
+    "sections": [
+      {
+        "heading": "The two kinds of PDF tools",
+        "paragraphs": [
+          "Server-based tools upload your file, process it on a remote machine, and return the result. They often delete the file after a short period, but you are trusting that promise.",
+          "Browser-based tools do the work on your own device using JavaScript and WebAssembly. The file never travels over the network, so there is nothing to delete and nothing to trust."
+        ]
+      },
+      {
+        "heading": "Why it matters",
+        "paragraphs": [
+          "PDFs frequently contain exactly the information you would least want exposed: contracts, bank statements, medical letters, identity documents, salary details and signed agreements.",
+          "Even a well-run service can suffer a breach. A file that was never uploaded cannot leak."
+        ]
+      },
+      {
+        "heading": "How to check before you upload",
+        "paragraphs": [
+          "Read the privacy policy for the words upload, store and retain. A tool that processes locally will usually say so plainly.",
+          "A strong signal is offline support: if the tool keeps working after you disconnect from the internet, it is processing locally."
+        ]
+      },
+      {
+        "heading": "A practical rule",
+        "paragraphs": [
+          "For public or harmless documents, any reputable tool is fine. For anything personal, financial or confidential, use a tool that processes the file on your device.",
+          "Slice PDF was built for the second case: every tool runs in your browser, the app has no backend for file processing, and it does not ask you to create an account."
+        ]
+      }
+    ],
+    "faq": [
+      {
+        "q": "Is it safe to upload a PDF to an online converter?",
+        "a": "It is safe for non-sensitive files with a reputable service. For confidential documents, prefer a tool that processes the file locally."
+      },
+      {
+        "q": "How do I know if a tool uploads my file?",
+        "a": "Check whether it works offline. A tool that still works with no internet connection is processing locally."
+      },
+      {
+        "q": "Does Slice PDF upload my files?",
+        "a": "No. All processing happens in your browser and files never leave your device."
+      },
+      {
+        "q": "Do I need an account to use Slice PDF?",
+        "a": "No. There is no sign-up and no login."
+      }
+    ],
+    "related": [
+      "/about",
+      "/guides/how-to-password-protect-a-pdf",
+      "/guides/how-to-make-a-pdf-searchable",
+      "/"
+    ],
+    "priority": 0.7,
+    "changefreq": "monthly"
+  }
+]

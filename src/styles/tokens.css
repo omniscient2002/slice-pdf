@@ -75,6 +75,10 @@
   --radius-lg: 24px;
   --radius-xl: 32px;
   --radius-full: 9999px;
+  --radius-2xl: 20px;
+  --bg-modifier-hover: var(--bg-elevated);
+  --font-display: 'Space Grotesk', sans-serif;
+  --color-success: #22c55e;
 
   /* Spacing Scale */
   --space-1: 4px;

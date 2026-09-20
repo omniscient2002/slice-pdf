@@ -9,6 +9,8 @@ export type ToolId =
   | 'compress' | 'crop' | 'repair' | 'meta'
   | 'batchScan'
   | 'founder'
+  | 'guide' | 'guides'
+  | 'legal'
 
 export interface PdfFile {
   id: string
@@ -40,6 +42,10 @@ export interface ProcessedOutput {
   noImprovement?: boolean
   /** Original file size in bytes, provided by compression for reporting. */
   originalSize?: number
+  /** Which compression strategy actually produced the output (for honest reporting). */
+  strategy?: string
+  /** Number of embedded images recompressed (image-based strategies). */
+  imageCount?: number
 }
 
 export interface ScannedPage {

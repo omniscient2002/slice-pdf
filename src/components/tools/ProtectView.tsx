@@ -29,16 +29,22 @@ export function ProtectView() {
 
   const [mode, setMode] = useState<'protect' | 'unlock'>('protect')
   const [password, setPassword] = useState('')
+  const [confirmPassword, setConfirmPassword] = useState('')
   const passwordRef = useRef<HTMLInputElement>(null)
 
   useEffect(() => {
     setPassword('')
+    setConfirmPassword('')
     passwordRef.current?.focus()
   }, [mode])
 
   async function processSecurity() {
     if (!current) return
     if (!password) return toast.error('Please enter a password.')
+    if (mode === 'protect') {
+      if (password.length < 3) return toast.error('Password must be at least 3 characters.')
+      if (password !== confirmPassword) return toast.error('Passwords do not match.')
+    }
     setWorking(true)
     try {
       let output
@@ -133,7 +139,31 @@ export function ProtectView() {
             fullWidth
           />
 
-          <Button variant="primary" fullWidth onClick={processSecurity} disabled={working || !password}>
+          {mode === 'protect' && (
+            <Input
+              type="password"
+              value={confirmPassword}
+              onChange={e => setConfirmPassword(e.target.value)}
+              placeholder="Confirm password"
+              aria-label="Confirm password"
+              onKeyDown={e => e.key === 'Enter' && processSecurity()}
+              revealToggle
+              fullWidth
+            />
+          )}
+
+          {mode === 'protect' && current?.encrypted && (
+            <p style={{ color: 'var(--text-secondary)', fontSize: 'var(--font-sm)', margin: '0 0 var(--space-3)' }}>
+              This file is already encrypted. Switch to Unlock to remove its password first.
+            </p>
+          )}
+
+          <Button
+            variant="primary"
+            fullWidth
+            onClick={processSecurity}
+            disabled={working || !password || (mode === 'protect' && !!current?.encrypted)}
+          >
             {working ? <LoaderCircle className="spin" /> : (mode === 'protect' ? <Lock size={18} /> : <Unlock size={18} />)}
             {working ? 'Processing…' : (mode === 'protect' ? 'Encrypt PDF' : 'Unlock PDF')}
           </Button>

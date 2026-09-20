@@ -7,13 +7,17 @@ import { loadPdfDocument } from './fileHelpers'
 export async function splitPdf(item: PdfFile, points: number[], progress?: (value: number) => void, signal?: AbortSignal): Promise<ProcessedOutput[]> {
   const { PDFDocument } = await import('pdf-lib')
   const source = await loadPdfDocument(item, {})
+  // Use the real page count from the loaded document rather than the UI cache,
+  // which can be stale (e.g. after a previous operation rewrote the file).
+  const pageCount = source.getPageCount()
+  if (pageCount === 0) throw new Error('This PDF has no pages to split.')
   // Sanitize split points: integers strictly inside (0, pages), sorted, de-duplicated.
   const cleaned = Array.from(new Set(
     points
       .map(p => Math.round(p))
-      .filter(p => Number.isInteger(p) && p > 0 && p < item.pages)
+      .filter(p => Number.isInteger(p) && p > 0 && p < pageCount)
   )).sort((a, b) => a - b)
-  const boundaries = [0, ...cleaned, item.pages]
+  const boundaries = [0, ...cleaned, pageCount]
   const results: ProcessedOutput[] = []
   for (let index = 0; index < boundaries.length - 1; index += 1) {
     if (signal?.aborted) throw new Error('Aborted')
@@ -39,6 +43,7 @@ export async function mergePdfs(
   progress?: (val: number) => void, 
   signal?: AbortSignal
 ): Promise<ProcessedOutput> {
+  if (files.length === 0) throw new Error('Add at least one PDF to merge.')
   const { PDFDocument, PageSizes } = await import('pdf-lib')
   const mergedPdf = await PDFDocument.create()
   const normalizeToA4 = options.normalizeToA4 ?? false
@@ -47,35 +52,39 @@ export async function mergePdfs(
     if (signal?.aborted) throw new Error('Aborted')
     const file = files[i]
     const srcDoc = await loadPdfDocument(file, {})
-    
     const pages = srcDoc.getPages()
-    
-    for (let j = 0; j < pages.length; j++) {
-      const embeddedPage = await mergedPdf.embedPage(pages[j])
-      const dims = embeddedPage.scale(1)
-      
-      if (normalizeToA4) {
-        const isLandscape = dims.width > dims.height
+
+    if (!normalizeToA4) {
+      // copyPages preserves /Rotate, CropBox, annotations, links and form fields,
+      // which embedPage silently discards.
+      const copied = await mergedPdf.copyPages(srcDoc, pages.map((_, index) => index))
+      copied.forEach((page) => mergedPdf.addPage(page))
+    } else {
+      for (const page of pages) {
+        const rotation = ((page.getRotation().angle % 360) + 360) % 360
+        const { width, height } = page.getSize()
+        const visualWidth = (rotation === 90 || rotation === 270) ? height : width
+        const visualHeight = (rotation === 90 || rotation === 270) ? width : height
+
+        if (rotation !== 0) {
+          // Normalising a rotated page via embedding would draw it unrotated and
+          // mis-sized, so preserve it exactly instead of corrupting it.
+          const copied = await mergedPdf.copyPages(srcDoc, [pages.indexOf(page)])
+          mergedPdf.addPage(copied[0])
+          continue
+        }
+
+        const embeddedPage = await mergedPdf.embedPage(page)
+        const isLandscape = visualWidth > visualHeight
         const pageDimensions = (isLandscape ? [PageSizes.A4[1], PageSizes.A4[0]] : PageSizes.A4) as [number, number]
-        
-        const newPage = mergedPdf.addPage(pageDimensions)
-        
-        const scale = Math.min(pageDimensions[0] / dims.width, pageDimensions[1] / dims.height)
-        const scaledWidth = dims.width * scale
-        const scaledHeight = dims.height * scale
-        
+        const scale = Math.min(pageDimensions[0] / visualWidth, pageDimensions[1] / visualHeight)
+        const scaledWidth = visualWidth * scale
+        const scaledHeight = visualHeight * scale
         const x = (pageDimensions[0] - scaledWidth) / 2
         const y = (pageDimensions[1] - scaledHeight) / 2
-        
-        newPage.drawPage(embeddedPage, {
-          x,
-          y,
-          width: scaledWidth,
-          height: scaledHeight
-        })
-      } else {
-        const newPage = mergedPdf.addPage([dims.width, dims.height])
-        newPage.drawPage(embeddedPage)
+
+        const newPage = mergedPdf.addPage(pageDimensions)
+        newPage.drawPage(embeddedPage, { x, y, width: scaledWidth, height: scaledHeight })
       }
     }
 
@@ -109,6 +118,7 @@ export async function organizePdf(
   // Keep only valid, in-range page indices in the order provided.
   const pageCount = srcDoc.getPageCount()
   const validOrder = pageOrder.filter(p => Number.isInteger(p.index) && p.index >= 0 && p.index < pageCount)
+  if (validOrder.length === 0) throw new Error('Select at least one page to keep.')
   const indicesToCopy = validOrder.map(p => p.index)
   const copiedPages = await outDoc.copyPages(srcDoc, indicesToCopy)
   

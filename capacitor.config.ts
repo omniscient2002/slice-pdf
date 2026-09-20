@@ -12,9 +12,6 @@ const config: CapacitorConfig = {
     Camera: {
       androidPermissions: ['CAMERA'],
     },
-    Filesystem: {
-      androidRequestLegacyExternalStorage: false,
-    },
   },
 };
 

@@ -118,7 +118,7 @@ test.describe('Critical desktop-broken operations', () => {
     await page.locator('[data-tool-id="batchScan"]').first().click()
     await page.waitForTimeout(1200)
     // Should stay on the tool (not redirect to dashboard) and offer upload
-    await expect(page).toHaveURL(/#batchScan/)
+    await expect(page).toHaveURL(/\/batch-scan-pdf/)
     const uploadBtn = page.locator('.batch-camera-btn-upload')
     await expect(uploadBtn).toBeVisible({ timeout: 10000 })
     // Upload two images, stage, and reach the compression review stage
@@ -143,7 +143,7 @@ test.describe('Compression', () => {
     await page.locator('.upload-row .upload').first().waitFor({ timeout: 30000 })
     await page.locator('input[type=file]').first().setInputFiles(join(TMP, 'scanned.pdf'))
     await page.waitForTimeout(1500)
-    await page.click('.compression-option:has-text("High Compression")')
+    await page.click('.compression-option:has-text("Strong")')
 
     const downloadPromise = page.waitForEvent('download', { timeout: 60000 })
     await page.click('button.footer-process')
@@ -166,7 +166,7 @@ test.describe('Compression', () => {
     await page.locator('.upload-row .upload').first().waitFor({ timeout: 30000 })
     await page.locator('input[type=file]').first().setInputFiles(join(TMP, 'sample.pdf'))
     await page.waitForTimeout(1500)
-    await page.click('.compression-option:has-text("High Compression")')
+    await page.click('.compression-option:has-text("Strong")')
     await page.click('button.footer-process')
     await expect(page.getByText('Already Well Compressed')).toBeVisible({ timeout: 60000 })
   })
@@ -175,15 +175,15 @@ test.describe('Compression', () => {
 test.describe('Deep links & refresh', () => {
   test('loading a deep link opens the correct tool', async ({ page }) => {
     await page.goto('/#/repair')
-    await expect(page.getByText('Repair PDF')).toBeVisible({ timeout: 30000 })
+    await expect(page.getByRole('heading', { name: 'Repair PDF', exact: true })).toBeVisible({ timeout: 30000 })
     await page.goto('/#/compress')
-    await expect(page.getByText('Compress PDF')).toBeVisible({ timeout: 30000 })
+    await expect(page.getByRole('heading', { name: 'Compress PDF', exact: true })).toBeVisible({ timeout: 30000 })
   })
 
   test('browser refresh on a tool keeps the tool open', async ({ page }) => {
     await page.goto('/#/merge')
-    await expect(page.getByText('Merge PDF')).toBeVisible({ timeout: 30000 })
+    await expect(page.getByRole('heading', { name: 'Merge PDF', exact: true })).toBeVisible({ timeout: 30000 })
     await page.reload()
-    await expect(page.getByText('Merge PDF')).toBeVisible({ timeout: 30000 })
+    await expect(page.getByRole('heading', { name: 'Merge PDF', exact: true })).toBeVisible({ timeout: 30000 })
   })
 })

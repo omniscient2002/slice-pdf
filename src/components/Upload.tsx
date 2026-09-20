@@ -4,6 +4,7 @@ import { LoaderCircle, UploadCloud, Clock, FileText, Trash2 } from 'lucide-react
 import { toast } from 'sonner'
 import { readPdfFromBytes, getMaxFileSize, formatBytes, isPdfBuffer, isEncryptedPdfError } from '../services/fileHelpers'
 import { usePdfStore } from '../store'
+import { mascot } from '../mascot'
 import type { PdfFile } from '../types'
 
 export function Upload({ compact = false }: { compact?: boolean }) {
@@ -44,7 +45,10 @@ export function Upload({ compact = false }: { compact?: boolean }) {
     
     const rejected = droppedFiles.filter(f => !isAccepted(f) && !cloudPdfs.includes(f))
     
-    if (rejected.length) toast.error(isConvert ? 'Unsupported file format.' : 'Only PDF files can be added.')
+    if (rejected.length) {
+      toast.error(isConvert ? 'Unsupported file format.' : 'Only PDF files can be added.')
+      mascot.emit({ event: 'FILE_UPLOAD_FAILED', context: { reason: 'unsupported' } })
+    }
     if (!accepted.length) return
     setLoading(true)
     try {
@@ -84,7 +88,14 @@ export function Upload({ compact = false }: { compact?: boolean }) {
           return null
         }
       }))
-      add(items.filter((item): item is PdfFile => item !== null))
+      const added = items.filter((item): item is PdfFile => item !== null)
+      add(added)
+      if (added.length > 0) {
+        const pages = added.reduce((sum, f) => sum + (f.pages || 0), 0)
+        mascot.emit({ event: 'FILE_UPLOADED', context: { count: added.length, pages, tool: activeTool } })
+      } else {
+        mascot.emit({ event: 'FILE_UPLOAD_FAILED', context: { reason: 'unreadable' } })
+      }
     } finally {
       setLoading(false)
     }
@@ -92,14 +103,15 @@ export function Upload({ compact = false }: { compact?: boolean }) {
   
   const handleRecentClick = async (recent: import('../store').RecentFile) => {
     if (!recent.bytes) {
-      toast.error(`"${recent.name}" exceeds the 25 MB recent-files limit. Please re-upload it.`)
+      toast.info(`"${recent.name}" is no longer cached. Please add it again.`)
       return
     }
     setLoading(true)
     try {
-      const file = new File([recent.bytes as unknown as BlobPart], recent.name, { type: 'application/pdf' })
+      const type = recent.type || 'application/pdf'
+      const file = new File([recent.bytes as unknown as BlobPart], recent.name, { type })
       let pagesCount = 1
-      if (file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf')) {
+      if (type === 'application/pdf' || recent.name.toLowerCase().endsWith('.pdf')) {
         pagesCount = await readPdfFromBytes(recent.bytes)
       }
       add([{ id: crypto.randomUUID(), file, name: file.name, pages: pagesCount, size: file.size, status: 'ready', bytes: recent.bytes }])
@@ -130,7 +142,7 @@ export function Upload({ compact = false }: { compact?: boolean }) {
   return (
     <div className="upload-container">
       <div className="upload-row">
-        <button {...getRootProps()} className={`upload ${compact ? 'uploadCompact' : ''} ${isDragActive ? 'dragging' : ''}`} aria-busy={loading}>
+        <button {...getRootProps({ role: 'button' })} className={`upload ${compact ? 'uploadCompact' : ''} ${isDragActive ? 'dragging' : ''}`} aria-busy={loading}>
           <input {...getInputProps()} />
           {loading ? <LoaderCircle className="spin" strokeWidth={2.5} /> : <UploadCloud size={compact ? 20 : 32} strokeWidth={2.5} />}
           <span>{loading ? 'Reading files…' : compact ? 'Add files' : isDragActive ? 'Drop files to add them' : 'Drop files here'}</span>

@@ -1,5 +1,6 @@
 import type { PdfFile, ProcessedOutput, AnnotationItem } from '../types'
 import { loadPdfDocument } from './fileHelpers'
+import { toWinAnsiSafe } from './pdfText'
 
 function hexToRgb(hex: string): [number, number, number] {
   let c = hex.replace('#', '')
@@ -53,7 +54,7 @@ export async function applyAnnotations(
 
     switch (ann.type) {
       case 'text':
-        page.drawText(ann.content || '', {
+        page.drawText(toWinAnsiSafe(ann.content || ''), {
           x,
           y: pdfY,
           size: (ann.height || 16) * scale,

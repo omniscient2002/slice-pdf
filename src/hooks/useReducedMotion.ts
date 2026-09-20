@@ -8,7 +8,7 @@ export function useReducedMotion(): boolean {
   const [reduced, setReduced] = useState(false)
 
   useEffect(() => {
-    const mq = window.matchMedia('(prefers-reduce-motion: reduce)')
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)')
     const prefers = mq.matches
     const lowMemory = typeof navigator !== 'undefined' && 'deviceMemory' in navigator && (navigator as any).deviceMemory < 4
     setReduced(prefers || lowMemory)

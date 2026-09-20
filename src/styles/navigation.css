@@ -123,3 +123,12 @@
   overflow-wrap: anywhere;
   display: block;
 }
+
+/* Support (heart) button — always red, distinct from the other header actions. */
+.iconButton.supportButton,
+.iconButton.supportButton:hover {
+  color: var(--color-danger);
+}
+.iconButton.supportButton:hover {
+  background: var(--bg-danger-subtle);
+}

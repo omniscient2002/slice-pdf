@@ -1,5 +1,6 @@
 import type { PdfFile, ProcessedOutput } from '../types'
 import { loadPdfDocument } from './fileHelpers'
+import { toWinAnsiSafe } from './pdfText'
 
 /**
  * Adds a watermark text to the PDF diagonally.
@@ -7,6 +8,10 @@ import { loadPdfDocument } from './fileHelpers'
 export async function addWatermark(file: PdfFile, text: string): Promise<ProcessedOutput> {
   const { rgb, degrees, StandardFonts } = await import('pdf-lib')
   const pdf = await loadPdfDocument(file)
+  const safeText = toWinAnsiSafe(text)
+  if (!safeText.trim()) {
+    throw new Error('Watermark text contains no characters supported by the standard font.')
+  }
   
   const helveticaFont = await pdf.embedFont(StandardFonts.HelveticaBold)
   const pages = pdf.getPages()
@@ -19,14 +24,14 @@ export async function addWatermark(file: PdfFile, text: string): Promise<Process
     const { width, height } = page.getSize()
     // Scale the watermark to the page so the full word stays visible.
     const size = Math.max(28, Math.min(width, height) * 0.09)
-    const textWidth = helveticaFont.widthOfTextAtSize(text, size)
+    const textWidth = helveticaFont.widthOfTextAtSize(safeText, size)
     const textHeight = helveticaFont.heightAtSize(size)
     
     // Position the origin so the ROTATED text is centered on the page.
     const x = width / 2 - (cos * textWidth - sin * textHeight) / 2
     const y = height / 2 - (sin * textWidth + cos * textHeight) / 2
     
-    page.drawText(text, {
+    page.drawText(safeText, {
       x,
       y,
       size,

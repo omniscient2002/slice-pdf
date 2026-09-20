@@ -1,5 +1,7 @@
+import { useEffect } from 'react'
 import { Upload } from '../Upload'
 import { usePdfStore } from '../../store'
+import { mascot } from '../../mascot'
 import { 
   Scissors, Files, ArrowLeftRight, FileType2, 
   ScanLine, Edit3, Shield, PenTool, 
@@ -32,6 +34,10 @@ interface EmptyStateProps {
 export function EmptyState({ title, description, compact }: EmptyStateProps) {
   const activeTool = usePdfStore(s => s.activeTool)
   const icon = ToolIcons[activeTool]
+
+  useEffect(() => {
+    mascot.emit({ event: 'EMPTY_STATE', context: { tool: activeTool } })
+  }, [activeTool])
 
   return (
     <div className="toolEmptyState">

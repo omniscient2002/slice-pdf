@@ -2,13 +2,13 @@ import { useState, useRef } from 'react'
 import { Download, ArrowRight } from 'lucide-react'
 import { toast } from 'sonner'
 import { convertDocument, ConversionType } from '../../services/pdfConvert'
-import { download, formatBytes } from '../../services/fileHelpers'
+import { download, formatBytes, buildZip } from '../../services/fileHelpers'
 import { usePdfStore } from '../../store'
+import { routeByPath } from '../../seo/routes'
 import { EmptyState } from '../common/EmptyState'
 import { SuccessScreen } from '../common/SuccessScreen'
 import { ToolFooter } from '../common/ToolFooter'
 import { Queue } from '../Queue'
-import JSZip from 'jszip'
 
 const CONVERSION_OPTIONS: { id: ConversionType, label: string, desc: string, icon: string }[] = [
   { id: 'pdf_to_word', label: 'PDF to Word', desc: 'Convert PDF to editable DOCX', icon: '📝' },
@@ -28,10 +28,13 @@ export function ConvertView() {
   const activeId = usePdfStore(s => s.activeId)
   const reset = usePdfStore(s => s.reset)
   const setTool = usePdfStore(s => s.setTool)
+  const activePath = usePdfStore(s => s.activePath)
   const [working, setWorking] = useState(false)
   const [progress, setProgress] = useState(0)
   const [results, setResults] = useState<any[]>([])
-  const [selectedType, setSelectedType] = useState<ConversionType>('pdf_to_word')
+  const [selectedType, setSelectedType] = useState<ConversionType>(
+    (routeByPath(activePath).convertType as ConversionType | undefined) ?? 'pdf_to_word'
+  )
   const abortControllerRef = useRef<AbortController | null>(null)
   
   const current = files.find((file) => file.id === activeId)
@@ -68,9 +71,7 @@ export function ConvertView() {
     if (results.length === 1) {
       download(results[0].name, results[0].bytes, results[0].type)
     } else if (results.length > 1) {
-      const zip = new JSZip()
-      results.forEach((r) => zip.file(r.name, r.bytes))
-      download('converted-files.zip', new Uint8Array(await zip.generateAsync({ type: 'uint8array' })), 'application/zip')
+      download('converted-files.zip', await buildZip(results.map((r) => ({ name: r.name, bytes: r.bytes }))), 'application/zip')
     }
   }
 

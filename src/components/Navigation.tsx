@@ -1,4 +1,4 @@
-import { HelpCircle, ArrowLeft, Sun, Moon, Info } from 'lucide-react'
+import { HelpCircle, ArrowLeft, Sun, Moon, Info, Heart } from 'lucide-react'
 import { usePdfStore } from '../store'
 
 export function Navigation() {
@@ -31,22 +31,33 @@ export function Navigation() {
   return (
     <header className="main-header">
       <div className="header-top">
-        <div
+        <a
           className="brand"
-          role="button"
-          tabIndex={0}
-          onClick={() => confirmThenGoHome(() => setTool('dashboard'))}
-          onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); confirmThenGoHome(() => setTool('dashboard')) } }}
-          style={{ cursor: 'pointer' }}
+          href="/"
+          onClick={(e) => {
+            if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
+            e.preventDefault()
+            confirmThenGoHome(() => setTool('dashboard'))
+          }}
+          style={{ cursor: 'pointer', textDecoration: 'none', color: 'inherit' }}
         >
-          <img className="brand-icon" src="/founder/app-icon.png" alt="Slice. PDF" />
+          <img className="brand-icon" src="/brand-icon.png" alt="" width={28} height={28} />
           <span>Slice. PDF</span>
-        </div>
+        </a>
         
         <div className="headerActions">
           <span className="privacy desktop-only">
             Local Canvas
           </span>
+          <a
+            className="iconButton supportButton"
+            href="/support"
+            aria-label="Support Slice PDF"
+            title="Support Slice PDF"
+            style={{ textDecoration: 'none' }}
+          >
+            <Heart size={20} strokeWidth={2.5} />
+          </a>
           <button 
             className="iconButton" 
             aria-label="Toggle Theme" 
@@ -73,9 +84,15 @@ export function Navigation() {
       
       {activeTool !== 'dashboard' && (
         <div className="header-nav-row">
-          <button 
-            onClick={handleBackToTools} 
+          <a
+            href="/"
+            onClick={(e) => {
+              if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
+              e.preventDefault()
+              handleBackToTools()
+            }}
             className="backToToolsBtn"
+            style={{ textDecoration: 'none' }}
           >
             <ArrowLeft size={16} strokeWidth={2.5} /> Back to Tools
             {files.length > 0 && (
@@ -91,7 +108,7 @@ export function Navigation() {
                 {files.length} {files.length === 1 ? 'file' : 'files'}
               </span>
             )}
-          </button>
+          </a>
         </div>
       )}
     </header>

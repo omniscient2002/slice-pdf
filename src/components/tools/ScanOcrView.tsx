@@ -404,7 +404,7 @@ export function ScanOcrView() {
 
         {pages.length > 0 && (
           <>
-            <label style={{ display: 'flex', alignItems: 'center', gap: 12, color: 'var(--text-secondary)', fontSize: 'var(--font-sm)' }}>
+            <label className="scan-lang-row" style={{ display: 'flex', alignItems: 'center', gap: 12, color: 'var(--text-secondary)', fontSize: 'var(--font-sm)', flexWrap: 'wrap' }}>
               OCR language:
               <select
                 value={language}
@@ -425,7 +425,7 @@ export function ScanOcrView() {
               </select>
             </label>
 
-            <div style={{ display: 'flex', gap: 12, justifyContent: 'center' }}>
+            <div className="scan-generate-row">
               <button className="primary" onClick={processFastDocument} disabled={working} style={{ flex: 1 }}>
                 {working ? <LoaderCircle className="spin" /> : <Check />}
                 {working ? (progressMsg || 'Processing...') : 'Generate PDF (Fast)'}

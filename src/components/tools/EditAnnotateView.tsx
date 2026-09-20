@@ -109,6 +109,10 @@ export function EditAnnotateView() {
   const [currentDraw, setCurrentDraw] = useState<{x: number, y: number, w: number, h: number} | null>(null)
   const [currentPath, setCurrentPath] = useState<{x: number, y: number}[]>([])
   const [textInput, setTextInput] = useState<{x: number, y: number} | null>(null)
+  // Guards the inline text field: true only while it is open and awaiting input,
+  // so an immediate focus-steal blur cannot close it and Enter+blur cannot
+  // commit the same text twice.
+  const textActiveRef = useRef(false)
 
   const processAnnotationsRef = useRef(processAnnotations)
   processAnnotationsRef.current = processAnnotations
@@ -120,13 +124,20 @@ export function EditAnnotateView() {
     const x = e.clientX - rect.left
     const y = e.clientY - rect.top
 
+    if (mode === 'text') {
+      if (textInput) return // Already typing; a click elsewhere commits via blur
+      // Stop the pointerdown default from moving focus back to the page, which
+      // would immediately blur (and close) the input we are about to mount.
+      e.preventDefault()
+      textActiveRef.current = true
+      setTextInput({ x, y: y - 16 })
+      return
+    }
+
     // Capture pointer so strokes continue even if the pointer leaves the overlay
     ;(e.target as HTMLElement).setPointerCapture?.(e.pointerId)
 
-    if (mode === 'text') {
-      if (textInput) return // Already typing
-      setTextInput({ x, y: y - 16 })
-    } else if (mode === 'draw' || mode === 'highlight') {
+    if (mode === 'draw' || mode === 'highlight') {
       setIsDrawing(true)
       setCurrentPath([{x, y}])
     } else {
@@ -196,6 +207,8 @@ export function EditAnnotateView() {
   }
 
   const handleTextComplete = (text: string) => {
+    if (!textActiveRef.current) return // Ignore the focus-steal blur / duplicate commit
+    textActiveRef.current = false
     if (textInput && text.trim()) {
       setAnnotationsWithHistory(prev => [...prev, {
         id: crypto.randomUUID(),
@@ -213,6 +226,12 @@ export function EditAnnotateView() {
     setMode('none')
   }
 
+  const cancelText = () => {
+    textActiveRef.current = false
+    setTextInput(null)
+    setMode('none')
+  }
+
   async function processAnnotations() {
     if (!current) return
     setWorking(true)
@@ -222,6 +241,7 @@ export function EditAnnotateView() {
       const newPdfFile = { 
         ...current, 
         file: new File([output.bytes as any], output.name, { type: output.type }),
+        bytes: output.bytes,
         size: output.bytes.length,
         pages: await readPdf(new File([output.bytes as any], output.name, { type: output.type }))
       }
@@ -419,6 +439,7 @@ export function EditAnnotateView() {
               {/* Interactive Overlay */}
               <div
                 ref={overlayRef}
+                className="edit-overlay"
                 onPointerDown={handlePointerDown}
                 onPointerMove={handlePointerMove}
                 onPointerUp={handlePointerUp}
@@ -477,13 +498,15 @@ export function EditAnnotateView() {
                   <input
                     type="text"
                     autoFocus
+                    onPointerDown={(e) => e.stopPropagation()}
                     onBlur={(e) => handleTextComplete(e.target.value)}
                     onKeyDown={(e) => {
                       if (e.key === 'Enter') {
+                        e.preventDefault()
                         handleTextComplete(e.currentTarget.value)
                       } else if (e.key === 'Escape') {
-                        setTextInput(null)
-                        setMode('none')
+                        e.preventDefault()
+                        cancelText()
                       }
                     }}
                     style={{
@@ -495,7 +518,8 @@ export function EditAnnotateView() {
                       background: 'transparent',
                       border: `1px dashed ${color}`,
                       outline: 'none',
-                      minWidth: '200px'
+                      minWidth: 'min(200px, 70vw)',
+                      maxWidth: '90%'
                     }}
                   />
                 )}

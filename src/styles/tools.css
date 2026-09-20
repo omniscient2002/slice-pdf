@@ -769,6 +769,20 @@
   opacity: 0.35;
 }
 
+/* Touch devices have no hover, so keep the per-page controls visible and give
+   them a 44px hit target. */
+@media (pointer: coarse) {
+  .scan-page-tools {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .scan-page-tools button {
+    width: 44px;
+    height: 44px;
+  }
+}
+
 .scan-page-tools .scan-page-delete {
   background: rgba(255, 129, 120, 0.85);
   border-color: rgba(255, 129, 120, 0.9);
@@ -1240,7 +1254,7 @@
 }
 
 .batch-compress-inner {
-  padding: 100px 5% var(--space-6);
+  padding: clamp(24px, 10vh, 100px) 5% var(--space-6);
   max-width: 800px;
   margin: 0 auto;
 }

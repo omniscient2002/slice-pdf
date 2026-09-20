@@ -1,5 +1,6 @@
 import { usePdfStore } from '../store'
 import { ToolId } from '../types'
+import { pathForTool } from '../seo/routes'
 import { 
   Scissors, Files, ArrowLeftRight, FileType2, 
   ScanLine, Edit3, Shield, PenTool, 
@@ -27,12 +28,18 @@ const tileItem: Variants = {
 
 function ToolTile({ title, description, icon, toolId, className }: ToolTileProps) {
   const setTool = usePdfStore((s) => s.setTool)
-  
+  const href = pathForTool(toolId)
+
   return (
-    <motion.button
+    <motion.a
       variants={tileItem}
       className={`tool-tile ${className}`}
-      onClick={() => setTool(toolId)}
+      href={href}
+      onClick={(e) => {
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
+        e.preventDefault()
+        setTool(toolId)
+      }}
       aria-label={`${title}: ${description}`}
       data-tool-id={toolId}
     >
@@ -41,7 +48,7 @@ function ToolTile({ title, description, icon, toolId, className }: ToolTileProps
       </div>
       <h3>{title}</h3>
       <p>{description}</p>
-    </motion.button>
+    </motion.a>
   )
 }
 

@@ -1,0 +1,215 @@
+/* Responsive hardening — imported last so these overrides win.
+   Additive only; no business logic. See FRONTEND-RESPONSIVENESS-AUDIT.md. */
+
+/* ── P0-3: batch-scan rename field (previously unstyled) ─────── */
+.rename-input {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  font: inherit;
+  font-size: 16px; /* stops iOS auto-zoom on focus */
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+.rename-input:focus {
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 2px var(--border-subtle);
+}
+
+/* ── P1-1: header must fit at 320px ──────────────────────────── */
+.brand {
+  min-width: 0;
+}
+
+.brand span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.headerActions {
+  flex-shrink: 0;
+}
+
+.header-top {
+  flex-wrap: nowrap;
+}
+
+@media (max-width: 380px) {
+  .header-top {
+    padding-left: 4%;
+    padding-right: 4%;
+    gap: 8px;
+  }
+
+  .brand {
+    font-size: 20px;
+    gap: 6px;
+  }
+
+  .brand-icon {
+    width: 24px;
+    height: 24px;
+  }
+
+  .headerActions {
+    gap: 4px;
+  }
+
+  .iconButton {
+    padding: 8px;
+    min-width: 40px;
+    min-height: 40px;
+  }
+}
+
+/* ── P1-4: footer labels truncate instead of clipping ────────── */
+.footer-process {
+  min-width: 0;
+}
+
+.footer-process-content {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.footer-process-content > svg {
+  flex-shrink: 0;
+}
+
+@media (max-width: 380px) {
+  .footerActions {
+    gap: 8px;
+  }
+
+  .footer-clear {
+    padding: 12px;
+    min-width: 44px;
+  }
+
+  .footer-cancel {
+    padding: var(--space-3);
+  }
+}
+
+/* ── P1-5 / P3-2: modals respect the home indicator & tablets ── */
+.modal-panel {
+  padding-bottom: calc(var(--space-5) + env(safe-area-inset-bottom, 0px));
+}
+
+.modal-actions {
+  flex-wrap: wrap;
+}
+
+@media (min-width: 768px) {
+  .modal-panel {
+    max-width: 480px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .modal-panel {
+    padding-bottom: var(--space-5);
+  }
+}
+
+@media (max-width: 480px) {
+  .modal-actions {
+    flex-direction: column-reverse;
+  }
+
+  .modal-actions .primary,
+  .modal-actions .secondary {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+/* ── P1-6 / P3-3: Scan & OCR rows stack on small phones ──────── */
+.scan-generate-row {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+}
+
+.scan-lang-row select {
+  max-width: 100%;
+}
+
+@media (max-width: 480px) {
+  .scan-generate-row {
+    flex-direction: column;
+  }
+}
+
+/* ── P1-3 / P1-7: comfortable touch targets on coarse pointers ─ */
+@media (pointer: coarse) {
+  .input,
+  .rename-input,
+  .meta-label input {
+    font-size: 16px;
+  }
+
+  .queue-level-btn {
+    min-height: 40px;
+    padding: 8px 12px;
+    font-size: 12px;
+  }
+
+  .annotation-remove {
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .edit-canvas-nav .secondary {
+    min-height: 40px;
+  }
+
+  .mascot-settings {
+    width: 40px;
+    height: 40px;
+  }
+}
+
+/* ── P2-4: no stray borders when mobile sidebars stack ───────── */
+@media (max-width: 767px) {
+  .tool-sidebar {
+    border-left: none;
+    border-top: 1px solid var(--border-color);
+  }
+
+  .edit-toolbar {
+    border-right: none;
+  }
+}
+
+/* ── P2-6: landscape phones start content at the top ─────────── */
+@media (max-height: 520px) and (orientation: landscape) {
+  .workspace-center {
+    justify-content: flex-start;
+    padding-top: var(--space-4);
+  }
+}
+
+/* ── P2-7: keep the floating footer near content on ultra-wide ─ */
+@media (min-width: 1440px) {
+  footer.toolFooter {
+    right: calc((100vw - 1280px) / 2 + 40px);
+  }
+}
+
+/* ── P3-9: long localized tool names wrap in the SEO footer ──── */
+.seoFooter a,
+.seoFooter li {
+  overflow-wrap: anywhere;
+}

@@ -1,10 +1,9 @@
 import { useRef, useState } from 'react'
-import JSZip from 'jszip'
 import { Download, Wrench } from 'lucide-react'
 import { toast } from 'sonner'
-import { download } from '../../services/fileHelpers'
+import { download, buildZip } from '../../services/fileHelpers'
 import { repairPdf } from '../../services/pdfRepair'
-import { forgetPreview } from '../../PagePreview'
+import { forgetPreview } from '../../services/previewCache'
 import { usePdfStore } from '../../store'
 import { Queue } from '../Queue'
 import { EmptyState } from '../common/EmptyState'
@@ -67,9 +66,7 @@ export function RepairView() {
     if (results.length === 1) {
        return download(results[0].name, results[0].bytes)
     }
-    const zip = new JSZip()
-    results.forEach((result) => zip.file(result.name, result.bytes))
-    download('repaired-pdfs.zip', new Uint8Array(await zip.generateAsync({ type: 'uint8array' })), 'application/zip')
+    download('repaired-pdfs.zip', await buildZip(results.map((result) => ({ name: result.name, bytes: result.bytes }))), 'application/zip')
   }
 
   function startOver() {

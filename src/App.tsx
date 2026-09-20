@@ -1,15 +1,23 @@
-import { useEffect, lazy, Suspense } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
+import { useEffect, useRef, useState, lazy, Suspense } from 'react'
 import { LoaderCircle } from 'lucide-react'
 import { Capacitor } from '@capacitor/core'
 import { usePdfStore } from './store'
 import { Navigation } from './components/Navigation'
-import { ToolSelector } from './components/ToolSelector'
 import { ConfirmDialog } from './components/common/ConfirmDialog'
 import { HelpModal } from './components/common/HelpModal'
-import { useReducedMotion } from './hooks/useReducedMotion'
+import { SeoContent } from './components/SeoContent'
+import { GuideView } from './components/GuideView'
+import { LegalView } from './components/LegalView'
+import { GuidesIndexView } from './components/GuidesIndexView'
+import { mascot, useMascotStore } from './mascot'
+
+// Lazy: keeps framer-motion (used by the mascot and the dashboard) out of the
+// first-load bundle so tool/landing pages paint without it.
+const Mascot = lazy(() => import('./components/mascot/Mascot').then((m) => ({ default: m.Mascot })))
+const ToolSelector = lazy(() => import('./components/ToolSelector').then((m) => ({ default: m.ToolSelector })))
 import { readPdfFromBytes } from './services/fileHelpers'
-import type { ToolId } from './types'
+import { routeByPath, pageType } from './seo/routes'
+import { useSeo } from './seo/useSeo'
 
 const ToolMeta: Record<string, { label: string }> = {
   split: { label: 'Split' },
@@ -46,7 +54,8 @@ const ToolViews: Record<string, React.ComponentType> = {
   meta: lazy(() => import('./components/tools/MetaView').then(m => ({ default: m.MetaView }))),
   batchScan: lazy(() => import('./components/tools/BatchScanCompressView').then(m => ({ default: m.BatchScanCompressView }))),
   help: lazy(() => import('./components/HelpView').then(m => ({ default: m.HelpView }))),
-  founder: lazy(() => import('./components/FounderView').then(m => ({ default: m.FounderView })))
+  founder: lazy(() => import('./components/FounderView').then(m => ({ default: m.FounderView }))),
+  guides: GuidesIndexView
 }
 
 function ToolLoading() {
@@ -55,34 +64,58 @@ function ToolLoading() {
 
   return (
     <div className="toolEmptyState">
-      <motion.div
+      <div
         className="toolHero"
-        initial={{ opacity: 0, scale: 0.96 }}
-        animate={{ opacity: 1, scale: 1 }}
-        transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
         style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 16 }}
       >
-        <motion.div
-          animate={{ rotate: 360 }}
-          transition={{ duration: 1, repeat: Infinity, ease: 'linear' }}
-          style={{ color: 'var(--color-accent)' }}
-        >
+        <div className="spin" style={{ color: 'var(--color-accent)' }}>
           <LoaderCircle size={36} strokeWidth={2} />
-        </motion.div>
+        </div>
         <p style={{ margin: 0, fontSize: 15, color: 'var(--text-secondary)', fontWeight: 500 }}>
           Loading {meta?.label || 'tool'}…
         </p>
-      </motion.div>
+      </div>
     </div>
+  )
+}
+
+/**
+ * Mounts the companion only once the page is idle, so its animation library
+ * (framer-motion) never competes with first paint / LCP.
+ */
+function MascotMount() {
+  const [show, setShow] = useState(false)
+  useEffect(() => {
+    if (show) return
+    // Reveal on the user's first interaction, or after a quiet period. Either
+    // way the mascot's animation library stays off the critical load path.
+    const reveal = () => setShow(true)
+    const events: (keyof WindowEventMap)[] = ['pointermove', 'pointerdown', 'keydown', 'scroll', 'touchstart', 'focusin']
+    events.forEach((e) => window.addEventListener(e, reveal, { once: true }))
+    const timer = setTimeout(reveal, 6000)
+    return () => {
+      events.forEach((e) => window.removeEventListener(e, reveal))
+      clearTimeout(timer)
+    }
+  }, [show])
+
+  if (!show) return null
+  return (
+    <Suspense fallback={null}>
+      <Mascot />
+    </Suspense>
   )
 }
 
 export default function App() {
   const activeTool = usePdfStore((s) => s.activeTool)
+  const activePath = usePdfStore((s) => s.activePath)
   const files = usePdfStore((s) => s.files)
   const helpTool = usePdfStore((s) => s.helpTool)
   const closeHelp = usePdfStore((s) => s.closeHelp)
-  const reducedMotion = useReducedMotion()
+
+  const route = routeByPath(activePath)
+  useSeo(route)
 
   useEffect(() => {
     const handleBeforeUnload = (e: BeforeUnloadEvent) => {
@@ -95,47 +128,53 @@ export default function App() {
     return () => window.removeEventListener('beforeunload', handleBeforeUnload)
   }, [files.length])
 
+  // Back/forward navigation: the URL path is the source of truth.
   useEffect(() => {
     const handlePopState = () => {
-      const hash = window.location.hash.replace(/^#\/?/, '')
-      const parts = hash.split('/')
-      const requested = parts[0] || 'dashboard'
-      const tool: ToolId = requested in ToolViews ? (requested as ToolId) : 'dashboard'
-      const isWorkspace = parts[1] === 'workspace'
-
-      usePdfStore.setState({ activeTool: tool })
-      
-      const store = usePdfStore.getState()
-      if (!isWorkspace && store.files.length > 0) {
-        usePdfStore.setState({ files: [], activeId: null, points: {}, results: [] })
-      }
+      usePdfStore.getState().setRoute(window.location.pathname)
     }
-    
-    if (window.location.hash) {
-      handlePopState()
-    } else {
-      window.history.replaceState(null, '', '#/')
-    }
-    
     window.addEventListener('popstate', handlePopState)
-    window.addEventListener('hashchange', handlePopState)
-    return () => {
-      window.removeEventListener('popstate', handlePopState)
-      window.removeEventListener('hashchange', handlePopState)
+    return () => window.removeEventListener('popstate', handlePopState)
+  }, [])
+
+  // Keep the address bar in sync with the active route.
+  useEffect(() => {
+    if (window.location.pathname !== activePath) {
+      window.history.pushState(null, '', activePath)
+    }
+  }, [activePath])
+
+  // Companion: greeting on open (first visit is handled by the intro UI).
+  useEffect(() => {
+    if (useMascotStore.getState().seenIntro) {
+      mascot.emit({ event: 'RETURNING_VISIT' })
     }
   }, [])
 
-  // Sync state to URL
+  // Companion: context-aware page entrance.
+  const mascotPrevPath = useRef(activePath)
   useEffect(() => {
-    const isWorkspace = files.length > 0
-    let newHash = activeTool === 'dashboard' ? '#/' : `#${activeTool}`
-    if (isWorkspace && activeTool !== 'dashboard') {
-      newHash += '/workspace'
+    if (mascotPrevPath.current === activePath) return
+    mascotPrevPath.current = activePath
+    mascot.emit({ event: 'PAGE_ENTER', context: { path: activePath, tool: activeTool } })
+  }, [activePath, activeTool])
+
+  // Companion: long-idle awareness (fires once per idle period).
+  useEffect(() => {
+    let timer: ReturnType<typeof setTimeout>
+    const onIdle = () => mascot.emit({ event: 'LONG_IDLE' })
+    const reset = () => {
+      clearTimeout(timer)
+      timer = setTimeout(onIdle, 75000)
     }
-    if (window.location.hash !== newHash) {
-      window.history.pushState(null, '', newHash)
+    const events = ['mousemove', 'mousedown', 'keydown', 'scroll', 'touchstart'] as const
+    events.forEach((e) => window.addEventListener(e, reset, { passive: true }))
+    reset()
+    return () => {
+      clearTimeout(timer)
+      events.forEach((e) => window.removeEventListener(e, reset))
     }
-  }, [activeTool, files.length])
+  }, [])
 
   const requestConfirm = usePdfStore((s) => s.requestConfirm)
 
@@ -226,7 +265,8 @@ export default function App() {
         const pages = await readPdfFromBytes(bytes.buffer)
         const id = crypto.randomUUID()
         usePdfStore.getState().add([{ id, file, name: detail.name, pages, size: bytes.length, status: 'ready', bytes: bytes.buffer }])
-        usePdfStore.setState({ activeTool: 'split', activeId: id })
+        usePdfStore.getState().navigateTool('split')
+        usePdfStore.setState({ activeId: id })
       } catch (e) {
         console.error('Failed to load shared PDF', e)
       }
@@ -236,6 +276,9 @@ export default function App() {
   }, [])
 
   const ActiveComponent = ToolViews[activeTool]
+  const routeKind = pageType(route)
+  const isGuide = routeKind === 'guide'
+  const isLegal = routeKind === 'legal'
 
   return (
     <main className="app">
@@ -245,27 +288,33 @@ export default function App() {
 
       <div className="mainContent">
         <Suspense fallback={<ToolLoading />}>
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={activeTool}
-              initial={reducedMotion ? { opacity: 0 } : { opacity: 0, y: 12 }}
-              animate={reducedMotion ? { opacity: 1 } : { opacity: 1, y: 0 }}
-              exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: -12 }}
-              transition={reducedMotion ? { duration: 0.1 } : { duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
-              style={{ width: '100%', height: '100%', display: 'flex', flexDirection: 'column', flex: 1 }}
-            >
-              {ActiveComponent ? <ActiveComponent /> : (
-                <div className="toolEmptyState">
-                  <div className="toolHero">
-                    <h2>Coming Soon</h2>
-                    <p>This tool is currently under construction in the next phase.</p>
-                  </div>
+          {/* CSS route fade (no framer-motion) so the app shell stays lightweight. */}
+          <div
+            key={activePath}
+            className="routeFade"
+            style={{ width: '100%', height: '100%', display: 'flex', flexDirection: 'column', flex: 1 }}
+          >
+            {isGuide ? (
+              <GuideView route={route} />
+            ) : isLegal ? (
+              <LegalView route={route} />
+            ) : ActiveComponent ? (
+              <ActiveComponent />
+            ) : (
+              <div className="toolEmptyState">
+                <div className="toolHero">
+                  <h2>Coming Soon</h2>
+                  <p>This tool is currently under construction in the next phase.</p>
                 </div>
-              )}
-            </motion.div>
-          </AnimatePresence>
+              </div>
+            )}
+          </div>
         </Suspense>
       </div>
+
+      {!isGuide && !isLegal && <SeoContent route={route} />}
+
+      <MascotMount />
     </main>
   )
 }

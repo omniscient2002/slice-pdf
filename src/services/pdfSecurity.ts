@@ -5,6 +5,16 @@ function toUint8Array(src: Uint8Array | ArrayBuffer): Uint8Array {
 }
 
 /**
+ * Generate an unguessable owner password. Deriving it from the user password
+ * (as before) let anyone who knew the user password bypass the permission flags.
+ */
+function randomOwnerPassword(): string {
+  const bytes = new Uint8Array(24)
+  crypto.getRandomValues(bytes)
+  return Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('')
+}
+
+/**
  * Encrypts a PDF with a user password using AES-256 (PDF 2.0, V=5/R=6).
  */
 export async function protectPdf(file: PdfFile, password: string): Promise<ProcessedOutput> {
@@ -16,7 +26,7 @@ export async function protectPdf(file: PdfFile, password: string): Promise<Proce
   const bytes = toUint8Array(srcBuffer)
 
   const encryptedBytes = await encryptPDF(bytes, password, {
-    ownerPassword: password + '_owner',
+    ownerPassword: randomOwnerPassword(),
     algorithm: 'AES-256',
     allowPrinting: true,
     allowModifying: false,

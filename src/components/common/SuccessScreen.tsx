@@ -1,5 +1,6 @@
 import { Check } from 'lucide-react'
-import { ReactNode } from 'react'
+import { ReactNode, useEffect } from 'react'
+import { mascot } from '../../mascot'
 
 interface SuccessScreenProps {
   title: string
@@ -9,6 +10,11 @@ interface SuccessScreenProps {
 }
 
 export function SuccessScreen({ title, description, actions, children }: SuccessScreenProps) {
+  // One central success signal for every tool that reports completion.
+  useEffect(() => {
+    mascot.emit({ event: 'ACTION_SUCCESS', context: { title } })
+  }, [title])
+
   return (
     <div className="toolEmptyState">
       <div className="toolHero">

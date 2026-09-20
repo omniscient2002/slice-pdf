@@ -2,7 +2,8 @@ import { LoaderCircle, Trash2 } from 'lucide-react'
 import { ReactNode, useEffect, useRef } from 'react'
 import { Upload } from '../Upload'
 import { usePdfStore } from '../../store'
-import { forgetPreview } from '../../PagePreview'
+import { mascot } from '../../mascot'
+import { forgetPreview } from '../../services/previewCache'
 
 interface ToolFooterProps {
   isProcessing?: boolean
@@ -55,6 +56,36 @@ export function ToolFooter({
 
   const isWorking = isProcessing
   const isDisabled = processDisabled
+
+  // Tell the companion when a real operation starts and finishes so it can show
+  // a working expression (and only nudge if the wait is genuinely long).
+  const wasProcessing = useRef(false)
+  useEffect(() => {
+    if (isProcessing && !wasProcessing.current) {
+      wasProcessing.current = true
+      mascot.beginWork()
+    } else if (!isProcessing && wasProcessing.current) {
+      wasProcessing.current = false
+      mascot.endWork()
+    }
+  }, [isProcessing])
+
+  // Never leave the companion stuck in its "working" state if the tool unmounts.
+  useEffect(() => () => {
+    if (wasProcessing.current) {
+      wasProcessing.current = false
+      mascot.endWork()
+    }
+  }, [])
+
+  // Feed real progress to the companion's progress ring (never faked).
+  useEffect(() => {
+    if (!isProcessing) {
+      mascot.setProgress(null)
+      return
+    }
+    mascot.setProgress(typeof progress === 'number' ? progress : null)
+  }, [isProcessing, progress])
 
   return (
     <footer ref={footerRef} className="toolFooter" aria-busy={isWorking}>

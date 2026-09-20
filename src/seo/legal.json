@@ -1,0 +1,515 @@
+[
+  {
+    "path": "/terms",
+    "type": "legal",
+    "tool": "legal",
+    "updated": "2026-09-21",
+    "title": "Terms and Conditions — Slice PDF Studio",
+    "description": "The terms governing your use of Slice PDF Studio's browser-based PDF tools and website.",
+    "h1": "Terms and Conditions",
+    "intro": "These Terms and Conditions govern your access to and use of the Slice PDF Studio website at slicepdf.site and the Slice PDF Studio applications. Please read them before using the service.",
+    "keywords": ["slice pdf terms", "terms and conditions", "slice pdf studio terms"],
+    "sections": [
+      {
+        "heading": "1. Introduction",
+        "paragraphs": [
+          "Slice PDF Studio (\"Slice PDF\", \"we\", \"us\", \"our\") is a browser-based PDF toolkit. The service is operated by CH. Likhith Kumar, an individual trading as \"Slice PDF Studio\", based in India.",
+          "These Terms apply to the website at slicepdf.site, the tools it provides, and the Slice PDF Studio applications distributed through app stores, unless a separate agreement applies."
+        ]
+      },
+      {
+        "heading": "2. Acceptance of Terms",
+        "paragraphs": [
+          "By accessing or using the service, you agree to be bound by these Terms. If you do not agree, please do not use the service."
+        ]
+      },
+      {
+        "heading": "3. Description of Service",
+        "paragraphs": [
+          "Slice PDF provides tools for working with PDF and related documents, including merging, splitting, compressing, converting, editing, organising, signing, cropping, watermarking, protecting, OCR and repair.",
+          "The core tools are free to use. We may offer an optional way to support the project (see section 11)."
+        ]
+      },
+      {
+        "heading": "4. Browser-Based Processing",
+        "paragraphs": [
+          "Where supported by the relevant tool, documents are processed locally in your browser on your own device. In that case, your files are not uploaded to our servers.",
+          "You are responsible for the device, browser and files you use with the service."
+        ]
+      },
+      {
+        "heading": "5. Eligibility",
+        "paragraphs": [
+          "You must be able to form a binding contract to use the service. The service is not directed at children, and you should not use it if you are not permitted to do so under the laws that apply to you."
+        ]
+      },
+      {
+        "heading": "6. Permitted Use",
+        "paragraphs": [
+          "You may use the service for personal or professional purposes in accordance with applicable law. You may only process documents that you own or are authorised to use."
+        ]
+      },
+      {
+        "heading": "7. Prohibited Use",
+        "paragraphs": [
+          "You agree not to use the service to:"
+        ],
+        "list": [
+          "process or distribute content that is unlawful, infringing, malicious, or harmful;",
+          "upload or process documents you do not have the right to use;",
+          "attempt to disrupt, overload, or interfere with the service or its infrastructure;",
+          "circumvent security features or use the service to gain unauthorised access to any system;",
+          "use the service in a way that violates the rights of others."
+        ]
+      },
+      {
+        "heading": "8. User Responsibility",
+        "paragraphs": [
+          "You are responsible for your documents, the outputs you generate, and how you store or share them. Always keep your own backups. Document processing can be complex, and results should be reviewed before you rely on them."
+        ]
+      },
+      {
+        "heading": "9. Intellectual Property",
+        "paragraphs": [
+          "The service, including its name, branding, interface, and software, is owned by us or our licensors and is protected by applicable intellectual property laws. These Terms do not grant you any right to our branding or software beyond using the service as intended.",
+          "You retain all rights to the documents you process. We do not claim ownership of your files."
+        ]
+      },
+      {
+        "heading": "10. Third-Party Services",
+        "paragraphs": [
+          "Some features rely on third-party services. Support payments, when enabled, are processed by our payment provider, Razorpay. The Slice PDF Studio Android app may use Google Play Services components for on-device document scanning. Your use of those services may be subject to their own terms and privacy policies."
+        ]
+      },
+      {
+        "heading": "11. Support Contributions",
+        "paragraphs": [
+          "The core tools are free. You may optionally support the continued development, maintenance, infrastructure and improvement of the project by making a voluntary support contribution, which some users refer to as a donation.",
+          "A support contribution is voluntary and, under the current model, one-time. It is not a purchase of goods or services, not a subscription, not a premium licence, and not a charitable donation. Supporting the project does not entitle you to additional features unless a specific offer says so.",
+          "Support payments, when enabled, are processed by our third-party payment provider, Razorpay. We do not store your card details. Refunds are governed by our Refund Policy, and cancellations by our Cancellation Policy."
+        ]
+      },
+      {
+        "heading": "12. Service Availability",
+        "paragraphs": [
+          "The service is provided on an \"as available\" basis. We may add, change, suspend or discontinue features at any time. We do not guarantee that the service will always be available, uninterrupted or error-free."
+        ]
+      },
+      {
+        "heading": "13. Disclaimer",
+        "paragraphs": [
+          "The service is provided \"as is\" and \"as available\", without warranties of any kind, whether express or implied, to the maximum extent permitted by applicable law. We do not warrant that the output of any tool will be accurate, complete, or suitable for a particular purpose."
+        ]
+      },
+      {
+        "heading": "14. Limitation of Liability",
+        "paragraphs": [
+          "To the maximum extent permitted by applicable law, we will not be liable for any indirect, incidental, special, consequential or punitive damages, or for any loss of data, documents, profits or goodwill arising from your use of the service.",
+          "Nothing in these Terms excludes or limits any liability that cannot be excluded or limited under applicable law."
+        ]
+      },
+      {
+        "heading": "15. Indemnification",
+        "paragraphs": [
+          "You agree to indemnify and hold us harmless from claims, damages, losses and expenses arising from your misuse of the service or your breach of these Terms, to the extent permitted by applicable law."
+        ]
+      },
+      {
+        "heading": "16. Changes to the Service",
+        "paragraphs": [
+          "We may modify or remove features at any time. Where a change materially affects how the service works, we will update the relevant information on the website."
+        ]
+      },
+      {
+        "heading": "17. Changes to These Terms",
+        "paragraphs": [
+          "We may update these Terms from time to time. The \"Last updated\" date at the top of this page shows when they were last revised. Continued use of the service after changes means you accept the updated Terms."
+        ]
+      },
+      {
+        "heading": "18. Termination and Suspension",
+        "paragraphs": [
+          "We may restrict, suspend or discontinue access to the service if we reasonably believe these Terms have been violated or if required to protect the service or others."
+        ]
+      },
+      {
+        "heading": "19. Governing Law",
+        "paragraphs": [
+          "These Terms are governed by the laws of India. Subject to applicable law, disputes relating to these Terms or the service are subject to the jurisdiction of the competent courts in India."
+        ]
+      },
+      {
+        "heading": "20. Contact",
+        "paragraphs": [
+          "If you have questions about these Terms, contact us at slice.pdf.india@gmail.com."
+        ]
+      }
+    ],
+    "related": ["/privacy", "/refund", "/cancellation", "/support"],
+    "priority": 0.3,
+    "changefreq": "yearly"
+  },
+  {
+    "path": "/privacy",
+    "type": "legal",
+    "tool": "legal",
+    "updated": "2026-09-21",
+    "title": "Privacy Policy — Slice PDF Studio",
+    "description": "How Slice PDF Studio handles your documents and data: local browser processing, no accounts, no tracking, and the limited data involved in support payments.",
+    "h1": "Privacy Policy",
+    "intro": "This Privacy Policy explains what information Slice PDF Studio handles, what it does not handle, and the choices you have. It is written to reflect how the service actually works.",
+    "keywords": ["slice pdf privacy", "privacy policy", "local pdf processing privacy"],
+    "sections": [
+      {
+        "heading": "1. Introduction",
+        "paragraphs": [
+          "Slice PDF Studio (\"Slice PDF\", \"we\", \"us\") is a browser-based PDF toolkit operated by CH. Likhith Kumar, an individual trading as \"Slice PDF Studio\", based in India. This policy covers the website at slicepdf.site, its tools, and the Slice PDF Studio applications."
+        ]
+      },
+      {
+        "heading": "2. Information We Collect",
+        "paragraphs": [
+          "We do not operate a user account system and we do not require you to sign in. We collect very little information:"
+        ],
+        "list": [
+          "If you email us, we receive your email address and the contents of your message so we can respond.",
+          "If you make an optional support payment, the payment provider processes the payment details needed to complete it (see section 9).",
+          "Like most websites, our hosting provider may process standard technical request data (such as IP address and browser type) to deliver the site and protect it from abuse."
+        ]
+      },
+      {
+        "heading": "3. Information We Do Not Collect",
+        "paragraphs": [
+          "Slice PDF does not collect, transmit or store:"
+        ],
+        "list": [
+          "the PDFs, images or documents you open or process;",
+          "the text you extract, edit or annotate;",
+          "your name, phone number or postal address (unless you include them in an email);",
+          "advertising identifiers or precise location;",
+          "analytics, behavioural tracking or usage profiles."
+        ]
+      },
+      {
+        "heading": "4. How Your Files Are Processed",
+        "paragraphs": [
+          "Where supported by the relevant tool, documents are processed locally in your browser on your own device. The processing libraries (such as PDF rendering, conversion, OCR and compression engines) run on your device and, once the app has loaded, the tools can work without an internet connection.",
+          "Because processing happens locally, your documents are not uploaded to our servers. We do not operate a backend that processes your documents."
+        ]
+      },
+      {
+        "heading": "5. Website Usage Data",
+        "paragraphs": [
+          "We do not run third-party analytics or advertising scripts. Our hosting provider (Cloudflare) may process standard server request data to serve the site, cache content and protect against abuse, in line with its own policies."
+        ]
+      },
+      {
+        "heading": "6. Cookies",
+        "paragraphs": [
+          "We do not set cookies for tracking, advertising or analytics. We do not use cookies to identify you."
+        ]
+      },
+      {
+        "heading": "7. Local and Browser Storage",
+        "paragraphs": [
+          "To make the app work, Slice PDF may store small amounts of information in your own browser. This data stays on your device and is not sent to us:"
+        ],
+        "list": [
+          "localStorage: interface preferences such as your theme and companion settings;",
+          "IndexedDB: a short list of your recently used files, kept locally to make them quicker to reopen;",
+          "Cache Storage: app assets cached by the service worker so the app can work offline."
+        ]
+      },
+      {
+        "heading": "8. Analytics",
+        "paragraphs": [
+          "We do not currently use any analytics service. If we add analytics in the future, we will update this policy and describe the data involved before or when it is introduced."
+        ]
+      },
+      {
+        "heading": "9. Payment Processing",
+        "paragraphs": [
+          "Support contributions, when enabled, are optional. Payments are processed by our third-party payment provider, Razorpay. When you make a support payment, the payment details needed to complete the transaction are handled by Razorpay and are subject to Razorpay's own terms and privacy policy.",
+          "We do not store your card or bank details on our systems. We may receive limited information related to the payment, such as confirmation that a payment was completed and a payment reference, which we use to administer support and respond to enquiries."
+        ]
+      },
+      {
+        "heading": "10. Contact Requests",
+        "paragraphs": [
+          "If you contact us by email, we use your email address and message only to respond to your request and to keep a record of the correspondence where needed."
+        ]
+      },
+      {
+        "heading": "11. Third-Party Services",
+        "paragraphs": [
+          "The service relies on a small number of third parties:"
+        ],
+        "list": [
+          "Razorpay — processes optional support payments;",
+          "Cloudflare — hosts and delivers the website;",
+          "Google Play Services (Android app only) — provides the on-device document scanner component used by the scanning feature."
+        ]
+      },
+      {
+        "heading": "12. How Information Is Used",
+        "paragraphs": [
+          "The limited information we handle is used to operate and maintain the service, respond to enquiries, process optional support payments, keep the service secure, and comply with legal obligations."
+        ]
+      },
+      {
+        "heading": "13. Data Retention",
+        "paragraphs": [
+          "Your documents are not retained by us, because we do not receive them. Emails are kept only as long as needed to handle your request. Payment records are handled by Razorpay according to its policies and applicable requirements."
+        ]
+      },
+      {
+        "heading": "14. Data Security",
+        "paragraphs": [
+          "The website is served over HTTPS. Because document processing happens on your own device, your files are not exposed to us. We take reasonable measures to protect the limited information we do handle, but no method of transmission or storage is completely secure."
+        ]
+      },
+      {
+        "heading": "15. Data Sharing",
+        "paragraphs": [
+          "We do not sell your information. We share information only with the service providers described in this policy (for example, our payment provider and hosting provider) to the extent needed to operate the service, or where required by law."
+        ]
+      },
+      {
+        "heading": "16. International Data Transfers",
+        "paragraphs": [
+          "Our service providers may process data in countries other than your own. Where that happens, the processing is carried out by those providers under their own terms and safeguards."
+        ]
+      },
+      {
+        "heading": "17. Your Rights",
+        "paragraphs": [
+          "You can contact us at slice.pdf.india@gmail.com to ask about the limited information we may hold about you, such as an email you sent us. The rights available to you may depend on where you live. We will respond within a reasonable period."
+        ]
+      },
+      {
+        "heading": "18. Children's Privacy",
+        "paragraphs": [
+          "The service is not directed at children, and we do not knowingly collect information from children."
+        ]
+      },
+      {
+        "heading": "19. Android App",
+        "paragraphs": [
+          "The Slice PDF Studio Android app processes documents on your device. If you use the document scanning feature, it may use the Google Play Services ML Kit Document Scanner component, which runs on your device and is subject to Google's policies. The app requests camera access only when you choose to scan, and internet access to load its bundled assets."
+        ]
+      },
+      {
+        "heading": "20. Changes to This Policy",
+        "paragraphs": [
+          "We may update this policy from time to time. The \"Last updated\" date at the top of this page shows when it was last revised."
+        ]
+      },
+      {
+        "heading": "21. Contact",
+        "paragraphs": [
+          "For privacy questions, contact us at slice.pdf.india@gmail.com."
+        ]
+      }
+    ],
+    "related": ["/terms", "/refund", "/cancellation", "/support"],
+    "priority": 0.3,
+    "changefreq": "yearly"
+  },
+  {
+    "path": "/refund",
+    "type": "legal",
+    "tool": "legal",
+    "updated": "2026-09-21",
+    "title": "Refund Policy — Slice PDF Studio",
+    "description": "The refund policy for optional support contributions to Slice PDF Studio.",
+    "h1": "Refund Policy",
+    "intro": "This Refund Policy explains how refunds are handled for optional support contributions made to Slice PDF Studio.",
+    "keywords": ["slice pdf refund", "refund policy", "support contribution refund"],
+    "sections": [
+      {
+        "heading": "1. Overview",
+        "paragraphs": [
+          "Slice PDF's core tools are free. Support contributions are optional and voluntary. This policy explains our position on refunds for those contributions."
+        ]
+      },
+      {
+        "heading": "2. Nature of Support Payments",
+        "paragraphs": [
+          "A support contribution is a voluntary payment intended to support the continued development, maintenance, infrastructure and improvement of the project. It is not a purchase of goods or services, not a subscription, not a premium licence, and not a charitable donation."
+        ]
+      },
+      {
+        "heading": "3. Refund Policy",
+        "paragraphs": [
+          "Support contributions are non-refundable. Because they are voluntary and made to support the project, we do not provide refunds for support contributions as a matter of course."
+        ]
+      },
+      {
+        "heading": "4. Payment Errors",
+        "paragraphs": [
+          "If you believe a payment was made in error — for example, an accidental, duplicate or unauthorised payment — please contact us using the details below. We will review the matter and, where appropriate, work with our payment provider to resolve it."
+        ]
+      },
+      {
+        "heading": "5. How to Contact Us About a Payment",
+        "paragraphs": [
+          "Email slice.pdf.india@gmail.com with the subject \"Payment enquiry\". Include enough detail for us to identify the payment so we can review it."
+        ]
+      },
+      {
+        "heading": "6. Information to Include",
+        "paragraphs": [
+          "To help us review your request, please include:"
+        ],
+        "list": [
+          "the date of the payment;",
+          "the amount and currency;",
+          "the payment or order reference provided by Razorpay;",
+          "the email address used for the payment;",
+          "a short description of the issue."
+        ]
+      },
+      {
+        "heading": "7. Review Process",
+        "paragraphs": [
+          "Payment error reports are reviewed individually. We may need to verify details with our payment provider before responding."
+        ]
+      },
+      {
+        "heading": "8. Processing Timeline",
+        "paragraphs": [
+          "We aim to review payment enquiries within a reasonable period. We do not promise a specific number of days, because timing can depend on the payment provider."
+        ]
+      },
+      {
+        "heading": "9. Payment Provider Considerations",
+        "paragraphs": [
+          "Payments are processed by our third-party payment provider, Razorpay. Any refund or reversal that is agreed may also be subject to Razorpay's own processes and timelines, and to the terms you accepted with your payment method."
+        ]
+      },
+      {
+        "heading": "10. Contact",
+        "paragraphs": [
+          "For any payment or refund question, contact us at slice.pdf.india@gmail.com."
+        ]
+      }
+    ],
+    "related": ["/cancellation", "/terms", "/privacy", "/support"],
+    "priority": 0.3,
+    "changefreq": "yearly"
+  },
+  {
+    "path": "/cancellation",
+    "type": "legal",
+    "tool": "legal",
+    "updated": "2026-09-21",
+    "title": "Cancellation Policy — Slice PDF Studio",
+    "description": "How cancellations work for Slice PDF Studio support contributions under the current one-time model.",
+    "h1": "Cancellation Policy",
+    "intro": "This Cancellation Policy explains how cancellations work for optional support contributions to Slice PDF Studio.",
+    "keywords": ["slice pdf cancellation", "cancellation policy", "cancel support payment"],
+    "sections": [
+      {
+        "heading": "1. Overview",
+        "paragraphs": [
+          "Slice PDF's core tools are free. Support contributions are optional. This policy explains what there is to cancel under the current model."
+        ]
+      },
+      {
+        "heading": "2. One-Time Support Model",
+        "paragraphs": [
+          "Under the current model, support contributions are one-time. They are not a subscription and do not create recurring charges."
+        ]
+      },
+      {
+        "heading": "3. No Recurring Charges",
+        "paragraphs": [
+          "Because support contributions are one-time, there is no ongoing subscription to cancel and no future charges to stop. After a one-time support payment is completed, no further payments are taken."
+        ]
+      },
+      {
+        "heading": "4. If Recurring Support Is Introduced",
+        "paragraphs": [
+          "If we introduce a recurring support option in the future, we will update this policy to explain how to cancel it before any recurring charges begin."
+        ]
+      },
+      {
+        "heading": "5. Accidental or Unauthorised Payments",
+        "paragraphs": [
+          "If you believe a payment was made accidentally or without your authorisation, contact us at slice.pdf.india@gmail.com. Our Refund Policy explains how such cases are reviewed."
+        ]
+      },
+      {
+        "heading": "6. Contact",
+        "paragraphs": [
+          "For any cancellation question, contact us at slice.pdf.india@gmail.com."
+        ]
+      }
+    ],
+    "related": ["/refund", "/terms", "/privacy", "/support"],
+    "priority": 0.3,
+    "changefreq": "yearly"
+  },
+  {
+    "path": "/support",
+    "type": "legal",
+    "tool": "legal",
+    "updated": "2026-09-21",
+    "title": "Support Slice PDF Studio",
+    "description": "Slice PDF's tools are free. You can optionally support the continued development, maintenance and infrastructure of the project.",
+    "h1": "Support Slice PDF Studio",
+    "intro": "Slice PDF's tools are free to use, with no account and no uploads. If the project is useful to you, you can optionally support its continued development, maintenance and infrastructure.",
+    "keywords": ["support slice pdf", "support the project", "slice pdf donation"],
+    "sections": [
+      {
+        "heading": "Why support Slice PDF",
+        "paragraphs": [
+          "Slice PDF is built and maintained as an independent project. Support contributions help cover hosting and infrastructure, ongoing development, and the work of keeping the tools fast, private and free."
+        ]
+      },
+      {
+        "heading": "What a support contribution is",
+        "paragraphs": [
+          "A support contribution is a voluntary, one-time payment. Some users call this a donation, but it is a support payment rather than a charitable donation. It is not a purchase of goods or services, not a subscription, and not a premium licence."
+        ]
+      },
+      {
+        "heading": "How support payments are processed",
+        "paragraphs": [
+          "Support payments, when enabled, are processed by our third-party payment provider, Razorpay. We do not store your card or bank details. Razorpay's own terms and privacy policy apply to the payment."
+        ]
+      },
+      {
+        "heading": "Where your support goes",
+        "paragraphs": [
+          "Support is used to maintain and improve the project, including hosting and infrastructure, development time, and future tools and improvements."
+        ]
+      },
+      {
+        "heading": "Refunds and cancellation",
+        "paragraphs": [
+          "Support contributions are non-refundable, and there is no recurring subscription to cancel under the current model. See our Refund Policy and Cancellation Policy for details."
+        ]
+      },
+      {
+        "heading": "Privacy",
+        "paragraphs": [
+          "Supporting the project does not change how your documents are handled. Your files are still processed locally in your browser and are not uploaded to us. See our Privacy Policy for details."
+        ]
+      },
+      {
+        "heading": "Questions",
+        "paragraphs": [
+          "If you have any questions about supporting Slice PDF, email us at slice.pdf.india@gmail.com."
+        ]
+      }
+    ],
+    "cta": {
+      "label": "Support via Razorpay",
+      "note": "Support payments are being set up. Email slice.pdf.india@gmail.com and we'll let you know as soon as they are live."
+    },
+    "related": ["/terms", "/privacy", "/refund", "/cancellation"],
+    "priority": 0.4,
+    "changefreq": "yearly"
+  }
+]

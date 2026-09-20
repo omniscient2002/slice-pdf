@@ -30,7 +30,7 @@ export class ErrorBoundary extends Component<Props, State> {
   public render() {
     if (this.state.hasError) {
       return (
-        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: 'var(--space-6)', minHeight: '100vh', backgroundColor: 'var(--bg-app)', color: 'var(--text-primary)', boxSizing: 'border-box' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: 'var(--space-6)', minHeight: '100dvh', backgroundColor: 'var(--bg-app)', color: 'var(--text-primary)', boxSizing: 'border-box' }}>
           <div className="card" style={{ maxWidth: 600, width: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', gap: 'var(--space-4)' }}>
             <div style={{ padding: 'var(--space-4)', backgroundColor: 'var(--bg-danger-subtle)', color: 'var(--danger)', borderRadius: '50%' }}>
               <AlertOctagon size={32} />

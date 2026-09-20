@@ -1,12 +1,10 @@
 import { useState, useEffect } from 'react'
 import { FileText, X, GripVertical, Download, ChevronDown } from 'lucide-react'
 import { toast } from 'sonner'
-import JSZip from 'jszip'
 import { usePdfStore } from '../store'
-import { formatBytes } from '../services/fileHelpers'
-import { forgetPreview } from '../PagePreview'
+import { formatBytes, download, buildZip } from '../services/fileHelpers'
+import { forgetPreview } from '../services/previewCache'
 import { Upload } from './Upload'
-import { download } from '../services/fileHelpers'
 import type { PdfFile } from '../types'
 import { motion, AnimatePresence } from 'framer-motion'
 import { DndContext, closestCenter, DragEndEvent } from '@dnd-kit/core'
@@ -88,21 +86,25 @@ export function Queue({ files, activeId, renderFileMeta }: { files: PdfFile[]; a
 
   async function downloadAll() {
     if (!files.length) return toast.message('No files to download.')
-    const zip = new JSZip()
-    for (const f of files) {
-      zip.file(f.name, f.file)
-    }
-    const zipBytes = await zip.generateAsync({ type: 'uint8array' })
-    download('all-files.zip', new Uint8Array(zipBytes), 'application/zip')
+    const entries = await Promise.all(files.map(async (f) => ({
+      name: f.name,
+      bytes: f.bytes ? new Uint8Array(f.bytes) : new Uint8Array(await f.file.arrayBuffer())
+    })))
+    download('all-files.zip', await buildZip(entries), 'application/zip')
   }
 
   const [isMobileOpen, setIsMobileOpen] = useState(false)
-  const [isMobile, setIsMobile] = useState(window.innerWidth < 768)
+  const [isMobile, setIsMobile] = useState(
+    () => typeof window !== 'undefined' && window.matchMedia('(max-width: 767px)').matches
+  )
 
+  // matchMedia fires only when the breakpoint is crossed, avoiding a resize handler.
   useEffect(() => {
-    const handleResize = () => setIsMobile(window.innerWidth < 768)
-    window.addEventListener('resize', handleResize)
-    return () => window.removeEventListener('resize', handleResize)
+    const mq = window.matchMedia('(max-width: 767px)')
+    const handler = (e: MediaQueryListEvent) => setIsMobile(e.matches)
+    setIsMobile(mq.matches)
+    mq.addEventListener('change', handler)
+    return () => mq.removeEventListener('change', handler)
   }, [])
 
   return (

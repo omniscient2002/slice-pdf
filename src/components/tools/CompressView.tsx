@@ -1,10 +1,9 @@
 import { useRef, useState } from 'react'
-import JSZip from 'jszip'
-import { Download, Minimize2, FileText, ArrowRight, Shield, Zap, Flame } from 'lucide-react'
+import { Download, Minimize2, FileText, ArrowRight, Shield, Zap, Flame, Gauge } from 'lucide-react'
 import { toast } from 'sonner'
-import { download, formatBytes } from '../../services/fileHelpers'
+import { download, formatBytes, buildZip } from '../../services/fileHelpers'
 import { compressPdf, CompressionLevel } from '../../services/pdfCompression'
-import { forgetPreview } from '../../PagePreview'
+import { forgetPreview } from '../../services/previewCache'
 import { usePdfStore } from '../../store'
 import { Queue } from '../Queue'
 import { EmptyState } from '../common/EmptyState'
@@ -12,31 +11,40 @@ import { SuccessScreen } from '../common/SuccessScreen'
 import { ToolFooter } from '../common/ToolFooter'
 import type { PdfFile } from '../../types'
 
-const LEVEL_META: Record<CompressionLevel, { title: string; desc: string; icon: React.ReactNode; ratio: number; badge: string; color: string }> = {
-  low: {
-    title: 'Low Compression',
-    desc: 'Highest quality, minimal size reduction. Lossless cleanup.',
+// No fabricated reduction estimates: actual size is measured after compression.
+const LEVEL_META: Record<CompressionLevel, { title: string; desc: string; icon: React.ReactNode; color: string }> = {
+  lossless: {
+    title: 'Lossless',
+    desc: 'Rebuilds the PDF structure and object streams. Images and quality are untouched.',
     icon: <Shield size={18} />,
-    ratio: 0.8,
-    badge: '-20%',
     color: 'var(--color-success, #22c55e)'
   },
-  medium: {
-    title: 'Medium Compression',
-    desc: 'Good quality with noticeable size reduction. Rasterized at 1.5x.',
+  recommended: {
+    title: 'Recommended',
+    desc: 'Downsamples oversized images and recompresses them at high quality.',
     icon: <Zap size={18} />,
-    ratio: 0.5,
-    badge: '-50%',
     color: 'var(--color-accent, #f43f5e)'
   },
-  high: {
-    title: 'High Compression',
-    desc: 'Lower quality, maximum size reduction. Rasterized at 1.0x.',
+  strong: {
+    title: 'Strong',
+    desc: 'Stronger downsampling and JPEG quality for noticeably smaller scans.',
+    icon: <Gauge size={18} />,
+    color: 'var(--color-warning, #f59e0b)'
+  },
+  extreme: {
+    title: 'Extreme',
+    desc: 'Maximum reduction for scanned documents. Lowest image quality.',
     icon: <Flame size={18} />,
-    ratio: 0.25,
-    badge: '-75%',
     color: 'var(--color-danger, #ef4444)'
   }
+}
+
+const LEVEL_ORDER: CompressionLevel[] = ['lossless', 'recommended', 'strong', 'extreme']
+const LEVEL_SHORT: Record<CompressionLevel, string> = {
+  lossless: 'Lossless',
+  recommended: 'Rec.',
+  strong: 'Strong',
+  extreme: 'Extreme'
 }
 
 function CompressOptions({
@@ -50,9 +58,6 @@ function CompressOptions({
 }) {
   if (!current) return null
 
-  const estimate = Math.round(current.size * LEVEL_META[level].ratio)
-  const savings = Math.round((1 - LEVEL_META[level].ratio) * 100)
-
   return (
     <aside className="compress-aside">
       <div className="panelHeading">
@@ -60,7 +65,7 @@ function CompressOptions({
       </div>
 
       <div className="compression-options">
-        {(Object.keys(LEVEL_META) as CompressionLevel[]).map(opt => {
+        {LEVEL_ORDER.map(opt => {
           const meta = LEVEL_META[opt]
           const active = level === opt
           return (
@@ -75,9 +80,6 @@ function CompressOptions({
               <div className="compression-body">
                 <div className="compression-title-row">
                   <div className="compression-title">{meta.title}</div>
-                  <span className="compression-badge" style={{ background: active ? meta.color : 'var(--bg-elevated)', color: active ? '#fff' : 'var(--text-secondary)' }}>
-                    {meta.badge}
-                  </span>
                 </div>
                 <div className="compression-desc">{meta.desc}</div>
               </div>
@@ -106,11 +108,8 @@ function CompressOptions({
             <div className="preview-sizes">
               <span className="preview-original">{formatBytes(current.size)}</span>
               <ArrowRight size={14} className="preview-arrow" />
-              <span className="preview-estimate">~{formatBytes(estimate)}</span>
+              <span className="preview-estimate">measured after compression</span>
             </div>
-          </div>
-          <div className="preview-savings" style={{ background: LEVEL_META[level].color }}>
-            -{savings}%
           </div>
         </div>
       </div>
@@ -133,7 +132,7 @@ export function CompressView() {
   const [levels, setLevels] = useState<Record<string, CompressionLevel>>({})
   const [noImprovement, setNoImprovement] = useState(false)
 
-  const getLevel = (id: string): CompressionLevel => levels[id] ?? 'medium'
+  const getLevel = (id: string): CompressionLevel => levels[id] ?? 'recommended'
   const setFileLevel = (id: string, lvl: CompressionLevel) => setLevels(prev => ({ ...prev, [id]: lvl }))
 
   const current = files.find((file) => file.id === activeId)
@@ -162,7 +161,8 @@ export function CompressView() {
         failed++
         console.error('Compression failed for', file.name, err)
         setStatus(file.id, 'error')
-        toast.error(`Could not compress ${file.name}.`)
+        const message = String(err?.message ?? '')
+        toast.error(/password|encrypt/i.test(message) ? message : `Could not compress ${file.name}.`)
       }
       i++
     }
@@ -189,9 +189,7 @@ export function CompressView() {
     if (results.length === 1) {
        return download(results[0].name, results[0].bytes)
     }
-    const zip = new JSZip()
-    results.forEach((result) => zip.file(result.name, result.bytes))
-    download('compressed-pdfs.zip', new Uint8Array(await zip.generateAsync({ type: 'uint8array' })), 'application/zip')
+    download('compressed-pdfs.zip', await buildZip(results.map((result) => ({ name: result.name, bytes: result.bytes }))), 'application/zip')
   }
 
   function startOver() {
@@ -209,7 +207,7 @@ export function CompressView() {
       <SuccessScreen
         title={noImprovement ? 'Already Well Compressed' : 'Compression Complete!'}
         description={noImprovement
-          ? 'These files could not be made smaller without quality loss. The original files are ready for download.'
+          ? 'Every applicable strategy was tried on these files. Further reduction would cost more quality than it saves, so the originals are ready to download.'
           : 'Your PDFs have been successfully compressed.'}
         actions={
           <>
@@ -228,7 +226,11 @@ export function CompressView() {
             const after = r.bytes.length
             const reduction = before > 0 ? Math.max(0, (1 - after / before) * 100) : 0
             return (
-              <div key={r.id} className="compress-result-row">
+              <div
+                key={r.id}
+                className="compress-result-row"
+                title={r.strategy && r.strategy !== 'none' ? `Method: ${r.strategy}${r.imageCount ? ` · ${r.imageCount} image(s) recompressed` : ''}` : undefined}
+              >
                 <span className="clamp-1 compress-result-name">{r.name.replace(/\.pdf$/i, '')}</span>
                 <span className="compress-result-sizes">
                   <span className="preview-original">{formatBytes(before)}</span>
@@ -276,15 +278,16 @@ export function CompressView() {
             activeId={activeId}
             renderFileMeta={(file) => (
               <div className="queue-level-select" role="radiogroup" aria-label={`Compression level for ${file.name}`}>
-                {(['low', 'medium', 'high'] as CompressionLevel[]).map(lvl => (
+                {LEVEL_ORDER.map(lvl => (
                   <button
                     key={lvl}
                     type="button"
                     className={`queue-level-btn ${getLevel(file.id) === lvl ? 'active' : ''}`}
                     onClick={() => setFileLevel(file.id, lvl)}
                     aria-pressed={getLevel(file.id) === lvl}
+                    title={LEVEL_META[lvl].title}
                   >
-                    {lvl}
+                    {LEVEL_SHORT[lvl]}
                   </button>
                 ))}
               </div>
@@ -295,7 +298,7 @@ export function CompressView() {
           <div className="card" style={{ width: '100%', maxWidth: '400px', padding: 0, overflow: 'hidden' }}>
             <CompressOptions
               current={current}
-              level={current ? getLevel(current.id) : 'medium'}
+              level={current ? getLevel(current.id) : 'recommended'}
               setLevel={(l) => { if (current) setFileLevel(current.id, l) }}
             />
           </div>

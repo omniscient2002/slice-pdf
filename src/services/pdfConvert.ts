@@ -1,5 +1,6 @@
 import type { PdfFile, ProcessedOutput } from '../types'
 import { getPdfJs } from './pdfJs'
+import { toWinAnsiSafe, wrapText } from './pdfText'
 export type ConversionType = 
   | 'pdf_to_word' | 'word_to_pdf' 
   | 'pdf_to_excel' | 'excel_to_pdf'
@@ -7,6 +8,9 @@ export type ConversionType =
   | 'pdf_to_jpg' | 'jpg_to_pdf'
   | 'pdf_to_html' | 'pdf_to_text'
 
+
+// Guard against out-of-memory crashes when rasterising very large pages.
+const MAX_CANVAS_PIXELS = 4096 * 4096
 
 async function getArrayBuffer(file: PdfFile | File): Promise<ArrayBuffer | Uint8Array> {
   if ('bytes' in file && typeof file.bytes !== 'function' && file.bytes) {
@@ -99,11 +103,15 @@ async function pdfToImages(file: PdfFile | File, baseName: string, progress?: (v
     for (let i = 1; i <= pdf.numPages; i++) {
       if (signal?.aborted) throw new Error('Aborted')
       const page = await pdf.getPage(i)
-      const viewport = page.getViewport({ scale: 2.0 }) // High res
+      // Cap the raster size so very large pages cannot exhaust memory.
+      const base = page.getViewport({ scale: 1 })
+      const maxScale = Math.sqrt(MAX_CANVAS_PIXELS / Math.max(1, base.width * base.height))
+      const viewport = page.getViewport({ scale: Math.max(0.5, Math.min(2.0, maxScale)) })
       const canvas = document.createElement('canvas')
-      const ctx = canvas.getContext('2d')!
-      canvas.width = viewport.width
-      canvas.height = viewport.height
+      const ctx = canvas.getContext('2d')
+      if (!ctx) throw new Error('Could not create a canvas for rendering.')
+      canvas.width = Math.floor(viewport.width)
+      canvas.height = Math.floor(viewport.height)
       
       // Fill white background
       ctx.fillStyle = '#ffffff'
@@ -115,16 +123,20 @@ async function pdfToImages(file: PdfFile | File, baseName: string, progress?: (v
         page.cleanup()
       }
       
-      const blob = await new Promise<Blob | null>(res => canvas.toBlob(res, 'image/jpeg', 0.9))
-      if (blob) {
-        const bytes = new Uint8Array(await blob.arrayBuffer())
-        outputs.push({
-          id: crypto.randomUUID(),
-          name: `${baseName}_page_${i}.jpg`,
-          bytes,
-          type: 'image/jpeg'
-        })
+      let blob = await new Promise<Blob | null>(res => canvas.toBlob(res, 'image/jpeg', 0.9))
+      let ext = 'jpg'
+      if (!blob) {
+        blob = await new Promise<Blob | null>(res => canvas.toBlob(res, 'image/png'))
+        ext = 'png'
       }
+      if (!blob) throw new Error(`Could not encode page ${i} as an image.`)
+      const bytes = new Uint8Array(await blob.arrayBuffer())
+      outputs.push({
+        id: crypto.randomUUID(),
+        name: `${baseName}_page_${i}.${ext}`,
+        bytes,
+        type: blob.type
+      })
       if (progress) progress(i / pdf.numPages)
     }
   } finally {
@@ -141,13 +153,15 @@ async function imageToPdf(file: PdfFile | File, baseName: string, signal?: Abort
   const pdf = await PDFDocument.create()
   const arrayBuffer = await getArrayBuffer(file)
   if (signal?.aborted) throw new Error('Aborted')
-  let image
-  const isJpeg = file instanceof File ? file.type === 'image/jpeg' : file.file.type === 'image/jpeg'
-  if (isJpeg) {
-    image = await pdf.embedJpg(arrayBuffer)
-  } else {
-    image = await pdf.embedPng(arrayBuffer)
+  // Detect the real format from the file's magic bytes rather than trusting the
+  // MIME type: image/* can arrive as WebP/GIF/BMP, which pdf-lib cannot embed.
+  const view = arrayBuffer instanceof Uint8Array ? arrayBuffer : new Uint8Array(arrayBuffer)
+  const isJpeg = view.length >= 3 && view[0] === 0xff && view[1] === 0xd8 && view[2] === 0xff
+  const isPng = view.length >= 8 && view[0] === 0x89 && view[1] === 0x50 && view[2] === 0x4e && view[3] === 0x47
+  if (!isJpeg && !isPng) {
+    throw new Error('Only JPG and PNG images can be converted to PDF.')
   }
+  const image = isJpeg ? await pdf.embedJpg(arrayBuffer) : await pdf.embedPng(arrayBuffer)
   
   const page = pdf.addPage([image.width, image.height])
   page.drawImage(image, { x: 0, y: 0, width: image.width, height: image.height })
@@ -226,7 +240,8 @@ async function wordToPdf(file: PdfFile | File, baseName: string, progress?: (v: 
   const { PDFDocument, StandardFonts } = await import('pdf-lib')
   const arrayBuffer = await getArrayBuffer(file)
   const result = await mammoth.extractRawText({ arrayBuffer: (arrayBuffer instanceof Uint8Array ? arrayBuffer.buffer : arrayBuffer) as ArrayBuffer })
-  const text = result.value
+  // Standard fonts only support WinAnsi; sanitise once so no line can throw.
+  const text = toWinAnsiSafe(result.value)
 
   const pdf = await PDFDocument.create()
   const font = await pdf.embedFont(StandardFonts.Helvetica)
@@ -235,6 +250,7 @@ async function wordToPdf(file: PdfFile | File, baseName: string, progress?: (v: 
   const lineHeight = size * 1.4
   const pageWidth = 595.28
   const pageHeight = 841.89
+  const maxWidth = pageWidth - margin * 2
 
   const paragraphs = text.split(/\r?\n/).filter(p => p.trim().length > 0)
   let page = pdf.addPage([pageWidth, pageHeight])
@@ -242,27 +258,8 @@ async function wordToPdf(file: PdfFile | File, baseName: string, progress?: (v: 
 
   for (let i = 0; i < paragraphs.length; i++) {
     if (signal?.aborted) throw new Error('Aborted')
-    const para = paragraphs[i]
-    const words = para.split(/\s+/)
-    let line = ''
-
-    for (const word of words) {
-      const test = line ? `${line} ${word}` : word
-      const testWidth = font.widthOfTextAtSize(test, size)
-      if (testWidth > pageWidth - margin * 2 && line) {
-        if (y - lineHeight < margin) {
-          page = pdf.addPage([pageWidth, pageHeight])
-          y = pageHeight - margin
-        }
-        page.drawText(line, { x: margin, y, size, font })
-        y -= lineHeight
-        line = word
-      } else {
-        line = test
-      }
-    }
-
-    if (line) {
+    const lines = wrapText(font, paragraphs[i], size, maxWidth)
+    for (const line of lines) {
       if (y - lineHeight < margin) {
         page = pdf.addPage([pageWidth, pageHeight])
         y = pageHeight - margin
@@ -364,25 +361,19 @@ async function excelToPdf(file: PdfFile | File, baseName: string, progress?: (v:
 
     let page = pdf.addPage([pageWidth, pageHeight])
     let y = pageHeight - margin
+    const maxWidth = pageWidth - margin * 2
 
     for (const row of rows) {
-      const chunks: string[] = []
-      let remaining = row
-      while (remaining.length > 0) {
-        let chunk = remaining
-        while (font.widthOfTextAtSize(chunk, size) > pageWidth - margin * 2 && chunk.length > 1) {
-          chunk = chunk.slice(0, -1)
-        }
-        chunks.push(chunk)
-        remaining = remaining.slice(chunk.length)
-      }
+      // wrapText handles long cell content in linear time instead of shrinking
+      // the string one character at a time (which was O(n²) per row).
+      const lines = wrapText(font, toWinAnsiSafe(row), size, maxWidth)
 
-      for (const chunk of chunks) {
+      for (const line of lines) {
         if (y - lineHeight < margin) {
           page = pdf.addPage([pageWidth, pageHeight])
           y = pageHeight - margin
         }
-        page.drawText(chunk, { x: margin, y, size, font })
+        page.drawText(line, { x: margin, y, size, font })
         y -= lineHeight
       }
     }
@@ -428,7 +419,10 @@ async function pdfToPpt(file: PdfFile | File, baseName: string, progress?: (v: n
       
       const dataUrl = canvas.toDataURL('image/jpeg', 0.8)
       const slide = pptx.addSlide()
-      slide.background = { data: dataUrl }
+      // pptxgenjs derives the media extension from `path` (not the data URL);
+      // without this the JPEG bytes are written as .png and PowerPoint warns
+      // that the presentation is corrupt.
+      slide.background = { path: 'background.jpg', data: dataUrl }
       
       if (progress) progress(i / pdf.numPages)
     }
@@ -457,24 +451,6 @@ function decodeXmlEntities(str: string): string {
     .replace(/&quot;/g, '"')
     .replace(/&apos;/g, "'")
     .replace(/&amp;/g, '&')
-}
-
-function wrapText(text: string, font: any, size: number, maxWidth: number): string[] {
-  const words = text.split(/\s+/).filter(Boolean)
-  if (words.length === 0) return []
-  const lines: string[] = []
-  let line = ''
-  for (const word of words) {
-    const candidate = line ? `${line} ${word}` : word
-    if (font.widthOfTextAtSize(candidate, size) > maxWidth && line) {
-      lines.push(line)
-      line = word
-    } else {
-      line = candidate
-    }
-  }
-  if (line) lines.push(line)
-  return lines
 }
 
 // Extract each text paragraph (joined runs) from a slide's XML, in document order.
@@ -534,7 +510,7 @@ async function pptToPdf(file: PdfFile | File, baseName: string, progress?: (v: n
   for (let i = 0; i < slideFiles.length; i++) {
     if (signal?.aborted) throw new Error('Aborted')
     const xml = await zip.file(slideFiles[i])!.async('string')
-    const paragraphs = extractSlideText(xml)
+    const paragraphs = extractSlideText(xml).map(toWinAnsiSafe)
 
     const page = pdf.addPage([slideW, slideH])
     const margin = Math.round(slideW * 0.06)
@@ -546,7 +522,7 @@ async function pptToPdf(file: PdfFile | File, baseName: string, progress?: (v: n
     const title = paragraphs[0]
     const body = paragraphs.slice(1)
     if (title) {
-      for (const line of wrapText(title, fontBold, 22, slideW - margin * 2)) {
+      for (const line of wrapText(fontBold, title, 22, slideW - margin * 2)) {
         page.drawText(line, { x: margin, y, size: 22, font: fontBold, color: rgb(0, 0, 0) })
         y -= 30
       }
@@ -554,7 +530,7 @@ async function pptToPdf(file: PdfFile | File, baseName: string, progress?: (v: n
     }
 
     for (const para of body) {
-      for (const line of wrapText(para, font, bodySize, slideW - margin * 2)) {
+      for (const line of wrapText(font, para, bodySize, slideW - margin * 2)) {
         if (y < margin) break
         page.drawText(line, { x: margin, y, size: bodySize, font, color: rgb(0.1, 0.1, 0.1) })
         y -= lineHeight
@@ -606,11 +582,13 @@ async function pdfToHtml(file: PdfFile | File, baseName: string, progress?: (v: 
         html += `<div class="text-layer">`
         
         for (const item of textContent.items as any[]) {
+          if (!item?.transform) continue
           const transform = item.transform
-          const x = transform[4]
-          const y = viewport.height - transform[5] - transform[0]
-          const fontSize = transform[0]
-          html += `<span style="left:${x}px; top:${y}px; font-size:${fontSize}px; font-family:${escapeHtml(item.fontName)}">${escapeHtml(item.str)}</span>`
+          const x = Number(transform[4]) || 0
+          const fontSize = Math.abs(Number(transform[0])) || 12
+          const y = viewport.height - (Number(transform[5]) || 0) - fontSize
+          const fontName = escapeHtml(String(item.fontName ?? 'sans-serif'))
+          html += `<span style="left:${x}px; top:${y}px; font-size:${fontSize}px; font-family:${fontName}">${escapeHtml(String(item.str ?? ''))}</span>`
         }
         
         html += `</div></div>`

@@ -1,5 +1,6 @@
 import { motion, Variants } from 'framer-motion'
-import { Sparkles, HeartHandshake, Mail, Bug } from 'lucide-react'
+import { Sparkles, HeartHandshake, Mail, Bug, ShieldCheck } from 'lucide-react'
+import { PolicyLinks } from './PolicyLinks'
 
 export function FounderView() {
   const container: Variants = {
@@ -24,7 +25,7 @@ export function FounderView() {
           />
           <span className="eyebrow">About Slice</span>
           <h1 className="founder-hero-title">The story behind the slice.</h1>
-          <span className="founder-version">Version 1.0</span>
+          <span className="founder-version">Version 2.0</span>
           <p className="founder-hero-subtitle">
             PDF tools should be fast, private, and free of account walls. Slice was built so your
             documents never have to leave your device.
@@ -44,8 +45,8 @@ export function FounderView() {
             <p>
               The intent is simple — <strong>privacy by default, power without compromise.</strong> Merge,
               split, compress, convert, edit, sign, scan, and repair your documents in seconds,
-              knowing that no file, no text, and no metadata ever touches a remote server. Your
-              documents are yours, from open to export.
+              knowing that your files are processed on your own device and are never uploaded to us.
+              Your documents are yours, from open to export.
             </p>
           </div>
         </motion.section>
@@ -81,6 +82,19 @@ export function FounderView() {
             <div className="founder-contact">
               <a href="mailto:slice.pdf.india@gmail.com?subject=Slice%20Bug%20Report"><Mail size={16} strokeWidth={2.5} /> slice.pdf.india@gmail.com</a>
             </div>
+          </div>
+        </motion.section>
+
+        <motion.section variants={item} className="founder-section founder-policies">
+          <div className="founder-section-icon"><ShieldCheck /></div>
+          <div className="founder-section-body">
+            <h2>Policies &amp; support</h2>
+            <p>
+              Slice PDF Studio is operated by CH. Likhith Kumar. The tools are free to use, with no
+              account. You can optionally support the project, and you can read exactly how we
+              handle your documents, data and payments.
+            </p>
+            <PolicyLinks />
           </div>
         </motion.section>
 

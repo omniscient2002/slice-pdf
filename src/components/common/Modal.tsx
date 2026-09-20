@@ -1,5 +1,4 @@
 import { useEffect, useRef } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
 
 interface ModalProps {
   open: boolean
@@ -64,45 +63,32 @@ export function Modal({
     return () => document.removeEventListener('keydown', handleKeyDown)
   }, [open, onClose])
 
+  if (!open) return null
+
   return (
-    <AnimatePresence>
-      {open && (
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.15 }}
-          className="modal-overlay"
-          onClick={(e) => {
-            if (e.currentTarget === e.target) onClose()
-          }}
-        >
-          <motion.div
-            ref={panelRef}
-            tabIndex={-1}
-            role={role}
-            aria-modal="true"
-            aria-labelledby={ariaLabelledBy}
-            aria-describedby={ariaDescribedBy}
-            initial={{ y: '100%', opacity: 1 }}
-            animate={{ y: 0, opacity: 1 }}
-            exit={{ y: '100%', opacity: 1 }}
-            transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
-            className={`modal-panel ${className || ''}`}
-            onClick={(e) => e.stopPropagation()}
-          >
-            {title && (
-              <h3
-                id={ariaLabelledBy}
-                className="modal-title"
-              >
-                {title}
-              </h3>
-            )}
-            {children}
-          </motion.div>
-        </motion.div>
-      )}
-    </AnimatePresence>
+    <div
+      className="modal-overlay"
+      onClick={(e) => {
+        if (e.currentTarget === e.target) onClose()
+      }}
+    >
+      <div
+        ref={panelRef}
+        tabIndex={-1}
+        role={role}
+        aria-modal="true"
+        aria-labelledby={ariaLabelledBy}
+        aria-describedby={ariaDescribedBy}
+        className={`modal-panel ${className || ''}`}
+        onClick={(e) => e.stopPropagation()}
+      >
+        {title && (
+          <h3 id={ariaLabelledBy} className="modal-title">
+            {title}
+          </h3>
+        )}
+        {children}
+      </div>
+    </div>
   )
 }

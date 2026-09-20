@@ -1,10 +1,9 @@
 import { useRef, useState } from 'react'
-import JSZip from 'jszip'
 import { Download, Scissors } from 'lucide-react'
 import { toast } from 'sonner'
-import { download } from '../../services/fileHelpers'
+import { download, buildZip } from '../../services/fileHelpers'
 import { splitPdf } from '../../services/pdfCore'
-import { forgetPreview } from '../../PagePreview'
+import { forgetPreview } from '../../services/previewCache'
 import { usePdfStore } from '../../store'
 import { Queue } from '../Queue'
 import { EmptyState } from '../common/EmptyState'
@@ -65,9 +64,7 @@ export function SplitView() {
 
   async function downloadAll() {
     if (!results.length) return toast.message('Split your PDFs first.')
-    const zip = new JSZip()
-    results.forEach((result) => zip.file(result.name, result.bytes))
-    download('split-pdfs.zip', new Uint8Array(await zip.generateAsync({ type: 'uint8array' })), 'application/zip')
+    download('split-pdfs.zip', await buildZip(results.map((result) => ({ name: result.name, bytes: result.bytes }))), 'application/zip')
   }
 
   function startOver() {

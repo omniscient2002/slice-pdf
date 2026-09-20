@@ -1,5 +1,9 @@
 import JSZip from 'jszip'
 
+// A4 in PDF points.
+const A4_WIDTH = 595.28
+const A4_HEIGHT = 841.89
+
 // Helper to load image
 const loadImage = (url: string): Promise<HTMLImageElement> => {
   return new Promise((resolve, reject) => {
@@ -45,8 +49,7 @@ async function compressImageToTarget(
     canvas.width = originalWidth * scale
     canvas.height = originalHeight * scale
 
-    // Convert to grayscale for better legibility at low quality
-    ctx.filter = 'grayscale(100%)'
+    // Preserve the original colours; forcing grayscale destroyed colour documents.
     ctx.drawImage(img, 0, 0, canvas.width, canvas.height)
 
     currentDataUrl = canvas.toDataURL('image/jpeg', quality)
@@ -92,13 +95,20 @@ export async function buildTargetCompressedPdf(
     const imgBytes = Uint8Array.from(atob(compressed.dataUrl.split(',')[1]), c => c.charCodeAt(0))
 
     const pdfImage = await pdfDoc.embedJpg(imgBytes)
-    // Keep the PDF page at the original captured dimensions so it matches the scanned photo
-    const page = pdfDoc.addPage([compressed.originalWidth, compressed.originalHeight])
+    // Fit the photo onto an A4 page. Using raw pixel counts as points produced
+    // absurd page sizes (a 3000x4000 photo became a ~41x55 inch page).
+    const landscape = compressed.originalWidth > compressed.originalHeight
+    const pageWidth = landscape ? A4_HEIGHT : A4_WIDTH
+    const pageHeight = landscape ? A4_WIDTH : A4_HEIGHT
+    const fit = Math.min(pageWidth / compressed.originalWidth, pageHeight / compressed.originalHeight)
+    const drawWidth = compressed.originalWidth * fit
+    const drawHeight = compressed.originalHeight * fit
+    const page = pdfDoc.addPage([pageWidth, pageHeight])
     page.drawImage(pdfImage, {
-      x: 0,
-      y: 0,
-      width: compressed.originalWidth,
-      height: compressed.originalHeight,
+      x: (pageWidth - drawWidth) / 2,
+      y: (pageHeight - drawHeight) / 2,
+      width: drawWidth,
+      height: drawHeight,
     })
   }
 

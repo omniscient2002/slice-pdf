@@ -1,12 +1,14 @@
 {
   "name": "slice-pdf-studio",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "description": "A private, client-side PDF splitter PWA.",
   "private": true,
   "main": "index.js",
   "scripts": {
     "dev": "vite",
     "build": "tsc && vite build",
+    "build:seo": "tsc && vite build && node scripts/prerender.mjs",
+    "prerender": "node scripts/prerender.mjs",
     "preview": "vite preview",
     "test": "vitest",
     "check": "tsc --noEmit && vite build"
