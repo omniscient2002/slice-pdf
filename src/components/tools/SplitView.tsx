@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useRef, useState, useEffect } from 'react'
 import { Download, Scissors } from 'lucide-react'
 import { toast } from 'sonner'
 import { download, buildZip } from '../../services/fileHelpers'
@@ -11,6 +11,7 @@ import { SuccessScreen } from '../common/SuccessScreen'
 import { ToolFooter } from '../common/ToolFooter'
 import { Viewer } from '../Viewer'
 import { Editor } from '../Editor'
+import { useBatchProcess } from '../../hooks/useBatchProcess'
 
 export function SplitView() {
   const files = usePdfStore(s => s.files)
@@ -21,46 +22,27 @@ export function SplitView() {
   const setResults = usePdfStore(s => s.setResults)
   const reset = usePdfStore(s => s.reset)
   const setTool = usePdfStore(s => s.setTool)
-  const [working, setWorking] = useState(false)
-  const [progress, setProgress] = useState<number | undefined>(undefined)
-  const abortControllerRef = useRef<AbortController | null>(null)
 
   const mainRef = useRef<HTMLElement>(null)
 
   const current = files.find((file) => file.id === activeId)
 
 
-  async function processAll() {
-    if (!files.length) return toast.error('Add at least one PDF first.')
-    setWorking(true)
-    const output = []
-    let currentFileId: string | null = null
-    try {
-      let i = 0
-      abortControllerRef.current = new AbortController()
-      for (const file of files) {
-        if (abortControllerRef.current.signal.aborted) throw new Error('Aborted')
-        currentFileId = file.id
-        setStatus(file.id, 'processing')
-        output.push(...await splitPdf(file, points[file.id] ?? [], (p) => setProgress((i + p) / files.length), abortControllerRef.current.signal))
-        setStatus(file.id, 'done')
-        i++
-      }
-      setResults(output)
+  // The retry action in a toast outlives the render that made it, so it
+  // goes through a ref rather than closing over a stale runner.
+  const processAllRef = useRef<(() => Promise<void>) | null>(null)
+  const { working, progress, processAll, cancel } = useBatchProcess({
+    run: ({ file, onProgress, signal }) => splitPdf(file, points[file.id] ?? [], onProgress, signal),
+    onFileFailed: () => ({
+      description: 'One of the PDFs could not be split.',
+      action: { label: 'Try Again', onClick: () => void processAllRef.current?.() },
+    }),
+    onCancelled: () => 'Split cancelled.',
+  })
 
-    } catch (e: any) {
-      if (e.message !== 'Aborted') {
-        toast.error('One of the PDFs could not be split.', { action: { label: 'Try Again', onClick: processAll } })
-        if (currentFileId) setStatus(currentFileId, 'error')
-      } else {
-        toast.message('Split cancelled.')
-      }
-    } finally { 
-      setWorking(false)
-      setProgress(undefined)
-      abortControllerRef.current = null
-    }
-  }
+  useEffect(() => {
+    processAllRef.current = processAll
+  }, [processAll])
 
   async function downloadAll() {
     if (!results.length) return toast.message('Split your PDFs first.')
@@ -120,7 +102,7 @@ export function SplitView() {
         processDisabled={!files.length}
         progress={progress}
         showUpload={false}
-        onCancel={() => abortControllerRef.current?.abort()}
+        onCancel={cancel}
       />
     </div>
   )

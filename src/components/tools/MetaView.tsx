@@ -10,6 +10,7 @@ import { EmptyState } from '../common/EmptyState'
 import { SuccessScreen } from '../common/SuccessScreen'
 import { ToolFooter } from '../common/ToolFooter'
 import type { PdfFile } from '../../types'
+import { useBatchProcess } from '../../hooks/useBatchProcess'
 
 function MetaSettings({ 
   current, 
@@ -70,9 +71,6 @@ export function MetaView() {
   const setResults = usePdfStore(s => s.setResults)
   const reset = usePdfStore(s => s.reset)
   const setTool = usePdfStore(s => s.setTool)
-  const [working, setWorking] = useState(false)
-  const [progress, setProgress] = useState<number | undefined>(undefined)
-  const abortControllerRef = useRef<AbortController | null>(null)
 
   const [meta, setMeta] = useState<PdfMetadata>({ title: '', author: '', subject: '', keywords: '', creator: '', producer: '' })
 
@@ -89,40 +87,11 @@ export function MetaView() {
     return () => { cancelled = true }
   }, [current])
 
-  async function processAll() {
-    if (!files.length) return toast.error('Add at least one PDF first.')
-    setWorking(true)
-    const output = []
-    let currentFileId: string | null = null
-    try {
-      let i = 0
-      abortControllerRef.current = new AbortController()
-      for (const file of files) {
-        if (abortControllerRef.current.signal.aborted) throw new Error('Aborted')
-        currentFileId = file.id
-        setStatus(file.id, 'processing')
-        const result = await setPdfMetadata(file, meta, (p) => setProgress((i + p) / files.length), abortControllerRef.current.signal)
-        output.push(...result)
-        setStatus(file.id, 'done')
-        i++
-      }
-      setResults(output)
-
-    }
-    catch (e: any) {
-      if (e.message !== 'Aborted') {
-        toast.error('One of the PDFs could not be updated.')
-        if (currentFileId) setStatus(currentFileId, 'error')
-      } else {
-        toast.message('Update cancelled.')
-      }
-    }
-    finally { 
-      setWorking(false)
-      setProgress(undefined)
-      abortControllerRef.current = null
-    }
-  }
+  const { working, progress, processAll, cancel } = useBatchProcess({
+    run: ({ file, onProgress, signal }) => setPdfMetadata(file, meta, onProgress, signal),
+    onFileFailed: () => 'One of the PDFs could not be updated.',
+    onCancelled: () => 'Update cancelled.',
+  })
 
   async function downloadAll() {
     if (!results.length) return toast.message('Update your PDFs first.')
@@ -179,7 +148,7 @@ export function MetaView() {
         processIcon={<Settings size={18} />}
         processDisabled={!files.length}
         progress={progress}
-        onCancel={() => abortControllerRef.current?.abort()}
+        onCancel={cancel}
       />
     </div>
   )
