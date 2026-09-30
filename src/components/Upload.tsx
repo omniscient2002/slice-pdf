@@ -1,3 +1,4 @@
+import { useActiveTool } from '../hooks/useRoute'
 import { useCallback, useState } from 'react'
 import { useDropzone } from 'react-dropzone'
 import { LoaderCircle, UploadCloud, Clock, FileText, Trash2 } from 'lucide-react'
@@ -9,7 +10,7 @@ import type { PdfFile } from '../types'
 
 export function Upload({ compact = false }: { compact?: boolean }) {
   const add = usePdfStore((s) => s.add)
-  const activeTool = usePdfStore((s) => s.activeTool)
+  const activeTool = useActiveTool()
   const recentFiles = usePdfStore((s) => s.recentFiles)
   const clearRecentFiles = usePdfStore((s) => s.clearRecentFiles)
   const [loading, setLoading] = useState(false)

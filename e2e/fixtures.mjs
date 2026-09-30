@@ -1,7 +1,14 @@
-// Tiny PNG fixtures for the batch-scanner tests. Written by hand rather than
-// generated in-browser so the file input has real image bytes to read.
+// Test fixtures, written to disk before the e2e suite runs (see
+// playwright.config.ts `globalSetup`) rather than committed as binaries.
+//
+// Two kinds:
+//   * PNGs, built by hand below so the file input has real image bytes.
+//   * sample.pdf, built with the same pdf-lib the app itself uses, so the
+//     fixture is produced by the real dependency instead of a checked-in blob
+//     that can silently drift from what the app accepts.
 import { writeFileSync } from 'node:fs'
 import { deflateSync } from 'node:zlib'
+import { PDFDocument, StandardFonts, rgb } from 'pdf-lib'
 
 function png(w, h, rgb) {
   const raw = Buffer.alloc((w * 3 + 1) * h)
@@ -43,4 +50,25 @@ function png(w, h, rgb) {
 
 writeFileSync('e2e/page-1.png', png(300, 420, [220, 40, 40]))
 writeFileSync('e2e/page-2.png', png(320, 440, [40, 90, 220]))
-console.log('wrote e2e/page-1.png e2e/page-2.png')
+
+// A small multi-page PDF with real text on every page. Tests need actual text to
+// extract, so a page count alone is not enough: search, metadata and the flow
+// engine's text operations all assert on extracted content.
+async function samplePdf() {
+  const doc = await PDFDocument.create()
+  const font = await doc.embedFont(StandardFonts.Helvetica)
+  for (let i = 1; i <= 3; i++) {
+    const page = doc.addPage([595, 842])
+    page.drawText(`Sample page ${i} of 3`, {
+      x: 60, y: 760, size: 24, font, color: rgb(0.1, 0.1, 0.4),
+    })
+    page.drawText('Slice PDF end to end test fixture.', {
+      x: 60, y: 720, size: 12, font, color: rgb(0.3, 0.3, 0.3),
+    })
+  }
+  return Buffer.from(await doc.save())
+}
+
+const sample = await samplePdf()
+writeFileSync('e2e/sample.pdf', sample)
+console.log(`wrote e2e/page-1.png e2e/page-2.png e2e/sample.pdf (${sample.length} bytes)`)

@@ -1,3 +1,4 @@
+import { useActiveTool } from '../../hooks/useRoute'
 import { Check, AlertTriangle } from 'lucide-react'
 import { ReactNode, useEffect } from 'react'
 import { mascot } from '../../mascot'
@@ -37,7 +38,7 @@ export function SuccessScreen({
   }, [title])
 
   const storeResults = usePdfStore((s) => s.results)
-  const activeTool = usePdfStore((s) => s.activeTool)
+  const activeTool = useActiveTool()
 
   const results = outputs ?? storeResults
   const warnings = Array.from(new Set(results.flatMap((r) => r.warnings ?? [])))

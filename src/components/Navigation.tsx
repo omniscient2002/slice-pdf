@@ -1,9 +1,10 @@
+import { useActiveTool } from '../hooks/useRoute'
 import { HelpCircle, ArrowLeft, Sun, Moon, Info, Heart } from 'lucide-react'
 import { usePdfStore } from '../store'
 
 export function Navigation() {
   const files = usePdfStore(s => s.files)
-  const activeTool = usePdfStore(s => s.activeTool)
+  const activeTool = useActiveTool()
   const navigateTool = usePdfStore(s => s.navigateTool)
   const setTool = usePdfStore(s => s.setTool)
   const theme = usePdfStore(s => s.theme)

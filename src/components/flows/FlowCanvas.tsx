@@ -1,7 +1,7 @@
-import { Fragment, useMemo, useState } from 'react'
+import { Fragment, useCallback, useMemo, useState } from 'react'
 import {
-  DndContext, DragOverlay, PointerSensor, TouchSensor, closestCenter,
-  useDraggable, useDroppable, useSensor, useSensors,
+  DndContext, DragOverlay, closestCenter,
+  useDraggable, useDroppable,
   type DragEndEvent, type DragOverEvent, type DragStartEvent,
 } from '@dnd-kit/core'
 import { SortableContext, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable'
@@ -13,6 +13,7 @@ import {
   overrideCount, relocateStage, validateFlow, type ArtifactKind,
 } from '../../services/flowGraph'
 import type { FlowItem, StageConfig } from '../../services/flowTypes'
+import { sortableKeyboardCoordinates, useDndSensors } from '../../hooks/useDndSensors'
 import { StageFields } from './StageFields'
 
 /**
@@ -50,17 +51,47 @@ export function FlowCanvas({
   const [draggingOp, setDraggingOp] = useState<OpId | null>(null)
   const [note, setNote] = useState<string | null>(null)
 
-  const sensors = useSensors(
-    // An 8px threshold so a click on a stage's buttons still registers as a
-    // click, and a drag still starts when the user actually means to drag.
-    useSensor(PointerSensor, { activationConstraint: { distance: 8 } }),
-    useSensor(TouchSensor, { activationConstraint: { delay: 140, tolerance: 8 } })
-  )
+  // Shared with every other drag surface, so this one is not the odd one out
+  // that only works if you happen to have a mouse.
+  const sensors = useDndSensors()
 
   const options = useMemo(() => nextOptions(stages, start), [stages, start])
   const artifact = currentArtifact(stages, start)
   const complete = artifact !== 'pdf' && artifact !== 'locked-pdf'
   const problems = validateFlow(stages, start)
+
+  // dnd-kit announces the default drag lifecycle, which for this canvas means
+  // "draggable item 3" — no use to someone who cannot see the steps. Naming the
+  // step and saying where it landed is the difference between an announcement
+  // and information.
+  const announcements = useMemo(() => ({
+    onDragStart: ({ active }: { active: { id: string | number } }) => {
+      const id = String(active.id)
+      if (id.startsWith('stage:')) {
+        const i = Number(id.slice(6))
+        const stage = stages[i]
+        return stage ? `Picked up step ${i + 1} of ${stages.length}, ${getOp(stage.op).label}.` : ''
+      }
+      const op = id.startsWith('op:') ? getOp(id.slice(3) as OpId) : undefined
+      return op ? `Picked up ${op.label}. Move to a step in your flow to add it.` : ''
+    },
+    onDragOver: ({ over }: { over: { id: string | number } | null }) => {
+      if (!over) return ''
+      const id = String(over.id)
+      if (id.startsWith('stage:')) return `Over step ${Number(id.slice(6)) + 1}.`
+      return id.startsWith('slot:') ? 'Over the end of the flow.' : ''
+    },
+    onDragEnd: ({ active, over }: { active: { id: string | number }, over: { id: string | number } | null }) => {
+      if (!over) return `${String(active.id).startsWith('stage:') ? 'Step' : 'Item'} dropped.`
+      const from = String(active.id)
+      const to = String(over.id)
+      if (!from.startsWith('stage:')) return 'Step added.'
+      const a = Number(from.slice(6))
+      const b = to.startsWith('stage:') ? Number(to.slice(6)) : stages.length
+      return `Step ${a + 1} moved to position ${b + 1} of ${stages.length}.`
+    },
+    onDragCancel: () => 'Move cancelled.',
+  }), [stages])
 
   const onDragStart = (event: DragStartEvent) => {
     const id = String(event.active.id)
@@ -118,6 +149,13 @@ export function FlowCanvas({
       onDragOver={onDragOver}
       onDragEnd={onDragEnd}
       onDragCancel={() => setDraggingOp(null)}
+      accessibility={{
+        announcements,
+        screenReaderInstructions: {
+          draggable:
+            'Press space to pick up a step. Use the arrow keys to move it, then press space again to drop it, or escape to cancel.',
+        },
+      }}
     >
       <div className="flowBuilder">
         <div className="flowBuilderMain">
@@ -346,14 +384,18 @@ function StageCard({
       data-ready={missing.length === 0 ? 'true' : 'false'}
       data-open={open ? 'true' : 'false'}
     >
-      <span
+      <button
+        type="button"
         className="flowStepHandle"
-        title="Drag to reorder"
+        // dnd-kit supplies tabIndex, role and aria-roledescription via
+        // `attributes`; this names the step, so the announcement is "Reorder
+        // Compress, step 2 of 3" rather than a bare "button".
+        aria-label={`Reorder ${descriptor.label}, step ${index + 1} of ${total}`}
         {...listeners}
         {...attributes}
       >
         <GripVertical size={15} />
-      </span>
+      </button>
       <span className="flowStepNum">{index + 1}</span>
 
       <div className="flowStepBody">

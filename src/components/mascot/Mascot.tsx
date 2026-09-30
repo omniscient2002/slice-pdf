@@ -1,3 +1,4 @@
+import { useRoute } from '../../hooks/useRoute'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { PointerEvent as ReactPointerEvent } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
@@ -387,8 +388,8 @@ export function Mascot() {
     }
   }, [perch, perchOn, perchOff])
 
-  const activePath = usePdfStore((s) => s.activePath)
-  useEffect(() => { perchOff() }, [activePath, perchOff])
+  const route = useRoute()
+  useEffect(() => { perchOff() }, [route.path, perchOff])
 
   // Peekaboo from the nearest edge.
   useEffect(() => {

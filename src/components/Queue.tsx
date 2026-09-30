@@ -135,7 +135,11 @@ export function Queue({ files, activeId, renderFileMeta }: { files: PdfFile[]; a
       {(!isMobile || isMobileOpen) && (
         <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }}>
           <div className="fileList">
-            <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
+            <DndContext
+              sensors={sensors}
+              collisionDetection={closestCenter}
+              onDragEnd={handleDragEnd}
+            >
               <SortableContext items={files.map(f => f.id)} strategy={verticalListSortingStrategy}>
                 <AnimatePresence initial={false}>
                   {files.map((file) => (

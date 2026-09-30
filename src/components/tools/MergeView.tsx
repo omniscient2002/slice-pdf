@@ -153,7 +153,11 @@ export function MergeView() {
             </label>
           </div>
           
-          <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
+          <DndContext
+              sensors={sensors}
+              collisionDetection={closestCenter}
+              onDragEnd={handleDragEnd}
+            >
             <SortableContext items={fileOrder} strategy={verticalListSortingStrategy}>
               <div className="merge-list">
                 {fileOrder.map(id => {

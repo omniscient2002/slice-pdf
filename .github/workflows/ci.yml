@@ -41,3 +41,17 @@ jobs:
           test -f dist/terms/index.html
           test -f dist/privacy/index.html
           echo "routes: $(find dist -name index.html | wc -l)"
+
+      # Previously Chromium was installed here and then nothing used it, so the
+      # whole e2e suite ran nowhere. It starts its own dev server and generates
+      # its own fixtures via globalSetup.
+      - name: End-to-end tests
+        run: npx playwright test
+
+      - name: Upload Playwright report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: playwright-report/
+          retention-days: 7

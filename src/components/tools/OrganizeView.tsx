@@ -230,7 +230,11 @@ export function OrganizeView() {
           </div>
         </div>
         
-        <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
+        <DndContext
+              sensors={sensors}
+              collisionDetection={closestCenter}
+              onDragEnd={handleDragEnd}
+            >
           <SortableContext items={pages.map(p => p.id)} strategy={rectSortingStrategy}>
             <div className="organizeGrid">
               {pages.map((page, position) => (

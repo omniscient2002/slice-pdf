@@ -19,7 +19,10 @@ import { mascot, useMascotStore } from './mascot'
 const Mascot = lazy(() => import('./components/mascot/Mascot').then((m) => ({ default: m.Mascot })))
 const ToolSelector = lazy(() => import('./components/ToolSelector').then((m) => ({ default: m.ToolSelector })))
 import { readPdfFromBytes } from './services/fileHelpers'
-import { routeByPath, pageType } from './seo/routes'
+import { pageType } from './seo/routes'
+import type { ToolId } from './types'
+import { useRoute, useRouterBridge, useScrollReset } from './hooks/useRoute'
+import { useLegacyHashRedirect } from './hooks/useLegacyHashRedirect'
 import { useSeo } from './seo/useSeo'
 
 const ToolMeta: Record<string, { label: string }> = {
@@ -66,8 +69,7 @@ const ToolViews: Record<string, React.ComponentType> = {
   vault: VaultView
 }
 
-function ToolLoading() {
-  const tool = usePdfStore((s) => s.activeTool)
+function ToolLoading({ tool }: { tool: ToolId }) {
   const meta = ToolMeta[tool]
 
   return (
@@ -116,14 +118,25 @@ function MascotMount() {
 }
 
 export default function App() {
-  const activeTool = usePdfStore((s) => s.activeTool)
-  const activePath = usePdfStore((s) => s.activePath)
   const files = usePdfStore((s) => s.files)
   const helpTool = usePdfStore((s) => s.helpTool)
   const closeHelp = usePdfStore((s) => s.closeHelp)
 
-  const route = routeByPath(activePath)
+  useRouterBridge()
+  useLegacyHashRedirect()
+
+  const route = useRoute()
+  const activeTool = route.tool
+  const activePath = route.path
+
+  // The native back-button listener is registered once on mount. A ref keeps it
+  // reading the current tool instead of the one from the render that registered it.
+  const activeToolRef = useRef(activeTool)
+  activeToolRef.current = activeTool
   useSeo(route)
+
+  // A route change is a real navigation now, so the router resets the scroll.
+  useScrollReset()
 
   useEffect(() => {
     const handleBeforeUnload = (e: BeforeUnloadEvent) => {
@@ -135,22 +148,6 @@ export default function App() {
     window.addEventListener('beforeunload', handleBeforeUnload)
     return () => window.removeEventListener('beforeunload', handleBeforeUnload)
   }, [files.length])
-
-  // Back/forward navigation: the URL path is the source of truth.
-  useEffect(() => {
-    const handlePopState = () => {
-      usePdfStore.getState().setRoute(window.location.pathname)
-    }
-    window.addEventListener('popstate', handlePopState)
-    return () => window.removeEventListener('popstate', handlePopState)
-  }, [])
-
-  // Keep the address bar in sync with the active route.
-  useEffect(() => {
-    if (window.location.pathname !== activePath) {
-      window.history.pushState(null, '', activePath)
-    }
-  }, [activePath])
 
   // Companion: greeting on open (first visit is handled by the intro UI).
   useEffect(() => {
@@ -224,13 +221,13 @@ export default function App() {
           const state = usePdfStore.getState()
 
           // On dashboard with no active work -> exit the app per Android convention
-          if (state.activeTool === 'dashboard') {
+          if (activeToolRef.current === 'dashboard') {
             App.exitApp()
             return
           }
 
           // If there are loaded files (or an in-progress batch scan), ask before discarding
-          const hasBatchWork = state.activeTool === 'batchScan' &&
+          const hasBatchWork = activeToolRef.current === 'batchScan' &&
             (state.batchScan.currentPages.length > 0 || state.batchScan.stagedDocs.length > 0)
           if (state.files.length > 0 || hasBatchWork) {
             state.requestConfirm({
@@ -240,7 +237,7 @@ export default function App() {
               onConfirm: () => usePdfStore.getState().setTool('dashboard')
             })
           } else {
-            usePdfStore.setState({ activeTool: 'dashboard' })
+            usePdfStore.getState().setTool('dashboard')
           }
         })
         removeListener = () => {
@@ -288,27 +285,6 @@ export default function App() {
   const isGuide = routeKind === 'guide' || routeKind === 'editorial'
   const isLegal = routeKind === 'legal'
 
-  /*
-   * Start every route at the top.
-   *
-   * This app does its own routing, so the browser never performs a navigation
-   * and never resets the scroll position for it. Moving from the tool grid —
-   * which is thousands of pixels tall — to a tool therefore left that tool
-   * showing from wherever the previous page happened to be scrolled to, which
-   * reads as a page that failed to render its top.
-   *
-   * Skipped on the very first render: that is a fresh load or a reload, where
-   * the browser restoring the reading position is what the reader asked for.
-   */
-  const isFirstRender = useRef(true)
-  useEffect(() => {
-    if (isFirstRender.current) {
-      isFirstRender.current = false
-      return
-    }
-    window.scrollTo({ top: 0, left: 0, behavior: 'auto' })
-  }, [activePath])
-
   return (
     <main className="app">
       <ConfirmDialog />
@@ -316,7 +292,7 @@ export default function App() {
       <Navigation />
 
       <div className="mainContent">
-        <Suspense fallback={<ToolLoading />}>
+        <Suspense fallback={<ToolLoading tool={activeTool} />}>
           {/* CSS route fade (no framer-motion) so the app shell stays lightweight. */}
           <div
             key={activePath}

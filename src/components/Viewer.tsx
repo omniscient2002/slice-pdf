@@ -1,3 +1,4 @@
+import { useActiveTool } from '../hooks/useRoute'
 import { useMemo, useState, useEffect, useRef, RefObject } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Scissors } from 'lucide-react'
@@ -8,7 +9,7 @@ import type { PdfFile } from '../types'
 const INITIAL_PAGES = 24
 
 export function Viewer({ current, mainRef }: { current: PdfFile | undefined, mainRef: RefObject<HTMLElement | null> }) {
-  const activeTool = usePdfStore(s => s.activeTool)
+  const activeTool = useActiveTool()
   const points = usePdfStore(s => s.points)
   const togglePoint = usePdfStore(s => s.togglePoint)
   const [shownPages, setShownPages] = useState(INITIAL_PAGES)

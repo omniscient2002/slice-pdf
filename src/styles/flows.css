@@ -92,11 +92,22 @@
 .flowStep[data-dragging='true'] { opacity: 0.35; }
 
 .flowStepHandle {
-  flex: none; cursor: grab; color: var(--text-muted); padding: 4px 0; margin-left: -6px;
+  flex: none; cursor: grab; color: var(--text-muted); padding: 4px 2px; margin-left: -6px;
   touch-action: none; line-height: 0;
+  /* Reset the button defaults: this was a <span> and became a <button> so it
+     is announced as a control, which means the UA's border/background box has
+     to go or every step grows a visible chunk on its left edge. */
+  background: none; border: 0; font: inherit; color: inherit;
 }
 .flowStepHandle:active { cursor: grabbing; }
 .flowStepHandle:hover { color: var(--text-primary); }
+/* Keyboard users need to see where they are, not just where the mouse is. */
+.flowStepHandle:focus-visible {
+  outline: 2px solid var(--accent-navy);
+  outline-offset: 2px;
+  border-radius: 4px;
+  color: var(--text-primary);
+}
 
 .flowStepBody { flex: 1; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .flowStepHead { display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap; }

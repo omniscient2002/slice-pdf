@@ -175,12 +175,24 @@ test.describe('a step that produced many files', () => {
       await page.getByRole('button', { name: /Split all PDFs/ }).click()
     })
 
-    const before = await page.locator('.fileItem').count()
+    // The chip states how many files it is about to carry, and that number is
+    // the thing to hold the result against.
+    //
+    // This used to count `.fileItem` on the screen being left behind and expect
+    // the same count afterwards. That number is not a property of this feature:
+    // the success screen shows no queue at all, so it was usually 0, and
+    // whichever way it fell the assertion could not tell carrying one file from
+    // carrying all of them. Comparing against the advertised count fails if even
+    // one file is dropped, which is the bug this is here to catch.
+    const label = await chip(page).first().textContent()
+    const advertised = Number(label?.match(/(\d+)/)?.[1])
+    expect(advertised).toBeGreaterThan(1)
+
     await chip(page).first().click()
     await expect(page).toHaveURL(/\/compress-pdf/)
     // Carrying only the first would have quietly compressed one file out of
     // several while the button said "Compress all N files".
-    expect(await page.locator('.fileItem').count()).toBe(before)
+    await expect(page.locator('.fileItem')).toHaveCount(advertised)
   })
 })
 

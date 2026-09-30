@@ -1,7 +1,7 @@
 import { create } from 'zustand'
 import { get as getIDB, set as setIDB } from 'idb-keyval'
 import type { PdfFile, ProcessedOutput, ToolId, CropOptions } from './types'
-import { routeByPath, pathForTool, routes } from './seo/routes'
+import { navigateToTool } from './router'
 import { outputToPdfFile } from './services/outputToFile'
 import type { StageConfig } from './services/flowTypes'
 import { planNames } from './services/naming'
@@ -46,8 +46,6 @@ export interface ConfirmOptions {
 interface PdfState {
   files: PdfFile[]
   activeId: string | null
-  activeTool: ToolId
-  activePath: string
   points: Record<string, number[]>
   results: ProcessedOutput[]
   theme: 'dark' | 'light'
@@ -62,7 +60,6 @@ interface PdfState {
   active: (id: string) => void
   setTool: (tool: ToolId) => void
   navigateTool: (tool: ToolId) => void
-  setRoute: (path: string) => void
   reorderFiles: (oldIndex: number, newIndex: number) => void
 
   togglePoint: (fileId: string, page: number) => void
@@ -148,29 +145,6 @@ const getInitialTheme = (): 'dark' | 'light' => {
   return 'light'
 }
 
-/**
- * Resolve the initial route from a real path (e.g. /merge-pdf). Legacy hash URLs
- * (#/merge) are migrated to their clean path so old links keep working and only
- * one canonical URL form is ever used.
- */
-const resolveInitialRoute = (): { tool: ToolId; path: string } => {
-  if (typeof window !== 'undefined') {
-    const hashTool = window.location.hash.replace(/^#\/?/, '').split('/')[0]
-    if (hashTool) {
-      const legacy = routes.find((r) => r.tool === hashTool)
-      if (legacy) {
-        window.history.replaceState(null, '', legacy.path)
-        return { tool: legacy.tool, path: legacy.path }
-      }
-    }
-    const route = routeByPath(window.location.pathname)
-    return { tool: route.tool, path: route.path }
-  }
-  return { tool: 'dashboard', path: '/' }
-}
-
-const initialRoute = resolveInitialRoute()
-
 // Tracks whether the async IndexedDB load has finished, so a file added during
 // startup cannot overwrite previously persisted recents with a partial list.
 let recentsLoaded = false
@@ -179,8 +153,6 @@ export const usePdfStore = create<PdfState>((set, get) => ({
   theme: getInitialTheme(),
   files: [],
   activeId: null,
-  activeTool: initialRoute.tool,
-  activePath: initialRoute.path,
   points: {},
   results: [],
   cropOptions: {},
@@ -261,17 +233,12 @@ export const usePdfStore = create<PdfState>((set, get) => ({
   }),
   
   /** Switches to a different tool without clearing the current workspace state (files, points, results) */
-  navigateTool: (activeTool) => set({ activeTool, activePath: pathForTool(activeTool) }),
-
-  /** Applies the tool and URL derived from a pathname (used for back/forward navigation) */
-  setRoute: (path) => {
-    const route = routeByPath(path)
-    set({ activeTool: route.tool, activePath: route.path })
-  },
+  navigateTool: (tool) => navigateToTool(tool),
 
   /** Switches to a different tool and completely resets the workspace state */
-  setTool: (activeTool) => {
-    set({ activeTool, activePath: pathForTool(activeTool), files: [], activeId: null, points: {}, results: [], cropOptions: {} })
+  setTool: (tool) => {
+    set({ files: [], activeId: null, points: {}, results: [], cropOptions: {} })
+    navigateToTool(tool)
   },
   
   togglePoint: (fileId, page) => set((s) => { 
@@ -333,10 +300,9 @@ export const usePdfStore = create<PdfState>((set, get) => ({
       points: {},
       results: [],
       cropOptions: {},
-      activeTool: tool,
-      activePath: pathForTool(tool),
       continueToken: get().continueToken + 1
     })
+    navigateToTool(tool)
   },
   
   setFlowResume: (resume) => set({ flowResume: resume }),

@@ -531,4 +531,60 @@ test.describe('a flow that begins by scanning', () => {
     await expect(page.getByRole('button', { name: /^Run on/ })).toBeDisabled()
     await expect(page.locator('.flowNoteWarn').first()).toContainText(/nothing to run on/i)
   })
+  test('a step can be reordered without a mouse', async ({ page }) => {
+    // The flow builder is the one drag surface that used to declare its own
+    // sensors, and it left out the keyboard one. Every other list in the app
+    // could already be reordered from the keyboard, so this screen was the
+    // odd one out: the flagship feature was the only one that needed a mouse.
+    await newFlow(page)
+    await withFiles(page)
+    await addStep(page, 'Split')
+    await addStep(page, 'Compress')
+    await addStep(page, 'Rename')
+
+    expect(await page.locator('.flowStepName').allTextContents()).toEqual(['Split', 'Compress', 'Rename'])
+
+    // The handle names the step it belongs to, so this also pins the label
+    // down: a bare "button" is not something anyone can act on.
+    const handle = page.getByRole('button', { name: 'Reorder Compress, step 2 of 3' })
+    await expect(handle).toBeVisible()
+    await handle.focus()
+
+    // dnd-kit's keyboard interaction: space picks up, arrows move, space drops.
+    // Each press has to wait for the previous one to land. Sending all three in
+    // a row is the kind of thing that passes by luck and fails under load,
+    // because the sensor has not registered the pick-up before the arrow key
+    // and the drop key arrive.
+    await page.keyboard.press('Space')
+    await expect(stage(page, 'Compress')).toHaveAttribute('data-dragging', 'true')
+
+    await page.keyboard.press('ArrowDown')
+    await page.waitForTimeout(150)
+
+    await page.keyboard.press('Space')
+
+    await expect
+      .poll(() => page.locator('.flowStepName').allTextContents())
+      .toEqual(['Split', 'Rename', 'Compress'])
+    expect(await page.locator('.flowStepNum').allTextContents()).toEqual(['1', '2', '3'])
+  })
+
+  test('escape abandons a keyboard reorder', async ({ page }) => {
+    await newFlow(page)
+    await withFiles(page)
+    await addStep(page, 'Split')
+    await addStep(page, 'Compress')
+
+    await page.getByRole('button', { name: 'Reorder Split, step 1 of 2' }).focus()
+    await page.keyboard.press('Space')
+    await expect(stage(page, 'Split')).toHaveAttribute('data-dragging', 'true')
+
+    await page.keyboard.press('ArrowDown')
+    await page.waitForTimeout(150)
+    await page.keyboard.press('Escape')
+
+    await expect
+      .poll(() => page.locator('.flowStepName').allTextContents())
+      .toEqual(['Split', 'Compress'])
+  })
 })

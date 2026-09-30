@@ -1,3 +1,4 @@
+import { useRoute } from '../../hooks/useRoute'
 import { useState, useRef } from 'react'
 import { Download, ArrowRight } from 'lucide-react'
 import { toast } from 'sonner'
@@ -28,12 +29,12 @@ export function ConvertView() {
   const activeId = usePdfStore(s => s.activeId)
   const reset = usePdfStore(s => s.reset)
   const setTool = usePdfStore(s => s.setTool)
-  const activePath = usePdfStore(s => s.activePath)
+  const route = useRoute()
   const [working, setWorking] = useState(false)
   const [progress, setProgress] = useState(0)
   const [results, setResults] = useState<any[]>([])
   const [selectedType, setSelectedType] = useState<ConversionType>(
-    (routeByPath(activePath).convertType as ConversionType | undefined) ?? 'pdf_to_word'
+    (route.convertType as ConversionType | undefined) ?? 'pdf_to_word'
   )
   const abortControllerRef = useRef<AbortController | null>(null)
   

@@ -1,3 +1,4 @@
+import { useScrollResetOn } from '../hooks/useRoute'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { ArrowLeft, Copy, Play, Plus, Trash2 } from 'lucide-react'
 import { toast } from 'sonner'
@@ -48,6 +49,12 @@ export function FlowsView() {
   const [flows, setFlows] = useState<UserFlow[]>([])
   const [activeId, setActiveId] = useState<string | null>(null)
   const [mode, setMode] = useState<Mode>('list')
+
+  // List, builder and run screen are all the same URL, so switching between
+  // them is component state and no router can see it happen. Moving from the
+  // run screen — which grows tall as files report in — back to the list
+  // otherwise leaves the list starting wherever the run had scrolled to.
+  useScrollResetOn(mode)
   const [inspectorIndex, setInspectorIndex] = useState<number | null>(null)
 
   const [items, setItems] = useState<FlowItem[]>([])

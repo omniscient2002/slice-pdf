@@ -1,3 +1,4 @@
+import { useActiveTool } from '../../hooks/useRoute'
 import { useEffect } from 'react'
 import { Upload } from '../Upload'
 import { usePdfStore } from '../../store'
@@ -34,7 +35,7 @@ interface EmptyStateProps {
 }
 
 export function EmptyState({ title, description, compact, children }: EmptyStateProps) {
-  const activeTool = usePdfStore(s => s.activeTool)
+  const activeTool = useActiveTool()
   const icon = ToolIcons[activeTool]
 
   useEffect(() => {
