@@ -1757,3 +1757,22 @@ footer.toolFooter {
     border-bottom: 1px solid var(--border-subtle);
   }
 }
+
+/* A disclosure that matters but is not an alarm: the Vault keeps files
+   unencrypted, so it is set apart from the surrounding chrome rather than
+   styled like an error. */
+.vaultNote {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  margin: 12px 0 0;
+  padding: 10px 12px;
+  border: 1px solid var(--color-border, currentColor);
+  border-left: 3px solid var(--color-warning, #f59e0b);
+  border-radius: var(--radius-sm, 6px);
+  font-size: var(--font-sm, 13px);
+  line-height: 1.5;
+  color: var(--text-secondary);
+  opacity: 0.9;
+}
+.vaultNote svg { flex: none; margin-top: 2px; color: var(--color-warning, #f59e0b); }

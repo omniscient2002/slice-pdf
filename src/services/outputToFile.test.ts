@@ -86,7 +86,7 @@ describe('carrying a locked PDF into the next tool', () => {
     const { protectPdf } = await import('./pdfSecurity')
     const { makeSamplePdf, toPdfFile } = await import('../testFixtures')
 
-    const locked = await protectPdf(toPdfFile(await makeSamplePdf({ name: 'secret', pages: 2 }), 'secret.pdf'), 'hunter2')
+    const locked = await protectPdf(toPdfFile(await makeSamplePdf({ name: 'secret', pages: 2 }), 'secret.pdf'), 'correct-horse')
     const carried = await outputToPdfFile(locked)
 
     expect(carried.encrypted).toBe(true)

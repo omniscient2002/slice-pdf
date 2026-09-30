@@ -95,7 +95,7 @@ describe('Core PDF Operations - Full Suite', () => {
   });
 
   test('protectPdf encrypts differently from original', async () => {
-    const result = await protectPdf(mockFile, 'test123');
+    const result = await protectPdf(mockFile, 'test1234');
     expect(result.bytes.length).toBeGreaterThan(0);
     expect(result.bytes.length).not.toBe(pdfBytes.length);
   });

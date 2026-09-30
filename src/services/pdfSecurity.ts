@@ -40,6 +40,22 @@ const DEFAULT_PERMISSIONS: Required<PdfPermissions> = {
 }
 
 /**
+ * The shortest password this will accept.
+ *
+ * The check used to be three characters. AES-256 is what is actually protecting
+ * the file, so the limit was never about the cipher — it was only refusing to
+ * look unserious. A three-character password on a real document is not
+ * protection at all, and offering it is worse than not offering encryption,
+ * because the badge on the file says it is encrypted.
+ *
+ * Eight is still low by any standard and is deliberately not higher: this is a
+ * convenience for locking a document you are handing over, and a rule that
+ * rejects a passphrase someone actually chose is a rule that pushes people to
+ * pick something worse.
+ */
+export const MIN_PASSWORD_LENGTH = 8
+
+/**
  * Encrypts a PDF with a user password using AES-256 (PDF 2.0, V=5/R=6).
  */
 export async function protectPdf(
@@ -48,7 +64,9 @@ export async function protectPdf(
   permissions: PdfPermissions = {}
 ): Promise<ProcessedOutput> {
   if (!password) throw new Error('Please enter a password.')
-  if (password.length < 3) throw new Error('Password must be at least 3 characters.')
+  if (password.length < MIN_PASSWORD_LENGTH) {
+    throw new Error(`Password must be at least ${MIN_PASSWORD_LENGTH} characters.`)
+  }
 
   const { encryptPDF } = await import('@pdfsmaller/pdf-encrypt')
   const srcBuffer = file.bytes ?? await file.file.arrayBuffer()

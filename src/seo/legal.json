@@ -8,7 +8,11 @@
     "description": "The terms governing your use of Slice PDF Studio's browser-based PDF tools and website.",
     "h1": "Terms and Conditions",
     "intro": "These Terms and Conditions govern your access to and use of the Slice PDF Studio website at slicepdf.site and the Slice PDF Studio applications. Please read them before using the service.",
-    "keywords": ["slice pdf terms", "terms and conditions", "slice pdf studio terms"],
+    "keywords": [
+      "slice pdf terms",
+      "terms and conditions",
+      "slice pdf studio terms"
+    ],
     "sections": [
       {
         "heading": "1. Introduction",
@@ -145,7 +149,12 @@
         ]
       }
     ],
-    "related": ["/privacy", "/refund", "/cancellation", "/support"],
+    "related": [
+      "/privacy",
+      "/refund",
+      "/cancellation",
+      "/support"
+    ],
     "priority": 0.3,
     "changefreq": "yearly"
   },
@@ -158,7 +167,11 @@
     "description": "How Slice PDF Studio handles your documents and data: local browser processing, no accounts, no tracking, and the limited data involved in support payments.",
     "h1": "Privacy Policy",
     "intro": "This Privacy Policy explains what information Slice PDF Studio handles, what it does not handle, and the choices you have. It is written to reflect how the service actually works.",
-    "keywords": ["slice pdf privacy", "privacy policy", "local pdf processing privacy"],
+    "keywords": [
+      "slice pdf privacy",
+      "privacy policy",
+      "local pdf processing privacy"
+    ],
     "sections": [
       {
         "heading": "1. Introduction",
@@ -212,11 +225,12 @@
       {
         "heading": "7. Local and Browser Storage",
         "paragraphs": [
-          "To make the app work, Slice PDF may store small amounts of information in your own browser. This data stays on your device and is not sent to us:"
+          "To make the app work, Slice PDF may store information in your own browser. This data stays on your device and is not sent to us. Most of it is settings and file names; the one exception is the optional Vault, described below, which can hold copies of your files."
         ],
         "list": [
           "localStorage: interface preferences such as your theme and companion settings;",
-          "IndexedDB: a short list of your recently used files, kept locally to make them quicker to reopen;",
+          "IndexedDB: a list of the names and sizes of files you have recently used, kept locally so they are quicker to reopen;",
+          "IndexedDB (Your Vault): if you turn the Vault on, the text of every file you open is indexed there so you can search it, and files under 4 MB are also kept in full so they can be reopened. This is stored unencrypted in your browser, so anyone with access to this browser profile can read it without a password. It is capped at 100 MB and you can delete everything from the Vault screen at any time;",
           "Cache Storage: app assets cached by the service worker so the app can work offline."
         ]
       },
@@ -311,7 +325,12 @@
         ]
       }
     ],
-    "related": ["/terms", "/refund", "/cancellation", "/support"],
+    "related": [
+      "/terms",
+      "/refund",
+      "/cancellation",
+      "/support"
+    ],
     "priority": 0.3,
     "changefreq": "yearly"
   },
@@ -324,7 +343,11 @@
     "description": "The refund policy for optional support contributions to Slice PDF Studio.",
     "h1": "Refund Policy",
     "intro": "This Refund Policy explains how refunds are handled for optional support contributions made to Slice PDF Studio.",
-    "keywords": ["slice pdf refund", "refund policy", "support contribution refund"],
+    "keywords": [
+      "slice pdf refund",
+      "refund policy",
+      "support contribution refund"
+    ],
     "sections": [
       {
         "heading": "1. Overview",
@@ -394,7 +417,12 @@
         ]
       }
     ],
-    "related": ["/cancellation", "/terms", "/privacy", "/support"],
+    "related": [
+      "/cancellation",
+      "/terms",
+      "/privacy",
+      "/support"
+    ],
     "priority": 0.3,
     "changefreq": "yearly"
   },
@@ -407,7 +435,11 @@
     "description": "How cancellations work for Slice PDF Studio support contributions under the current one-time model.",
     "h1": "Cancellation Policy",
     "intro": "This Cancellation Policy explains how cancellations work for optional support contributions to Slice PDF Studio.",
-    "keywords": ["slice pdf cancellation", "cancellation policy", "cancel support payment"],
+    "keywords": [
+      "slice pdf cancellation",
+      "cancellation policy",
+      "cancel support payment"
+    ],
     "sections": [
       {
         "heading": "1. Overview",
@@ -446,7 +478,12 @@
         ]
       }
     ],
-    "related": ["/refund", "/terms", "/privacy", "/support"],
+    "related": [
+      "/refund",
+      "/terms",
+      "/privacy",
+      "/support"
+    ],
     "priority": 0.3,
     "changefreq": "yearly"
   },
@@ -459,7 +496,11 @@
     "description": "Slice PDF's tools are free. You can optionally support the continued development, maintenance and infrastructure of the project.",
     "h1": "Support Slice PDF Studio",
     "intro": "Slice PDF's tools are free to use, with no account and no uploads. If the project is useful to you, you can optionally support its continued development, maintenance and infrastructure.",
-    "keywords": ["support slice pdf", "support the project", "slice pdf donation"],
+    "keywords": [
+      "support slice pdf",
+      "support the project",
+      "slice pdf donation"
+    ],
     "sections": [
       {
         "heading": "Why support Slice PDF",
@@ -508,7 +549,12 @@
       "label": "Support via Razorpay"
     },
     "razorpayButtonId": "pl_TeT9HKSfrQbbX6",
-    "related": ["/terms", "/privacy", "/refund", "/cancellation"],
+    "related": [
+      "/terms",
+      "/privacy",
+      "/refund",
+      "/cancellation"
+    ],
     "priority": 0.4,
     "changefreq": "yearly"
   }

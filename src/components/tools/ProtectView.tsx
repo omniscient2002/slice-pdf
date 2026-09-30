@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from 'react'
 import { Download, Lock, Unlock, LoaderCircle, ShieldAlert } from 'lucide-react'
 import { toast } from 'sonner'
-import { protectPdf, unlockPdf } from '../../services/pdfSecurity'
+import { MIN_PASSWORD_LENGTH, protectPdf, unlockPdf } from '../../services/pdfSecurity'
 import { download } from '../../services/fileHelpers'
 import type { ProcessedOutput } from '../../types'
 import { usePdfStore } from '../../store'
@@ -56,7 +56,9 @@ export function ProtectView() {
     if (!current) return
     if (!password) return toast.error('Please enter a password.')
     if (mode === 'protect') {
-      if (password.length < 3) return toast.error('Password must be at least 3 characters.')
+      if (password.length < MIN_PASSWORD_LENGTH) {
+        return toast.error(`Password must be at least ${MIN_PASSWORD_LENGTH} characters.`)
+      }
       if (password !== confirmPassword) return toast.error('Passwords do not match.')
     }
     setWorking(true)
@@ -148,7 +150,8 @@ export function ProtectView() {
             type="password"
             value={password}
             onChange={e => setPassword(e.target.value)}
-            placeholder="Enter password"
+            placeholder={`At least ${MIN_PASSWORD_LENGTH} characters`}
+            minLength={mode === 'protect' ? MIN_PASSWORD_LENGTH : undefined}
             aria-label="Password"
             onKeyDown={e => e.key === 'Enter' && processSecurity()}
             revealToggle

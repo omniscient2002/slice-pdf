@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { protectPdf, unlockPdf } from './pdfSecurity'
+import { MIN_PASSWORD_LENGTH, protectPdf, unlockPdf } from './pdfSecurity'
 import { PDFDocument } from 'pdf-lib'
 
 async function makePdfItem() {
@@ -22,13 +22,13 @@ describe('pdfSecurity', () => {
   it('encrypts and decrypts a PDF round-trip', async () => {
     const item = await makePdfItem()
 
-    const protectedOutput = await protectPdf(item, 'hunter2')
+    const protectedOutput = await protectPdf(item, 'correct-horse')
     expect(protectedOutput.name).toBe('protected_doc.pdf')
 
     // Encrypted bytes must differ from the original.
     expect(Array.from(protectedOutput.bytes)).not.toEqual(Array.from(item.bytes))
 
-    const unlocked = await unlockPdf({ ...item, bytes: protectedOutput.bytes }, 'hunter2')
+    const unlocked = await unlockPdf({ ...item, bytes: protectedOutput.bytes }, 'correct-horse')
     expect(unlocked.name).toBe('unlocked_doc.pdf')
 
     const restored = await PDFDocument.load(unlocked.bytes)
@@ -46,5 +46,14 @@ describe('pdfSecurity', () => {
     const item = await makePdfItem()
     await expect(protectPdf(item, '')).rejects.toThrow()
     await expect(protectPdf(item, 'ab')).rejects.toThrow()
+    // One short of the limit, which used to be accepted.
+    await expect(protectPdf(item, 'a'.repeat(MIN_PASSWORD_LENGTH - 1))).rejects.toThrow()
+  })
+
+  it('accepts a password at exactly the minimum length', async () => {
+    const item = await makePdfItem()
+    const password = 'a'.repeat(MIN_PASSWORD_LENGTH)
+    const output = await protectPdf(item, password)
+    expect(output.bytes.byteLength).toBeGreaterThan(0)
   })
 })

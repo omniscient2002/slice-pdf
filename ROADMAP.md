@@ -355,6 +355,23 @@ Current gaps: native cap 25 MB vs web 100 MB · document scanner is native-only 
 - [ ] Drag-reorder in batch review (`@dnd-kit` is already a dependency, unused there)
 - [ ] CSP that matches the app (currently `form-action 'none'` sits next to the Razorpay form)
 - [ ] Keep all engines lazily imported — a registry that statically references pdf.js/docx/xlsx/pptxgenjs/tesseract would drag ~1.5 MB into first load and undo the LCP work
+- [ ] Verify field Core Web Vitals in CrUX once there is enough real traffic; lab numbers do not predict field ones
+
+### First-load weight
+
+Carried over from `SEO-100-FIX-PLAN.md`, which is being removed now that its
+work is either done or captured here. Routes are already code-split; these are
+what is still on the critical path.
+
+- [ ] Eliminate pdf.js from first load — it is reached for rendering page
+      thumbnails, which no route needs before it has a file
+- [ ] Inline critical CSS and defer the rest
+- [ ] Code-split the vendor chunk (`react-vendor` and `routes` are both eager today)
+
+### Manual sign-off
+
+- [ ] Manual device matrix signed off — real iOS/Android devices, not just
+      Playwright's viewports. Carried over from the responsiveness audit.
 
 ---
 

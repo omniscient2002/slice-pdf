@@ -173,7 +173,7 @@ test.describe('Impossible steps stay impossible', () => {
     await stage(page, 'Compress').locator('input[type="password"], input').first().waitFor({ state: 'attached' }).catch(() => {})
 
     await addStep(page, 'Protect')
-    await stage(page, 'Protect').locator('input[type="password"]').fill('hunter2')
+    await stage(page, 'Protect').locator('input[type="password"]').fill('correct-horse')
     await expect(opButton(page, 'Compress')).toHaveAttribute('data-allowed', 'false')
     await expect(opButton(page, 'Split')).toHaveAttribute('data-allowed', 'false')
     await expect(opButton(page, 'Split')).toContainText(/locked the file/i)
@@ -365,7 +365,7 @@ test.describe('Running the flow over a whole batch', () => {
     await expect(run).toBeDisabled()
     await expect(page.locator('.flowNoteWarn')).toContainText(/password/i)
 
-    await stage(page, 'Protect').locator('input[type="password"]').fill('hunter2')
+    await stage(page, 'Protect').locator('input[type="password"]').fill('correct-horse')
     await expect(run).toBeEnabled()
   })
 

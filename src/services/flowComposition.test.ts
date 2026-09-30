@@ -163,7 +163,7 @@ describe('every operation a flow can run, on a real PDF', () => {
     // boundary is crossed in both directions.
     const items = await itemsFor([{ name: 'secret', pages: 3 }])
     const locked = await run(
-      [setDefault(makeStage('protect'), 'password', 'hunter2')],
+      [setDefault(makeStage('protect'), 'password', 'correct-horse')],
       items
     )
     expect(locked.outputs).toHaveLength(1)
@@ -179,7 +179,7 @@ describe('every operation a flow can run, on a real PDF', () => {
     expect(threw, 'protect should actually encrypt').toBe(true)
 
     const opened = await run(
-      [setDefault(makeStage('unlock'), 'password', 'hunter2')],
+      [setDefault(makeStage('unlock'), 'password', 'correct-horse')],
       locked.outputs
     )
     expect(opened.outputs).toHaveLength(1)

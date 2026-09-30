@@ -637,7 +637,7 @@ describe('executeOne', () => {
     // Without this the next stage is refused for not being able to read an
     // "open" PDF, and a re-protect step becomes impossible to write.
     const [a] = await itemsFor([{ name: 'alpha', pages: 2 }])
-    const out = await executeOne(makeStage('protect', { password: 'secret' }), a, { services })
+    const out = await executeOne(makeStage('protect', { password: 'correct-horse' }), a, { services })
     expect(out).toHaveLength(1)
     expect(out[0].encrypted).toBe(true)
   })

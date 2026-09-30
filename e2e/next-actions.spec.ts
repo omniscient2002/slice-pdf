@@ -79,8 +79,8 @@ test.describe('the options are restricted to what the output actually is', () =>
   test('a protected file offers Unlock and nothing that throws on it', async ({ page }) => {
     await runTool(page, '/protect-pdf', 'e2e/sample.pdf', async () => {
       const fields = page.locator('input[type="password"]')
-      await fields.first().fill('hunter2')
-      await fields.nth(1).fill('hunter2')
+      await fields.first().fill('correct-horse')
+      await fields.nth(1).fill('correct-horse')
       await page.getByRole('button', { name: /Encrypt PDF/ }).click()
     })
 
@@ -100,8 +100,8 @@ test.describe('the options are restricted to what the output actually is', () =>
   test('Unlock from the row really opens the security tool with that file', async ({ page }) => {
     await runTool(page, '/protect-pdf', 'e2e/sample.pdf', async () => {
       const fields = page.locator('input[type="password"]')
-      await fields.first().fill('hunter2')
-      await fields.nth(1).fill('hunter2')
+      await fields.first().fill('correct-horse')
+      await fields.nth(1).fill('correct-horse')
       await page.getByRole('button', { name: /Encrypt PDF/ }).click()
     })
 

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Search, Trash2, FileText, HardDrive, X, FolderOpen } from 'lucide-react'
+import { Search, Trash2, FileText, HardDrive, X, FolderOpen, ShieldAlert } from 'lucide-react'
 import { toast } from 'sonner'
 import { usePdfStore } from '../store'
 import {
@@ -68,8 +68,24 @@ export function VaultView() {
         <div className="vaultHeader">
           <h2>Your Vault</h2>
           <p>
-            Everything you have opened, indexed so you can search it. Stored only on this
-            device — nothing is uploaded.
+            Everything you have opened, indexed so you can search it. Nothing is uploaded —
+            these files never leave this browser.
+          </p>
+          {/*
+            Said plainly rather than left implied. "Stored on this device" reads as
+            "protected", and it is not: the bytes sit unencrypted in this browser's
+            own storage, so anything that can read this profile — another person on
+            the machine, a backup, a stolen laptop — can read the files too. That is
+            a fine trade for a searchable history of your own documents, and an
+            unreasonable one for anything sensitive, so it says which is which.
+          */}
+          <p className="vaultNote">
+            <ShieldAlert size={14} />
+            <span>
+              Kept unencrypted in this browser&rsquo;s storage. If a file matters, protect it
+              with a password before you put it here — anyone who can use this browser
+              profile can open these without a prompt.
+            </span>
           </p>
         </div>
 

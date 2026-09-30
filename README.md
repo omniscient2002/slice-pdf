@@ -1,82 +1,138 @@
 # Slice PDF
 
-Slice PDF is a privacy-first PDF splitting PWA. Files are processed entirely in the browser; no PDF is uploaded to an application server.
+A privacy-first PDF toolkit. Every file is processed in the browser — nothing is
+uploaded to a server. Ships as a PWA and as a Capacitor Android app from the
+same codebase.
 
-## Run locally
+## Getting started
 
 ```bash
 npm install
-npm run dev
+npm run dev          # http://localhost:5173
 ```
 
-Use `npm run check` before deployment. The production output is created in `dist/` with `npm run build`.
+Node 20 (see `.node-version`).
 
-## Included functionality
+## Commands
 
-- Upload multiple PDFs and switch between them
-- Render pages locally with PDF.js
-- Add or remove split points; split at a fixed interval
-- Create PDF outputs locally with PDF-lib
-- Download individual results or a ZIP archive
-- Installable PWA with offline static-asset caching
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Vite dev server |
+| `npm run build` | Typecheck, then build to `dist/` |
+| `npm run build:seo` | Build, then prerender every route (see below) |
+| `npm run preview` | Serve the production build locally |
+| `npm test` | Unit tests (Vitest, watch) |
+| `npx vitest run` | Unit tests, once |
+| `npm run test:e2e` | End-to-end tests (Playwright) |
+| `npm run check` | Typecheck + build |
 
-## Web deployment
-
-Deploy the `dist/` directory to any HTTPS static host, such as Cloudflare Pages, Netlify, Vercel, or GitHub Pages. Confirm that the deployed origin serves `/manifest.webmanifest` and `/sw.js` over HTTPS.
-
-### SEO build (important)
-
-Every tool has its own real URL (for example `/merge-pdf`, `/split-pdf`, `/pdf-to-word`).
-Those pages are statically prerendered so search engines see full HTML without running
-JavaScript. Use the SEO build command for any public deployment:
+### Tests
 
 ```bash
-npm run build:seo
+npx vitest run              # unit
+npx playwright test         # e2e, starts its own dev server
 ```
 
-This runs the normal build, then prerenders all routes with Playwright and generates
-`robots.txt`, `sitemap.xml`, `404.html` and `og-image.png`. The first run needs a browser:
+The e2e suite generates its own fixtures (`e2e/fixtures.mjs`, run via
+`globalSetup`) rather than committing binaries, so a clean checkout can run it.
+`e2e/sample.pdf` and the `e2e/page-*.png` inputs are build products — do not
+commit them.
+
+Both suites run in CI. The e2e run is the slow one (several minutes) and the
+Playwright config sizes its workers below the core count on purpose: this suite
+is CPU-heavy enough that over-subscribing turns timeouts into failures that
+pass when re-run alone.
+
+## How it is put together
+
+```
+src/
+  components/tools/    one view per tool, each owning its settings and results
+  components/flows/    the multi-step flow builder
+  services/            all PDF work: rendering, editing, converting, OCR
+  seo/                routes, per-page copy, legal pages
+  store.ts            the shared workspace (files, results, per-file settings)
+  router.ts           navigation helpers for code that cannot use hooks
+```
+
+A few decisions worth knowing before changing things:
+
+**Routing derives from the URL.** `useLocation()` is the source of truth; the
+store holds no route. `src/router.ts` bridges the two for the handful of store
+actions that have to navigate and cannot call hooks.
+
+**The store is the workspace, not the router.** Files and results live there
+because they persist as you move between tools — that is what makes "carry this
+result into Compress" work. Per-file scratch state lives there too, keyed by
+file id. `src/store.test.ts` covers it.
+
+**Engines are loaded lazily, per route.** pdf.js, docx, xlsx, pptxgenjs and
+tesseract are all dynamically imported. A registry that referenced them
+statically would put ~1.5 MB in the first load and undo the LCP work; there is
+a guard note in `ROADMAP.md` §12.
+
+**Tests use real PDFs.** There is no `vi.mock` anywhere in the suite. Fixtures
+are generated with pdf-lib and assertions are made against real output bytes.
+This costs some speed and is worth it: most of the bugs this codebase has had
+were in the PDF layer, and mocking the PDF layer is exactly how they stay hidden.
+
+**Batch work spills.** Long operations write results out and release the input
+bytes rather than holding every file in memory. `services/pageImages.ts` does the
+same for scanned images, which are object URLs rather than base64 for the same
+reason.
+
+## Deployment
 
 ```bash
-npx playwright install chromium
+npm run build:seo      # requires: npx playwright install chromium
+npx wrangler deploy
 ```
 
-If the site is hosted on Cloudflare Pages, keep the build command as `npm run build:seo` and
-disable any dashboard "Single Page Application" fallback so unknown URLs return the real
-`404.html` instead of a `200` copy of the home page.
+`build:seo` prerenders all 50 routes to real HTML and writes `robots.txt`,
+`sitemap.xml`, `404.html` and per-route OG images, so search engines get
+content without running JavaScript.
 
-## Policies
+**Keep SPA fallback disabled.** `wrangler.toml` sets `not_found_handling =
+"404-page"` and `html_handling = "drop-trailing-slash"` on purpose: every real
+route is prerendered, so an unknown path should return the real 404 rather than
+a `200` copy of the home page. Turn on a catch-all rewrite and you undo that.
 
-Public policy pages (also used for payment-provider and Play Console review):
+### Release checklist
 
-- Terms: https://slicepdf.site/terms
-- Privacy: https://slicepdf.site/privacy
-- Refunds: https://slicepdf.site/refund
-- Cancellation: https://slicepdf.site/cancellation
-- Support: https://slicepdf.site/support
+- [ ] `npm run build:seo` succeeds and prerenders every route
+- [ ] Unknown paths return 404, not the home page
+- [ ] `/robots.txt` is `text/plain`, `/sitemap.xml` is XML
+- [ ] Privacy page reflects what is actually stored (it must if the Vault changed)
+- [ ] Playwright suite green locally, not just in CI
 
-The content lives in `src/seo/legal.json` and is prerendered like every other route.
+## Android
 
-## Play Store (Capacitor Android app)
-
-This project ships a real Capacitor 8 Android app in `android/`. The web bundle is embedded locally, so no Trusted Web Activity (TWA), no `assetlinks.json`, and no public HTTPS domain are required for the Android build itself.
-
-**Privacy policy URL for Play Console:** `https://slicepdf.site/privacy`
-
-To prepare a release:
+`android/` is a real Capacitor 8 app with the web bundle embedded locally.
 
 ```bash
 npm run build
 npx cap sync android
-npx cap copy android   # if needed
+cd android && ./gradlew assembleRelease
 ```
 
-Then open `android/` in Android Studio or run:
+A release keystore must be configured first — see `playstore/README.md`. Keep
+keystore passwords out of the repository.
 
-```bash
-cd android
-./gradlew assembleRelease   # signed APK, requires keystore setup
-./gradlew bundleRelease     # signed AAB for Play Console
-```
+## Policies
 
-A release keystore must be configured before Play Console upload. Create `android/app/keystore.properties` with your keystore path and credentials (see `playstore/README.md` for details). Keep keystore passwords private and backed up.
+Terms, privacy, refunds, cancellation and support are public pages, required for
+payment-provider and Play Console review:
+
+- https://slicepdf.site/terms
+- https://slicepdf.site/privacy
+- https://slicepdf.site/refund
+- https://slicepdf.site/cancellation
+- https://slicepdf.site/support
+
+The copy lives in `src/seo/legal.json` and is prerendered like every other
+route.
+
+## Roadmap
+
+`ROADMAP.md` is the single source of truth for planned work, including the
+remaining first-load weight and the manual device-matrix sign-off.

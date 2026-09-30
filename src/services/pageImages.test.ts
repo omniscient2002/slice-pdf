@@ -89,8 +89,14 @@ describe('page image URLs', () => {
       ctx.fillRect(0, 0, 4, 4)
 
       // Stand in for HTMLCanvasElement.toBlob, which the Node canvas lacks.
-      ;(canvas as any).toBlob = (cb: (b: Blob | null) => void, type: string, q?: number) => {
-        cb(new Blob([canvas.toBuffer(type === 'image/jpeg' ? 'image/jpeg' : 'image/png')], { type }))
+      ;(canvas as any).toBlob = (cb: (b: Blob | null) => void, type: string) => {
+        const mime = (type === 'image/jpeg' ? 'image/jpeg' : 'image/png') as 'image/jpeg'
+        // Node's Buffer is not assignable to BlobPart, so copy into a plain
+        // ArrayBuffer the way the browser would hand it over.
+        const bytes = canvas.toBuffer(mime)
+        const copy = new Uint8Array(bytes.byteLength)
+        copy.set(bytes)
+        cb(new Blob([copy.buffer], { type: mime }))
       }
 
       const url = await canvasToObjectUrl(canvas as unknown as HTMLCanvasElement, 0.8)
