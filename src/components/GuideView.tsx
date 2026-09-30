@@ -1,14 +1,17 @@
-import type { SeoRoute } from '../seo/routes'
-import { RelatedLinks, SiteFooter } from './SeoNav'
+import { formatDate, type SeoRoute } from '../seo/routes'
+import { Breadcrumbs, RelatedLinks, SiteFooter } from './SeoNav'
 
 export function GuideView({ route }: { route: SeoRoute }) {
   const toolLink = route.toolLink ?? '/'
+  const published = formatDate(route.date)
 
   return (
     <article className="seoContent guideContent" id="seo-content" aria-labelledby="seo-title">
       <div className="seoContent-inner">
-        <p className="guide-eyebrow">Guide</p>
+        <Breadcrumbs route={route} />
+        {(route.type ?? 'guide') === 'guide' && <p className="guide-eyebrow">Guide</p>}
         <h1 id="seo-title" className="seo-title">{route.h1}</h1>
+        {published && <p className="guide-date">Published {published}</p>}
         <p className="seo-intro">{route.intro}</p>
 
         <a className="guide-cta" href={toolLink}>Open the free tool</a>

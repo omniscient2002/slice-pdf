@@ -1,12 +1,14 @@
-/* Snip — the Slice PDF companion. Fixed identity colours (paper + ink) so the
-   character looks the same in light and dark themes. */
+/* Snip — the Slice PDF companion. A little sheet of paper: violet body with a
+   dog-eared corner showing the lighter back of the sheet. Fixed identity
+   colours (paper + ink) so the character looks the same in light and dark. */
 :root {
-  --snip-ball-light: #c9b8ff;
-  --snip-ball-dark: #8b6cf0;
+  --snip-body-light: #d3c6ff;
+  --snip-body-dark: #7a58ef;
+  --snip-page-back: #ece5ff;
   --snip-eye: #ffffff;
   --snip-ink: #2b2a33;
   --snip-blush: #ffb4a8;
-  --snip-gloss: rgba(255, 255, 255, 0.65);
+  --snip-gloss: rgba(255, 255, 255, 0.8);
 }
 
 /* The root is anchored at the viewport origin; its position is driven by the
@@ -34,6 +36,27 @@
   display: flex;
   align-items: flex-end;
   gap: 4px;
+  transition: opacity 0.4s ease, transform 0.4s ease;
+}
+
+/* Nothing has happened for a while: shrink back so the companion reads as
+   furniture rather than a notification. Hovering or speaking restores it. */
+.mascot-root[data-dim='true'] .mascot-dock {
+  opacity: 0.5;
+  transform: scale(0.9);
+  transform-origin: bottom right;
+}
+
+.mascot-root[data-dim='true'][data-bubble-align='left'] .mascot-dock {
+  transform-origin: bottom left;
+}
+
+/* A modal is open: get out of its way entirely. */
+.mascot-root[data-obscured='true'],
+.mascot-root[data-obscured='true'] > * {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
 }
 
 .mascot-character {
@@ -93,7 +116,9 @@
   position: absolute;
   bottom: calc(100% + 8px);
   right: 0;
-  max-width: min(78vw, 264px);
+  /* A fixed width, not max-width: the containing block is the dock (~100px),
+     so shrink-to-fit would collapse the bubble and shred the line length. */
+  width: min(78vw, 264px);
   background: var(--bg-elevated);
   color: var(--text-primary);
   border: 1px solid var(--border-color);
@@ -316,7 +341,7 @@
   }
 
   .mascot-bubble {
-    max-width: min(76vw, 232px);
+    width: min(76vw, 232px);
     font-size: 12.5px;
   }
 }

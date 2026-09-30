@@ -11,38 +11,53 @@ interface Face {
   pupilY: number
   mouth: string
   mouthFilled?: boolean
-  blush?: boolean
+  /** 0 = none, 1 = full blush. Kawaii reads best with a hint of colour always on. */
+  blush?: number
   accessory?: Accessory
 }
 
-const LEFT_EYE = 37
-const RIGHT_EYE = 63
-const EYE_Y = 47
-const EYE_RX = 11
-const EYE_RY = 12.5
-const PUPIL_R = 5.4
-const MAX_LOOK = 3.8
-const RING_R = 43
-const RING_C = 2 * Math.PI * RING_R
+/* ── Layout ────────────────────────────────────────────────────────────────
+   Snip is a little sheet of paper: a rounded-square body with a dog-eared
+   top-right corner, two stubby feet and a kawaii face low on the page.
+   Kawaii proportions: wide-set eyes set below the body's mid-line, a small
+   mouth underneath, and a generous empty forehead. */
+const LEFT_EYE = 36
+const RIGHT_EYE = 64
+const EYE_Y = 49
+const EYE_RX = 10.6
+const EYE_RY = 12
+const PUPIL_R = 5.6
+const MAX_LOOK = 3.4
+
+/** Body outline. Top-right corner is cut away for the fold. */
+const BODY_PATH =
+  'M38,11 L64,11 L82,29 L82,63 Q82,83 62,83 L38,83 Q18,83 18,63 L18,31 Q18,11 38,11 Z'
+
+/** The folded corner, showing the lighter back of the sheet. */
+const FOLD_PATH = 'M64,11 L82,29 L64,29 Z'
+
+/** Progress ring, drawn just outside the body. Uses pathLength=100. */
+const RING_PATH =
+  'M38,5 L62,5 Q88,5 88,31 L88,65 Q88,91 62,91 L38,91 Q12,91 12,65 L12,31 Q12,5 38,5 Z'
 
 const FACE: Record<Emotion, Face> = {
-  idle: { eyes: 'open', pupilX: 0, pupilY: 0, mouth: 'M43,71 Q50,77 57,71' },
-  happy: { eyes: 'happy', pupilX: 0, pupilY: 0, mouth: 'M41,69 Q50,80 59,69', blush: true },
-  excited: { eyes: 'open', pupilX: 0, pupilY: -1, mouth: 'M41,68 Q50,83 59,68', mouthFilled: true, blush: true },
-  curious: { eyes: 'open', pupilX: 2.5, pupilY: -1.5, mouth: 'M45,72 q5,3 10,-1' },
-  thinking: { eyes: 'open', pupilX: 2.5, pupilY: -2.5, mouth: 'M45,73 q5,-2 10,1', accessory: 'magnifier' },
-  confused: { eyes: 'open', pupilX: -2.5, pupilY: 0, mouth: 'M43,73 q3.5,-3 7,0 q3.5,3 7,0' },
-  surprised: { eyes: 'open', pupilX: 0, pupilY: -1, mouth: 'M50,68 m-4,0 a4,5 0 1,0 8,0 a4,5 0 1,0 -8,0', mouthFilled: true },
-  celebrating: { eyes: 'happy', pupilX: 0, pupilY: 0, mouth: 'M40,68 Q50,82 60,68', mouthFilled: true, blush: true, accessory: 'party' },
-  sleepy: { eyes: 'sleepy', pupilX: 0, pupilY: 0, mouth: 'M46,73 q4,2 8,0', accessory: 'nightcap' },
-  worried: { eyes: 'open', pupilX: -1.5, pupilY: 2.5, mouth: 'M43,75 Q50,69 57,75', accessory: 'sweat' },
-  working: { eyes: 'open', pupilX: 0, pupilY: 2, mouth: 'M45,72 L55,72' },
-  loading: { eyes: 'open', pupilX: 0, pupilY: 2, mouth: 'M45,72 L55,72' },
-  success: { eyes: 'happy', pupilX: 0, pupilY: 0, mouth: 'M42,70 Q50,79 58,70', blush: true, accessory: 'sparkle' },
-  error: { eyes: 'open', pupilX: -1, pupilY: 2, mouth: 'M43,75 Q50,70 57,75', accessory: 'sweat' },
-  welcoming: { eyes: 'happy', pupilX: 0, pupilY: 0, mouth: 'M41,69 Q50,80 59,69', blush: true },
-  encouraging: { eyes: 'happy', pupilX: 0, pupilY: 0, mouth: 'M42,70 Q50,79 58,70' },
-  waving: { eyes: 'happy', pupilX: 0, pupilY: 0, mouth: 'M41,69 Q50,80 59,69', blush: true },
+  idle: { eyes: 'open', pupilX: 0, pupilY: 0, mouth: 'M44,66 Q50,72 56,66', blush: 0.35 },
+  happy: { eyes: 'happy', pupilX: 0, pupilY: 0, mouth: 'M42,65 Q50,74 58,65', blush: 0.85 },
+  excited: { eyes: 'open', pupilX: 0, pupilY: -1, mouth: 'M42,64 Q50,77 58,64', mouthFilled: true, blush: 0.9 },
+  curious: { eyes: 'open', pupilX: 2.6, pupilY: -1.6, mouth: 'M45,68 q5,3 10,-1', blush: 0.4 },
+  thinking: { eyes: 'open', pupilX: 2.6, pupilY: -2.4, mouth: 'M45,69 q5,-2 10,1', accessory: 'magnifier' },
+  confused: { eyes: 'open', pupilX: -2.6, pupilY: 0, mouth: 'M43,70 q3.5,-3 7,0 q3.5,3 7,0' },
+  surprised: { eyes: 'open', pupilX: 0, pupilY: -1.5, mouth: 'M50,63 m-3.5,0 a3.5,4.4 0 1,0 7,0 a3.5,4.4 0 1,0 -7,0', mouthFilled: true },
+  celebrating: { eyes: 'happy', pupilX: 0, pupilY: 0, mouth: 'M41,64 Q50,77 59,64', mouthFilled: true, blush: 0.9, accessory: 'party' },
+  sleepy: { eyes: 'sleepy', pupilX: 0, pupilY: 0, mouth: 'M45,69 q5,3 10,0', accessory: 'nightcap' },
+  worried: { eyes: 'open', pupilX: -1.6, pupilY: 2.6, mouth: 'M43,72 Q50,66 57,72', accessory: 'sweat' },
+  working: { eyes: 'open', pupilX: 0, pupilY: 2, mouth: 'M45,68 L55,68' },
+  loading: { eyes: 'open', pupilX: 0, pupilY: 2, mouth: 'M45,68 L55,68' },
+  success: { eyes: 'happy', pupilX: 0, pupilY: 0, mouth: 'M43,66 Q50,75 57,66', blush: 0.75, accessory: 'sparkle' },
+  error: { eyes: 'open', pupilX: -1, pupilY: 2, mouth: 'M43,72 Q50,67 57,72', accessory: 'sweat' },
+  welcoming: { eyes: 'happy', pupilX: 0, pupilY: 0, mouth: 'M42,65 Q50,76 58,65', mouthFilled: true, blush: 0.85 },
+  encouraging: { eyes: 'wink', pupilX: 0, pupilY: 0, mouth: 'M43,66 Q50,74 57,66', blush: 0.7 },
+  waving: { eyes: 'happy', pupilX: 0, pupilY: 0, mouth: 'M44,66 Q50,73 56,66', blush: 0.8 },
 }
 
 function bodyAnimation(animation: AnimationKind, reduced: boolean, motion: boolean) {
@@ -74,7 +89,7 @@ function bodyAnimation(animation: AnimationKind, reduced: boolean, motion: boole
     case 'jump':
       return { animate: { y: [0, -16, 0], rotate: [0, -8, 8, 0] }, transition: { duration: 0.85, ease: 'easeOut' as const } }
     case 'tilt':
-      return { animate: { rotate: [-4, 4, -4] }, transition: { duration: 3.2, repeat: Infinity, ease: 'easeInOut' as const } }
+      return { animate: { rotate: [-3.5, 3.5, -3.5] }, transition: { duration: 3.2, repeat: Infinity, ease: 'easeInOut' as const } }
     case 'shake':
       return { animate: { x: [0, -3.5, 3.5, -2, 0] }, transition: { duration: 0.45 } }
     case 'nod':
@@ -132,7 +147,10 @@ export function Character({
   const svgRef = useRef<SVGSVGElement | null>(null)
   const pupilRef = useRef<SVGGElement | null>(null)
   const rafRef = useRef<number | null>(null)
-  const gradientId = useId().replace(/[:]/g, '')
+  const uid = useId().replace(/[:]/g, '')
+  const gradientId = `snip-body-${uid}`
+  const foldId = `snip-fold-${uid}`
+  const eyeClipId = `snip-eye-clip-${uid}`
 
   // Occasional, low-frequency blink (open eyes only).
   useEffect(() => {
@@ -220,13 +238,13 @@ export function Character({
   function EyeBack({ cx }: { cx: number }) {
     if (covering) {
       // Paws over the eyes.
-      return <circle cx={cx} cy={EYE_Y} r={10} fill="var(--snip-ball-dark)" opacity="0.92" />
+      return <circle cx={cx} cy={EYE_Y} r={10} fill="var(--snip-page-back)" opacity="0.95" />
     }
     const happy = face.eyes === 'happy' || (face.eyes === 'wink' && cx === LEFT_EYE)
     if (happy) {
       return (
         <path
-          d={`M${cx - 9},${EYE_Y + 2} Q${cx},${EYE_Y - 8} ${cx + 9},${EYE_Y + 2}`}
+          d={`M${cx - 9},${EYE_Y + 3} Q${cx},${EYE_Y - 7} ${cx + 9},${EYE_Y + 3}`}
           fill="none"
           stroke="var(--snip-ink)"
           strokeWidth="3.2"
@@ -236,7 +254,7 @@ export function Character({
     }
     if (face.eyes === 'closed' || face.eyes === 'sleepy') {
       const d = face.eyes === 'sleepy'
-        ? `M${cx - 8},${EYE_Y} Q${cx},${EYE_Y + 4} ${cx + 8},${EYE_Y}`
+        ? `M${cx - 8},${EYE_Y} Q${cx},${EYE_Y + 5} ${cx + 8},${EYE_Y}`
         : `M${cx - 8},${EYE_Y} L${cx + 8},${EYE_Y}`
       return <path d={d} fill="none" stroke="var(--snip-ink)" strokeWidth="3" strokeLinecap="round" />
     }
@@ -246,14 +264,26 @@ export function Character({
   function renderEyes() {
     return (
       <>
+        <defs>
+          <clipPath id={eyeClipId}>
+            {[LEFT_EYE, RIGHT_EYE].map((cx) => (
+              <ellipse key={cx} cx={cx} cy={EYE_Y} rx={EYE_RX} ry={EYE_RY * eyeOpenScale} />
+            ))}
+          </clipPath>
+        </defs>
         <EyeBack cx={LEFT_EYE} />
         <EyeBack cx={RIGHT_EYE} />
+        {/* Soft lid shadow gives the eyes depth instead of a flat cut-out. */}
+        <g clipPath={`url(#${eyeClipId})`} pointerEvents="none">
+          <ellipse cx={50} cy={EYE_Y - 13} rx={40} ry={8} fill="var(--snip-ink)" opacity="0.09" />
+        </g>
         {(face.eyes === 'open' || face.eyes === 'wink') && !covering && (
           <g ref={pupilRef}>
             {[LEFT_EYE, RIGHT_EYE].filter(isOpenEye).map((cx) => (
               <g key={cx}>
-                <circle cx={cx} cy={EYE_Y} r={PUPIL_R * (blink ? 0.2 : 1)} fill="var(--snip-ink)" />
-                <circle cx={cx - 1.6} cy={EYE_Y - 1.8} r={1.7 * (blink ? 0.2 : 1)} fill="#fff" opacity="0.9" />
+                <circle cx={cx} cy={EYE_Y + 0.6} r={PUPIL_R * (blink ? 0.2 : 1)} fill="var(--snip-ink)" />
+                <circle cx={cx - 1.8} cy={EYE_Y - 2} r={2.2 * (blink ? 0.2 : 1)} fill="#fff" />
+                <circle cx={cx + 1.9} cy={EYE_Y + 2.6} r={1.1 * (blink ? 0.2 : 1)} fill="#fff" opacity="0.7" />
               </g>
             ))}
           </g>
@@ -266,48 +296,48 @@ export function Character({
     switch (face.accessory) {
       case 'zzz':
         return (
-          <g fill="var(--snip-ink)" opacity="0.75">
-            <fm.text x="74" y="26" fontSize="10" fontWeight="700" animate={motion && !reducedMotion ? { opacity: [0.2, 0.85, 0.2], y: [26, 22, 26] } : {}} transition={{ duration: 2.6, repeat: Infinity }}>z</fm.text>
-            <fm.text x="82" y="18" fontSize="7" fontWeight="700" animate={motion && !reducedMotion ? { opacity: [0.1, 0.6, 0.1] } : {}} transition={{ duration: 2.6, repeat: Infinity, delay: 0.6 }}>z</fm.text>
+          <g fill="var(--snip-ink)" opacity="0.7">
+            <fm.text x="20" y="22" fontSize="11" fontWeight="700" animate={motion && !reducedMotion ? { opacity: [0.25, 0.85, 0.25], y: [22, 17, 22] } : {}} transition={{ duration: 2.6, repeat: Infinity }}>z</fm.text>
+            <fm.text x="12" y="13" fontSize="8" fontWeight="700" animate={motion && !reducedMotion ? { opacity: [0.1, 0.6, 0.1] } : {}} transition={{ duration: 2.6, repeat: Infinity, delay: 0.6 }}>z</fm.text>
           </g>
         )
       case 'think':
         return (
-          <g fill="var(--snip-ink)" opacity="0.65">
-            <fm.circle cx="76" cy="28" r="1.8" animate={motion && !reducedMotion ? { opacity: [0.2, 0.8, 0.2] } : {}} transition={{ duration: 1.6, repeat: Infinity }} />
-            <fm.circle cx="82" cy="22" r="2.3" animate={motion && !reducedMotion ? { opacity: [0.2, 0.8, 0.2] } : {}} transition={{ duration: 1.6, repeat: Infinity, delay: 0.25 }} />
-            <fm.circle cx="89" cy="15" r="2.8" animate={motion && !reducedMotion ? { opacity: [0.2, 0.8, 0.2] } : {}} transition={{ duration: 1.6, repeat: Infinity, delay: 0.5 }} />
+          <g fill="var(--snip-ink)" opacity="0.6">
+            <fm.circle cx="22" cy="24" r="1.8" animate={motion && !reducedMotion ? { opacity: [0.2, 0.8, 0.2] } : {}} transition={{ duration: 1.6, repeat: Infinity }} />
+            <fm.circle cx="16" cy="18" r="2.3" animate={motion && !reducedMotion ? { opacity: [0.2, 0.8, 0.2] } : {}} transition={{ duration: 1.6, repeat: Infinity, delay: 0.25 }} />
+            <fm.circle cx="9" cy="11" r="2.8" animate={motion && !reducedMotion ? { opacity: [0.2, 0.8, 0.2] } : {}} transition={{ duration: 1.6, repeat: Infinity, delay: 0.5 }} />
           </g>
         )
       case 'magnifier':
         return (
           <fm.g
-            style={{ transformOrigin: '74px 26px' }}
+            style={{ transformOrigin: '22px 20px' }}
             animate={motion && !reducedMotion ? { rotate: [0, -8, 8, 0] } : {}}
             transition={{ duration: 2.6, repeat: Infinity, ease: 'easeInOut' }}
           >
-            <circle cx="74" cy="26" r="8" fill="rgba(255,255,255,0.35)" stroke="var(--snip-ink)" strokeWidth="2.4" />
-            <line x1="80" y1="32" x2="86" y2="38" stroke="var(--snip-ink)" strokeWidth="3" strokeLinecap="round" />
+            <circle cx="22" cy="20" r="8" fill="rgba(255,255,255,0.4)" stroke="var(--snip-ink)" strokeWidth="2.4" />
+            <line x1="28" y1="26" x2="34" y2="32" stroke="var(--snip-ink)" strokeWidth="3" strokeLinecap="round" />
           </fm.g>
         )
       case 'party':
         return (
           <g>
-            <path d="M50,4 L42,22 L58,22 Z" fill="var(--snip-ball-dark)" />
-            <circle cx="50" cy="4" r="3" fill="var(--snip-blush)" />
+            <path d="M50,11 L42,29 L58,29 Z" fill="var(--snip-ink)" opacity="0.9" />
+            <circle cx="50" cy="11" r="3" fill="var(--snip-blush)" />
           </g>
         )
       case 'nightcap':
         return (
           <g>
-            <path d="M32,24 Q44,-2 68,16 Q58,20 50,24 Z" fill="var(--snip-ball-dark)" />
-            <circle cx="68" cy="16" r="4" fill="var(--snip-eye)" />
+            <path d="M30,22 Q40,-4 64,13 Q52,19 46,23 Z" fill="var(--snip-page-back)" />
+            <circle cx="64" cy="13" r="4" fill="var(--snip-eye)" />
           </g>
         )
       case 'sweat':
         return (
           <fm.path
-            d="M72,24 q5,7 0,11 q-5,-4 0,-11"
+            d="M78,28 q5,7 0,11 q-5,-4 0,-11"
             fill="#7cc4ff"
             animate={motion && !reducedMotion ? { y: [0, 3, 0], opacity: [0.9, 0.6, 0.9] } : {}}
             transition={{ duration: 1.6, repeat: Infinity }}
@@ -322,6 +352,8 @@ export function Character({
 
   const showParticles = face.accessory === 'sparkle' && motion && !reducedMotion
   const lean = travelDir * 8
+  const blushOpacity = face.blush ?? 0
+  const pct = progress === null ? 0 : Math.max(0, Math.min(1, progress))
 
   return (
     <svg
@@ -335,22 +367,26 @@ export function Character({
       className="mascot-svg"
     >
       <defs>
-        <radialGradient id={gradientId} cx="34%" cy="28%" r="80%">
-          <stop offset="0%" stopColor="var(--snip-ball-light)" />
-          <stop offset="100%" stopColor="var(--snip-ball-dark)" />
-        </radialGradient>
+        <linearGradient id={gradientId} x1="18%" y1="4%" x2="86%" y2="96%">
+          <stop offset="0%" stopColor="var(--snip-body-light)" />
+          <stop offset="100%" stopColor="var(--snip-body-dark)" />
+        </linearGradient>
+        <linearGradient id={foldId} x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stopColor="var(--snip-page-back)" />
+          <stop offset="100%" stopColor="var(--snip-body-light)" />
+        </linearGradient>
       </defs>
 
       <fm.g animate={{ y: bob }} transition={{ type: 'spring', stiffness: 200, damping: 20 }}>
         {showParticles && (
           <g>
             {[
-              { x: 20, y: 30, c: '#B59DFF', d: 0 },
-              { x: 80, y: 24, c: '#6FE0A8', d: 0.08 },
-              { x: 28, y: 16, c: '#F6D46B', d: 0.16 },
-              { x: 72, y: 14, c: '#FFAA70', d: 0.24 },
-              { x: 12, y: 54, c: '#6FE0A8', d: 0.12 },
-              { x: 90, y: 52, c: '#B59DFF', d: 0.2 },
+              { x: 16, y: 28, c: '#B59DFF', d: 0 },
+              { x: 86, y: 34, c: '#6FE0A8', d: 0.08 },
+              { x: 24, y: 12, c: '#F6D46B', d: 0.16 },
+              { x: 78, y: 14, c: '#FFAA70', d: 0.24 },
+              { x: 8, y: 52, c: '#6FE0A8', d: 0.12 },
+              { x: 92, y: 56, c: '#B59DFF', d: 0.2 },
             ].map((p, i) => (
               <fm.rect
                 key={i}
@@ -371,16 +407,16 @@ export function Character({
         {/* Grounding shadow */}
         <fm.ellipse
           cx="50"
-          cy="92"
-          rx="20"
-          ry="4.5"
-          fill="rgba(0,0,0,0.22)"
-          style={{ transformOrigin: '50px 92px' }}
+          cy="89"
+          rx="19"
+          ry="4"
+          fill="rgba(0,0,0,0.2)"
+          style={{ transformOrigin: '50px 89px' }}
           animate={
             reducedMotion
-              ? { opacity: 0.2 }
+              ? { opacity: 0.18 }
               : animation === 'jump' || animation === 'bounce'
-                ? { scaleX: 0.72, opacity: 0.14 }
+                ? { scaleX: 0.72, opacity: 0.12 }
                 : { scaleX: 1, opacity: 0.2 }
           }
           transition={{ duration: 0.4 }}
@@ -388,28 +424,32 @@ export function Character({
 
         {/* Progress ring (tied to real progress) */}
         {working && (
-          <fm.g
-            style={{ transformOrigin: '50px 52px', rotate: -90 }}
-            animate={progress === null && motion && !reducedMotion ? { rotate: [0, 360] } : {}}
-            transition={progress === null ? { duration: 1.2, repeat: Infinity, ease: 'linear' } : undefined}
-          >
-            <circle cx="50" cy="52" r={RING_R} fill="none" stroke="var(--border-color)" strokeWidth="3" opacity="0.5" />
-            <circle
-              cx="50"
-              cy="52"
-              r={RING_R}
-              fill="none"
-              stroke="var(--color-accent)"
-              strokeWidth="3"
-              strokeLinecap="round"
-              strokeDasharray={RING_C}
-              strokeDashoffset={progress === null ? RING_C * 0.75 : RING_C * (1 - Math.max(0, Math.min(1, progress)))}
-            />
-          </fm.g>
+          <path
+            d={RING_PATH}
+            fill="none"
+            stroke="var(--border-color)"
+            strokeWidth="3"
+            opacity="0.5"
+            pathLength={100}
+          />
+        )}
+        {working && (
+          <fm.path
+            d={RING_PATH}
+            fill="none"
+            stroke="var(--color-accent)"
+            strokeWidth="3"
+            strokeLinecap="round"
+            pathLength={100}
+            style={{ rotate: -90, transformOrigin: '50px 48px' }}
+            initial={false}
+            animate={{ strokeDasharray: '100 100', strokeDashoffset: 100 - (progress === null ? 0 : pct * 100) }}
+            transition={progress === null ? { duration: 1.1, repeat: Infinity, ease: 'linear' } : { duration: 0.3 }}
+          />
         )}
 
         <fm.g
-          style={{ transformOrigin: '50px 52px' }}
+          style={{ transformOrigin: '50px 50px' }}
           animate={{
             rotate: lean,
             scaleY: landing ? 0.86 : shy ? 0.95 : 1,
@@ -417,11 +457,25 @@ export function Character({
           }}
           transition={{ type: 'spring', stiffness: 180, damping: 16 }}
         >
-          <fm.g style={{ transformOrigin: '50px 52px' }} {...bodyAnimation(animation, reducedMotion, motion)}>
-            <circle cx="50" cy="52" r="36" fill={`url(#${gradientId})`} />
-            <ellipse cx="37" cy="35" rx="11" ry="7" fill="var(--snip-gloss)" opacity="0.55" />
-            <ellipse cx="26" cy="61" rx="4.6" ry="2.9" fill="var(--snip-blush)" opacity={face.blush ? 0.8 : 0} />
-            <ellipse cx="74" cy="61" rx="4.6" ry="2.9" fill="var(--snip-blush)" opacity={face.blush ? 0.8 : 0} />
+          <fm.g style={{ transformOrigin: '50px 60px' }} {...bodyAnimation(animation, reducedMotion, motion)}>
+            {/* Feet sit behind the page and squash with it. */}
+            <ellipse cx="37" cy="84" rx="7.5" ry="5.4" fill="var(--snip-body-dark)" />
+            <ellipse cx="63" cy="84" rx="7.5" ry="5.4" fill="var(--snip-body-dark)" />
+            {/* The page itself */}
+            <path d={BODY_PATH} fill={`url(#${gradientId})`} />
+            <path d={FOLD_PATH} fill={`url(#${foldId})`} />
+            <path d="M64,11 L64,29" stroke="var(--snip-body-dark)" strokeWidth="1.6" opacity="0.35" />
+            {/* Soft sheen along the top edge — a highlight, not a smudge. */}
+            <path
+              d="M30,17 Q40,13 54,13"
+              fill="none"
+              stroke="var(--snip-gloss)"
+              strokeWidth="3"
+              strokeLinecap="round"
+              opacity="0.5"
+            />
+            <ellipse cx="27" cy="61" rx="5.4" ry="3.4" fill="var(--snip-blush)" opacity={blushOpacity} />
+            <ellipse cx="73" cy="61" rx="5.4" ry="3.4" fill="var(--snip-blush)" opacity={blushOpacity} />
             {renderEyes()}
             <path
               d={face.mouth}
@@ -442,9 +496,9 @@ export function Character({
               <fm.circle
                 key={i}
                 cx={50 + dx}
-                cy={90}
+                cy={87}
                 r={4}
-                fill="var(--snip-ball-dark)"
+                fill="var(--snip-body-dark)"
                 initial={{ opacity: 0.5, scale: 0.4 }}
                 animate={{ opacity: 0, scale: 1.6, y: -4 }}
                 transition={{ duration: 0.5, delay: i * 0.04, ease: 'easeOut' }}

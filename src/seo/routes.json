@@ -6,7 +6,13 @@
     "description": "Merge, split, compress, convert, edit, sign and OCR PDFs for free. Slice PDF runs entirely in your browser, so your files never leave your device.",
     "h1": "Free PDF tools that run privately in your browser",
     "intro": "Slice PDF is a complete PDF toolkit that works without uploading your documents anywhere. Merge, split, compress, convert, edit, sign, scan and repair PDFs right on your device. Because everything happens locally in your browser, your files stay private and the tools keep working even when you are offline.",
-    "keywords": ["pdf tools", "free pdf tools", "online pdf editor", "private pdf tools", "browser pdf tools"],
+    "keywords": [
+      "pdf tools",
+      "free pdf tools",
+      "online pdf editor",
+      "private pdf tools",
+      "browser pdf tools"
+    ],
     "howTo": {
       "name": "How to use Slice PDF tools",
       "steps": [
@@ -34,8 +40,14 @@
         "a": "Slice PDF supports merge, split, compress, convert, edit, organize, sign, crop, watermark, protect, OCR, repair, metadata editing and batch scanning."
       }
     ],
-    "related": ["/merge-pdf", "/split-pdf", "/compress-pdf", "/pdf-converter", "/guides"],
-    "priority": 1.0,
+    "related": [
+      "/merge-pdf",
+      "/split-pdf",
+      "/compress-pdf",
+      "/pdf-converter",
+      "/guides"
+    ],
+    "priority": 1,
     "changefreq": "weekly"
   },
   {
@@ -45,7 +57,13 @@
     "description": "Combine multiple PDF files into one document for free. Drag to reorder, merge in seconds and keep your files private because nothing is uploaded.",
     "h1": "Merge PDF files into one document",
     "intro": "Combine two or more PDF files into a single document in seconds. Drag the files into the order you want and Slice PDF joins them page by page. The merge happens entirely in your browser, so contracts, invoices and personal documents never touch a remote server.",
-    "keywords": ["merge pdf", "combine pdf", "join pdf files", "merge pdf online", "pdf merger free"],
+    "keywords": [
+      "merge pdf",
+      "combine pdf",
+      "join pdf files",
+      "merge pdf online",
+      "pdf merger free"
+    ],
     "howTo": {
       "name": "How to merge PDF files",
       "steps": [
@@ -69,7 +87,12 @@
         "a": "Yes. Merging runs locally in your browser, so your files are never uploaded or stored on a server."
       }
     ],
-    "related": ["/split-pdf", "/organize-pdf", "/compress-pdf", "/pdf-converter"],
+    "related": [
+      "/split-pdf",
+      "/organize-pdf",
+      "/compress-pdf",
+      "/pdf-converter"
+    ],
     "priority": 0.9,
     "changefreq": "monthly"
   },
@@ -80,7 +103,13 @@
     "description": "Split a PDF into separate files or extract specific pages for free. Choose split points visually and keep your document private in your browser.",
     "h1": "Split PDF files and extract pages",
     "intro": "Break a large PDF into smaller documents or pull out just the pages you need. Place split points visually between pages, or split every page into its own file. The whole operation runs in your browser, so your document stays on your device.",
-    "keywords": ["split pdf", "extract pdf pages", "separate pdf pages", "split pdf online", "pdf splitter free"],
+    "keywords": [
+      "split pdf",
+      "extract pdf pages",
+      "separate pdf pages",
+      "split pdf online",
+      "pdf splitter free"
+    ],
     "howTo": {
       "name": "How to split a PDF",
       "steps": [
@@ -104,7 +133,12 @@
         "a": "No. Splitting copies the original pages without recompressing them, so quality is preserved."
       }
     ],
-    "related": ["/merge-pdf", "/organize-pdf", "/compress-pdf", "/pdf-to-jpg"],
+    "related": [
+      "/merge-pdf",
+      "/organize-pdf",
+      "/compress-pdf",
+      "/pdf-to-jpg"
+    ],
     "priority": 0.9,
     "changefreq": "monthly"
   },
@@ -115,7 +149,13 @@
     "description": "Reduce PDF file size for free without uploading your document. Compress scanned and image-heavy PDFs with honest size reporting in your browser.",
     "h1": "Compress PDF files and reduce their size",
     "intro": "Shrink large PDFs so they are easier to email, upload or store. Slice PDF re-encodes images and cleans up redundant data, then tells you honestly how much space was saved. Compression runs locally, so even sensitive documents stay private.",
-    "keywords": ["compress pdf", "reduce pdf size", "pdf compressor", "shrink pdf", "make pdf smaller"],
+    "keywords": [
+      "compress pdf",
+      "reduce pdf size",
+      "pdf compressor",
+      "shrink pdf",
+      "make pdf smaller"
+    ],
     "howTo": {
       "name": "How to compress a PDF",
       "steps": [
@@ -139,7 +179,12 @@
         "a": "There is no server limit. The practical limit is your device's available memory, which is generous on desktop browsers."
       }
     ],
-    "related": ["/merge-pdf", "/split-pdf", "/repair-pdf", "/pdf-converter"],
+    "related": [
+      "/merge-pdf",
+      "/split-pdf",
+      "/repair-pdf",
+      "/pdf-converter"
+    ],
     "priority": 0.9,
     "changefreq": "monthly"
   },
@@ -150,7 +195,13 @@
     "description": "Convert PDF to Word, Excel, PowerPoint, JPG, HTML or text, and convert Word, Excel, PowerPoint and images back to PDF. Free and private.",
     "h1": "Convert PDF files to and from other formats",
     "intro": "Turn PDFs into editable Word documents, Excel spreadsheets, PowerPoint slides, images, HTML or plain text. You can also convert Word, Excel, PowerPoint and image files into PDF. All conversions run in your browser, so your files stay private.",
-    "keywords": ["pdf converter", "convert pdf", "pdf to word", "pdf to excel", "pdf to jpg"],
+    "keywords": [
+      "pdf converter",
+      "convert pdf",
+      "pdf to word",
+      "pdf to excel",
+      "pdf to jpg"
+    ],
     "howTo": {
       "name": "How to convert a PDF",
       "steps": [
@@ -174,7 +225,12 @@
         "a": "No. Conversion happens in your browser using bundled JavaScript libraries."
       }
     ],
-    "related": ["/pdf-to-word", "/pdf-to-excel", "/pdf-to-jpg", "/word-to-pdf"],
+    "related": [
+      "/pdf-to-word",
+      "/pdf-to-excel",
+      "/pdf-to-jpg",
+      "/word-to-pdf"
+    ],
     "priority": 0.9,
     "changefreq": "monthly"
   },
@@ -185,7 +241,13 @@
     "description": "Add text, highlights, shapes and freehand annotations to any PDF for free. Edit visually in your browser and keep the file private on your device.",
     "h1": "Edit PDF files with text and annotations",
     "intro": "Add native text blocks, highlights, rectangles, circles, lines and freehand drawings directly on your PDF pages. Editing is visual and instant, and because it runs locally your document is never uploaded.",
-    "keywords": ["edit pdf", "pdf editor", "annotate pdf", "add text to pdf", "pdf annotation free"],
+    "keywords": [
+      "edit pdf",
+      "pdf editor",
+      "annotate pdf",
+      "add text to pdf",
+      "pdf annotation free"
+    ],
     "howTo": {
       "name": "How to edit a PDF",
       "steps": [
@@ -209,7 +271,12 @@
         "a": "Annotations are drawn onto the pages so the result opens consistently everywhere."
       }
     ],
-    "related": ["/sign-pdf", "/organize-pdf", "/watermark-pdf", "/crop-pdf"],
+    "related": [
+      "/sign-pdf",
+      "/organize-pdf",
+      "/watermark-pdf",
+      "/crop-pdf"
+    ],
     "priority": 0.8,
     "changefreq": "monthly"
   },
@@ -220,7 +287,13 @@
     "description": "Reorder, rotate, duplicate and delete PDF pages visually for free. Drag page thumbnails into place and keep your document private in the browser.",
     "h1": "Organize, reorder and rotate PDF pages",
     "intro": "Fix the page order in a PDF without rebuilding it. Drag thumbnails to rearrange pages, rotate sideways scans, duplicate pages and delete mistakes. Everything happens in your browser, so the document stays private.",
-    "keywords": ["organize pdf", "reorder pdf pages", "rotate pdf", "delete pdf pages", "rearrange pdf"],
+    "keywords": [
+      "organize pdf",
+      "reorder pdf pages",
+      "rotate pdf",
+      "delete pdf pages",
+      "rearrange pdf"
+    ],
     "howTo": {
       "name": "How to organize PDF pages",
       "steps": [
@@ -244,7 +317,12 @@
         "a": "No. A new PDF is produced; your original file is untouched."
       }
     ],
-    "related": ["/split-pdf", "/merge-pdf", "/crop-pdf", "/edit-pdf"],
+    "related": [
+      "/split-pdf",
+      "/merge-pdf",
+      "/crop-pdf",
+      "/edit-pdf"
+    ],
     "priority": 0.8,
     "changefreq": "monthly"
   },
@@ -255,7 +333,13 @@
     "description": "Draw a signature, place it on any PDF and flatten form fields for free. Sign documents privately in your browser without uploading them.",
     "h1": "Sign PDF documents and fill forms",
     "intro": "Draw your signature once, place it anywhere on the page and flatten form fields so the document is final. Signing runs locally, so contracts and agreements never leave your device.",
-    "keywords": ["sign pdf", "esign pdf", "pdf signature", "fill pdf form", "flatten pdf form"],
+    "keywords": [
+      "sign pdf",
+      "esign pdf",
+      "pdf signature",
+      "fill pdf form",
+      "flatten pdf form"
+    ],
     "howTo": {
       "name": "How to sign a PDF",
       "steps": [
@@ -279,7 +363,12 @@
         "a": "Flattening converts interactive form fields into fixed page content so the entries cannot be changed."
       }
     ],
-    "related": ["/edit-pdf", "/protect-pdf", "/watermark-pdf", "/merge-pdf"],
+    "related": [
+      "/edit-pdf",
+      "/protect-pdf",
+      "/watermark-pdf",
+      "/merge-pdf"
+    ],
     "priority": 0.8,
     "changefreq": "monthly"
   },
@@ -290,7 +379,13 @@
     "description": "Crop PDF pages to trim margins or resize the visible area for free. Crop one page or all pages and keep the document private in your browser.",
     "h1": "Crop PDF pages and trim margins",
     "intro": "Remove unwanted margins or focus on part of a page by cropping the visible area. Apply the same crop to every page or set each page individually. Cropping is done locally, so your file stays on your device.",
-    "keywords": ["crop pdf", "trim pdf margins", "resize pdf pages", "cut pdf", "pdf cropper"],
+    "keywords": [
+      "crop pdf",
+      "trim pdf margins",
+      "resize pdf pages",
+      "cut pdf",
+      "pdf cropper"
+    ],
     "howTo": {
       "name": "How to crop a PDF",
       "steps": [
@@ -314,7 +409,12 @@
         "a": "Yes. Trimming to a consistent area makes it easier to fit pages to a target paper size when printing."
       }
     ],
-    "related": ["/organize-pdf", "/edit-pdf", "/split-pdf", "/compress-pdf"],
+    "related": [
+      "/organize-pdf",
+      "/edit-pdf",
+      "/split-pdf",
+      "/compress-pdf"
+    ],
     "priority": 0.7,
     "changefreq": "monthly"
   },
@@ -325,7 +425,13 @@
     "description": "Add diagonal watermarks, page numbers and labels to your PDF for free. Batch stamp every page and keep the document private in your browser.",
     "h1": "Add watermarks, page numbers and stamps to PDF",
     "intro": "Protect and label your documents with diagonal text watermarks, page numbers and custom stamps. Apply them to a single page or across the whole document in one pass, all locally in your browser.",
-    "keywords": ["add watermark to pdf", "pdf watermark", "add page numbers to pdf", "stamp pdf", "pdf labels"],
+    "keywords": [
+      "add watermark to pdf",
+      "pdf watermark",
+      "add page numbers to pdf",
+      "stamp pdf",
+      "pdf labels"
+    ],
     "howTo": {
       "name": "How to add a watermark to a PDF",
       "steps": [
@@ -349,7 +455,12 @@
         "a": "Yes. Choose which pages receive the stamp."
       }
     ],
-    "related": ["/edit-pdf", "/protect-pdf", "/organize-pdf", "/merge-pdf"],
+    "related": [
+      "/edit-pdf",
+      "/protect-pdf",
+      "/organize-pdf",
+      "/merge-pdf"
+    ],
     "priority": 0.7,
     "changefreq": "monthly"
   },
@@ -360,7 +471,13 @@
     "description": "Encrypt a PDF with a password or unlock a protected PDF for free. Security runs entirely in your browser so passwords and files stay private.",
     "h1": "Protect and unlock PDF files",
     "intro": "Add password encryption to keep a PDF private, or unlock a protected PDF you are allowed to access. Because the work happens on your device, your password and document are never sent anywhere.",
-    "keywords": ["protect pdf", "password protect pdf", "encrypt pdf", "unlock pdf", "remove pdf password"],
+    "keywords": [
+      "protect pdf",
+      "password protect pdf",
+      "encrypt pdf",
+      "unlock pdf",
+      "remove pdf password"
+    ],
     "howTo": {
       "name": "How to password protect a PDF",
       "steps": [
@@ -384,7 +501,12 @@
         "a": "Slice PDF applies standard PDF encryption so the file opens in any compatible PDF reader with the correct password."
       }
     ],
-    "related": ["/sign-pdf", "/repair-pdf", "/watermark-pdf", "/merge-pdf"],
+    "related": [
+      "/sign-pdf",
+      "/repair-pdf",
+      "/watermark-pdf",
+      "/merge-pdf"
+    ],
     "priority": 0.8,
     "changefreq": "monthly"
   },
@@ -395,7 +517,13 @@
     "description": "Scan documents with your camera and run OCR to make scanned PDFs searchable and copyable. Recognition runs offline in your browser.",
     "h1": "Scan documents and OCR PDFs",
     "intro": "Capture paper documents with your camera, clean them up and run optical character recognition to turn scans into searchable, copyable text. OCR runs locally, so confidential paperwork never leaves your device.",
-    "keywords": ["ocr pdf", "scan to pdf", "make pdf searchable", "pdf ocr free", "scanned pdf text"],
+    "keywords": [
+      "ocr pdf",
+      "scan to pdf",
+      "make pdf searchable",
+      "pdf ocr free",
+      "scanned pdf text"
+    ],
     "howTo": {
       "name": "How to OCR a scanned PDF",
       "steps": [
@@ -419,7 +547,12 @@
         "a": "No. Scanning and OCR both run on your device."
       }
     ],
-    "related": ["/batch-scan-pdf", "/pdf-to-text", "/compress-pdf", "/edit-pdf"],
+    "related": [
+      "/batch-scan-pdf",
+      "/pdf-to-text",
+      "/compress-pdf",
+      "/edit-pdf"
+    ],
     "priority": 0.8,
     "changefreq": "monthly"
   },
@@ -430,7 +563,13 @@
     "description": "Repair damaged or corrupted PDF files for free. Rebuild the document structure and clean metadata, all locally in your browser.",
     "h1": "Repair corrupted PDF files",
     "intro": "When a PDF will not open, looks broken or carries unwanted metadata, Slice PDF can rebuild its structure and clean it up. Repair runs locally, so even damaged sensitive files stay private.",
-    "keywords": ["repair pdf", "fix corrupted pdf", "recover pdf", "pdf repair free", "damaged pdf"],
+    "keywords": [
+      "repair pdf",
+      "fix corrupted pdf",
+      "recover pdf",
+      "pdf repair free",
+      "damaged pdf"
+    ],
     "howTo": {
       "name": "How to repair a PDF",
       "steps": [
@@ -454,7 +593,12 @@
         "a": "No. Repair is performed in your browser."
       }
     ],
-    "related": ["/pdf-metadata", "/compress-pdf", "/protect-pdf", "/merge-pdf"],
+    "related": [
+      "/pdf-metadata",
+      "/compress-pdf",
+      "/protect-pdf",
+      "/merge-pdf"
+    ],
     "priority": 0.7,
     "changefreq": "monthly"
   },
@@ -465,7 +609,13 @@
     "description": "View and edit PDF metadata such as title, author, subject and keywords for free. Clean document properties privately in your browser.",
     "h1": "View and edit PDF metadata",
     "intro": "Inspect and change the properties stored inside a PDF, including title, author, subject, keywords, creator and producer. Editing metadata locally is useful for privacy, archiving and consistent document branding.",
-    "keywords": ["pdf metadata", "edit pdf properties", "pdf metadata editor", "remove pdf metadata", "pdf author"],
+    "keywords": [
+      "pdf metadata",
+      "edit pdf properties",
+      "pdf metadata editor",
+      "remove pdf metadata",
+      "pdf author"
+    ],
     "howTo": {
       "name": "How to edit PDF metadata",
       "steps": [
@@ -489,7 +639,12 @@
         "a": "Metadata like the title helps search engines and systems identify a document, and clean properties look more professional when files are shared."
       }
     ],
-    "related": ["/repair-pdf", "/edit-pdf", "/compress-pdf", "/merge-pdf"],
+    "related": [
+      "/repair-pdf",
+      "/edit-pdf",
+      "/compress-pdf",
+      "/merge-pdf"
+    ],
     "priority": 0.6,
     "changefreq": "monthly"
   },
@@ -500,7 +655,13 @@
     "description": "Scan multiple documents, auto-compress each one and export everything as a ZIP. Batch scanning runs privately on your device.",
     "h1": "Batch scan documents to PDF and ZIP",
     "intro": "Capture several paper documents in one session, compress each scan to a target size and package the results into a single ZIP archive. Ideal for digitising receipts, forms and records without a desktop scanner.",
-    "keywords": ["batch scan to pdf", "scan multiple documents", "document scanner app", "scan to zip", "digitize documents"],
+    "keywords": [
+      "batch scan to pdf",
+      "scan multiple documents",
+      "document scanner app",
+      "scan to zip",
+      "digitize documents"
+    ],
     "howTo": {
       "name": "How to batch scan documents",
       "steps": [
@@ -524,7 +685,12 @@
         "a": "No. Scanning, compression and packaging all happen on your device."
       }
     ],
-    "related": ["/ocr-pdf", "/compress-pdf", "/merge-pdf", "/pdf-to-jpg"],
+    "related": [
+      "/ocr-pdf",
+      "/compress-pdf",
+      "/merge-pdf",
+      "/pdf-to-jpg"
+    ],
     "priority": 0.6,
     "changefreq": "monthly"
   },
@@ -536,7 +702,13 @@
     "description": "Convert PDF to editable Word DOCX files for free. Keep formatting and tables, and convert privately in your browser without uploading.",
     "h1": "Convert PDF to Word (DOCX)",
     "intro": "Turn a PDF into an editable Word document so you can revise the text, fix tables and reuse the content. The conversion runs in your browser, which means contracts and reports never leave your device.",
-    "keywords": ["pdf to word", "pdf to docx", "convert pdf to word", "pdf to word converter free", "editable pdf"],
+    "keywords": [
+      "pdf to word",
+      "pdf to docx",
+      "convert pdf to word",
+      "pdf to word converter free",
+      "editable pdf"
+    ],
     "howTo": {
       "name": "How to convert PDF to Word",
       "steps": [
@@ -560,7 +732,12 @@
         "a": "Scanned pages contain images rather than text. Run OCR first, then convert, to get editable text."
       }
     ],
-    "related": ["/pdf-converter", "/word-to-pdf", "/ocr-pdf", "/pdf-to-text"],
+    "related": [
+      "/pdf-converter",
+      "/word-to-pdf",
+      "/ocr-pdf",
+      "/pdf-to-text"
+    ],
     "priority": 0.9,
     "changefreq": "monthly"
   },
@@ -572,7 +749,13 @@
     "description": "Convert PDF tables into editable Excel XLSX spreadsheets for free. Extract data privately in your browser, no upload required.",
     "h1": "Convert PDF to Excel (XLSX)",
     "intro": "Pull tables out of a PDF and into a spreadsheet you can sort, calculate and chart. Conversion happens locally, so financial statements and data exports stay private.",
-    "keywords": ["pdf to excel", "pdf to xlsx", "extract table from pdf", "pdf to spreadsheet", "convert pdf to excel free"],
+    "keywords": [
+      "pdf to excel",
+      "pdf to xlsx",
+      "extract table from pdf",
+      "pdf to spreadsheet",
+      "convert pdf to excel free"
+    ],
     "howTo": {
       "name": "How to convert PDF to Excel",
       "steps": [
@@ -596,7 +779,12 @@
         "a": "No. The conversion is performed on your device."
       }
     ],
-    "related": ["/pdf-converter", "/excel-to-pdf", "/pdf-to-word", "/pdf-to-text"],
+    "related": [
+      "/pdf-converter",
+      "/excel-to-pdf",
+      "/pdf-to-word",
+      "/pdf-to-text"
+    ],
     "priority": 0.9,
     "changefreq": "monthly"
   },
@@ -608,7 +796,13 @@
     "description": "Convert PDF pages into high-quality JPG images for free. Export every page as a picture privately in your browser, no upload needed.",
     "h1": "Convert PDF to JPG images",
     "intro": "Export each page of a PDF as a JPG image, ready to share, embed in slides or post online. Rendering happens in your browser, so your document stays on your device.",
-    "keywords": ["pdf to jpg", "pdf to image", "pdf to png", "convert pdf to jpg free", "pdf page to image"],
+    "keywords": [
+      "pdf to jpg",
+      "pdf to image",
+      "pdf to png",
+      "convert pdf to jpg free",
+      "pdf page to image"
+    ],
     "howTo": {
       "name": "How to convert PDF to JPG",
       "steps": [
@@ -632,7 +826,12 @@
         "a": "JPG is the default image output. For transparent graphics, PNG is preferable, but JPG is ideal for photographs and scans."
       }
     ],
-    "related": ["/pdf-converter", "/jpg-to-pdf", "/split-pdf", "/ocr-pdf"],
+    "related": [
+      "/pdf-converter",
+      "/jpg-to-pdf",
+      "/split-pdf",
+      "/ocr-pdf"
+    ],
     "priority": 0.9,
     "changefreq": "monthly"
   },
@@ -644,7 +843,13 @@
     "description": "Convert PDF pages into editable PowerPoint PPTX slides for free. Turn documents into presentations privately in your browser.",
     "h1": "Convert PDF to PowerPoint (PPTX)",
     "intro": "Repurpose a PDF as an editable slide deck. Each page becomes a slide you can rearrange, restyle and present. The conversion runs locally, so your content stays private.",
-    "keywords": ["pdf to powerpoint", "pdf to pptx", "pdf to slides", "convert pdf to presentation", "pdf to ppt free"],
+    "keywords": [
+      "pdf to powerpoint",
+      "pdf to pptx",
+      "pdf to slides",
+      "convert pdf to presentation",
+      "pdf to ppt free"
+    ],
     "howTo": {
       "name": "How to convert PDF to PowerPoint",
       "steps": [
@@ -668,7 +873,12 @@
         "a": "The only limit is your device's memory."
       }
     ],
-    "related": ["/pdf-converter", "/ppt-to-pdf", "/pdf-to-word", "/pdf-to-jpg"],
+    "related": [
+      "/pdf-converter",
+      "/ppt-to-pdf",
+      "/pdf-to-word",
+      "/pdf-to-jpg"
+    ],
     "priority": 0.7,
     "changefreq": "monthly"
   },
@@ -680,7 +890,13 @@
     "description": "Extract plain text from any PDF for free. Copy the text out of a document privately in your browser without uploading the file.",
     "h1": "Convert PDF to plain text",
     "intro": "Pull the raw text out of a PDF for use in notes, code, scripts or search. Extraction runs locally, so the document and its contents stay on your device.",
-    "keywords": ["pdf to text", "extract text from pdf", "pdf text converter", "copy text from pdf", "pdf to txt"],
+    "keywords": [
+      "pdf to text",
+      "extract text from pdf",
+      "pdf text converter",
+      "copy text from pdf",
+      "pdf to txt"
+    ],
     "howTo": {
       "name": "How to extract text from a PDF",
       "steps": [
@@ -704,7 +920,12 @@
         "a": "Yes. Add several files and export the combined text."
       }
     ],
-    "related": ["/pdf-converter", "/ocr-pdf", "/pdf-to-word", "/pdf-to-html"],
+    "related": [
+      "/pdf-converter",
+      "/ocr-pdf",
+      "/pdf-to-word",
+      "/pdf-to-html"
+    ],
     "priority": 0.7,
     "changefreq": "monthly"
   },
@@ -716,7 +937,13 @@
     "description": "Convert PDF documents into HTML web pages for free. Turn a PDF into browser-ready markup privately without uploading your file.",
     "h1": "Convert PDF to HTML",
     "intro": "Turn a PDF into HTML so its content can be published on the web, embedded in a page or read in a browser. Conversion runs locally, keeping the source document private.",
-    "keywords": ["pdf to html", "convert pdf to html", "pdf to web page", "pdf html converter", "pdf to webpage free"],
+    "keywords": [
+      "pdf to html",
+      "convert pdf to html",
+      "pdf to web page",
+      "pdf html converter",
+      "pdf to webpage free"
+    ],
     "howTo": {
       "name": "How to convert PDF to HTML",
       "steps": [
@@ -740,7 +967,12 @@
         "a": "Yes. It happens entirely in your browser."
       }
     ],
-    "related": ["/pdf-converter", "/pdf-to-text", "/pdf-to-word", "/edit-pdf"],
+    "related": [
+      "/pdf-converter",
+      "/pdf-to-text",
+      "/pdf-to-word",
+      "/edit-pdf"
+    ],
     "priority": 0.6,
     "changefreq": "monthly"
   },
@@ -752,7 +984,13 @@
     "description": "Convert Word DOCX files to PDF for free. Produce a clean, shareable PDF privately in your browser without uploading your document.",
     "h1": "Convert Word to PDF",
     "intro": "Turn a Word document into a PDF that looks the same on every device. Ideal for sharing resumes, contracts and reports that should not be edited. Conversion runs locally, so your document stays private.",
-    "keywords": ["word to pdf", "docx to pdf", "convert word to pdf free", "doc to pdf", "word to pdf converter"],
+    "keywords": [
+      "word to pdf",
+      "docx to pdf",
+      "convert word to pdf free",
+      "doc to pdf",
+      "word to pdf converter"
+    ],
     "howTo": {
       "name": "How to convert Word to PDF",
       "steps": [
@@ -776,7 +1014,12 @@
         "a": "No. The conversion runs on your device."
       }
     ],
-    "related": ["/pdf-converter", "/pdf-to-word", "/excel-to-pdf", "/jpg-to-pdf"],
+    "related": [
+      "/pdf-converter",
+      "/pdf-to-word",
+      "/excel-to-pdf",
+      "/jpg-to-pdf"
+    ],
     "priority": 0.8,
     "changefreq": "monthly"
   },
@@ -788,7 +1031,13 @@
     "description": "Convert Excel XLSX spreadsheets to PDF for free. Share clean, read-only tables privately in your browser without uploading your data.",
     "h1": "Convert Excel to PDF",
     "intro": "Turn a spreadsheet into a PDF that preserves the layout and is easy to share or print. Conversion runs locally, so financial data never leaves your device.",
-    "keywords": ["excel to pdf", "xlsx to pdf", "convert excel to pdf free", "spreadsheet to pdf", "xls to pdf"],
+    "keywords": [
+      "excel to pdf",
+      "xlsx to pdf",
+      "convert excel to pdf free",
+      "spreadsheet to pdf",
+      "xls to pdf"
+    ],
     "howTo": {
       "name": "How to convert Excel to PDF",
       "steps": [
@@ -812,7 +1061,12 @@
         "a": "No. Conversion happens in your browser."
       }
     ],
-    "related": ["/pdf-converter", "/pdf-to-excel", "/word-to-pdf", "/jpg-to-pdf"],
+    "related": [
+      "/pdf-converter",
+      "/pdf-to-excel",
+      "/word-to-pdf",
+      "/jpg-to-pdf"
+    ],
     "priority": 0.7,
     "changefreq": "monthly"
   },
@@ -824,7 +1078,13 @@
     "description": "Combine JPG and PNG images into a single PDF for free. Turn photos and scans into a document privately in your browser.",
     "h1": "Convert JPG and PNG images to PDF",
     "intro": "Turn photos, screenshots and scans into a single PDF document. Arrange the images in order and export a clean file that is easy to share or print. Everything runs locally on your device.",
-    "keywords": ["jpg to pdf", "png to pdf", "image to pdf", "convert images to pdf free", "photos to pdf"],
+    "keywords": [
+      "jpg to pdf",
+      "png to pdf",
+      "image to pdf",
+      "convert images to pdf free",
+      "photos to pdf"
+    ],
     "howTo": {
       "name": "How to convert images to PDF",
       "steps": [
@@ -848,7 +1108,12 @@
         "a": "Images are embedded at their original resolution."
       }
     ],
-    "related": ["/pdf-converter", "/pdf-to-jpg", "/word-to-pdf", "/ocr-pdf"],
+    "related": [
+      "/pdf-converter",
+      "/pdf-to-jpg",
+      "/word-to-pdf",
+      "/ocr-pdf"
+    ],
     "priority": 0.8,
     "changefreq": "monthly"
   },
@@ -860,7 +1125,13 @@
     "description": "Convert PowerPoint PPTX presentations to PDF for free. Share a fixed-layout deck privately in your browser, no upload required.",
     "h1": "Convert PowerPoint to PDF",
     "intro": "Turn a slide deck into a PDF that looks identical on every device and cannot be accidentally edited. Conversion runs locally, so your presentation stays private.",
-    "keywords": ["powerpoint to pdf", "pptx to pdf", "ppt to pdf converter free", "slides to pdf", "presentation to pdf"],
+    "keywords": [
+      "powerpoint to pdf",
+      "pptx to pdf",
+      "ppt to pdf converter free",
+      "slides to pdf",
+      "presentation to pdf"
+    ],
     "howTo": {
       "name": "How to convert PowerPoint to PDF",
       "steps": [
@@ -884,7 +1155,12 @@
         "a": "Yes. It happens entirely in your browser."
       }
     ],
-    "related": ["/pdf-converter", "/pdf-to-powerpoint", "/word-to-pdf", "/jpg-to-pdf"],
+    "related": [
+      "/pdf-converter",
+      "/pdf-to-powerpoint",
+      "/word-to-pdf",
+      "/jpg-to-pdf"
+    ],
     "priority": 0.7,
     "changefreq": "monthly"
   },
@@ -895,7 +1171,11 @@
     "description": "Learn how every Slice PDF tool works, from splitting and merging to OCR and conversion. Private, browser-based PDF help.",
     "h1": "Slice PDF help and features",
     "intro": "A quick guide to everything Slice PDF can do. Each tool runs in your browser, so you can follow along without installing anything or creating an account.",
-    "keywords": ["slice pdf help", "pdf tools guide", "how to use pdf tools"],
+    "keywords": [
+      "slice pdf help",
+      "pdf tools guide",
+      "how to use pdf tools"
+    ],
     "howTo": {
       "name": "Getting started with Slice PDF",
       "steps": [
@@ -919,7 +1199,12 @@
         "a": "Use the About page to email a bug report."
       }
     ],
-    "related": ["/", "/about", "/support", "/privacy"],
+    "related": [
+      "/",
+      "/about",
+      "/support",
+      "/privacy"
+    ],
     "priority": 0.5,
     "changefreq": "monthly"
   },
@@ -930,7 +1215,12 @@
     "description": "Why Slice PDF exists: fast, private, account-free PDF tools that run on your device. Meet the project and its founder.",
     "h1": "About Slice PDF",
     "intro": "Slice PDF was built as an answer to PDF tools that upload your files, hide basic features behind subscriptions or require an account. It is a complete PDF suite that runs on your own device.",
-    "keywords": ["about slice pdf", "private pdf tools", "local pdf editor", "slice pdf founder"],
+    "keywords": [
+      "about slice pdf",
+      "private pdf tools",
+      "local pdf editor",
+      "slice pdf founder"
+    ],
     "howTo": {
       "name": "What makes Slice PDF different",
       "steps": [
@@ -954,8 +1244,549 @@
         "a": "Yes. Slice PDF is also available as an Android app built with Capacitor."
       }
     ],
-    "related": ["/", "/help", "/support", "/privacy"],
+    "related": [
+      "/",
+      "/help",
+      "/support",
+      "/privacy"
+    ],
     "priority": 0.5,
     "changefreq": "yearly"
+  },
+  {
+    "path": "/flows",
+    "type": "guides-index",
+    "tool": "flows",
+    "title": "PDF Flows — Build Your Own Batch Workflow | Slice PDF",
+    "description": "Chain PDF tools into a workflow you design yourself and run it over a whole batch at once. Set each step for every file, or open it and decide per file. Runs entirely in your browser.",
+    "h1": "PDF flows: build the batch workflow you need",
+    "intro": "A flow is a workflow you design, not one you pick from a list. Drag operations into the order you want, set each step for the whole batch or for individual files, then run the whole thing over every PDF you added at once. A file that fails is reported on its own row and the rest finish. Nothing is uploaded, and the rules are saved in your browser for next time.",
+    "keywords": [
+      "pdf workflow",
+      "bulk pdf workflow",
+      "batch pdf automation",
+      "pdf pipeline",
+      "private pdf workflow",
+      "custom pdf pipeline"
+    ],
+    "howTo": {
+      "name": "How to build and run a batch PDF flow",
+      "steps": [
+        "Create a new flow and give it a name you will recognise.",
+        "Add your PDFs. The builder shows which operations can act on them.",
+        "Drag operations from the palette into the flow, in the order you want.",
+        "Set each step for the batch. Where a step can differ per file, open it and choose for the files that need it — a different split, a different compression level, a different name.",
+        "Run the flow on the whole batch. Every file goes through every step, and you can retry only the ones that failed."
+      ]
+    },
+    "sections": [
+      {
+        "heading": "Set a step once, or set it per file",
+        "paragraphs": [
+          "Every step has a batch setting that applies to all your files, and every step that can differ per file has a place to say so. Open a step and you get one row per file, with a count of how many you have changed.",
+          "That is what makes a mixed batch possible. Compress the large scanned report gently and the text-only pages hard. Split one contract into sections and leave another whole. Watermark a draft as DRAFT and a final copy as CONFIDENTIAL — without running the batch twice.",
+          "A file you did not touch keeps the batch setting, and the reset button puts one file back on it."
+        ]
+      },
+      {
+        "heading": "Splitting each PDF where you actually want it",
+        "paragraphs": [
+          "Split is the clearest case. Open the step and each file gets its own page grid, rendered from the real document rather than a list of numbers. Tap the pages that go into each file and they are grouped for you.",
+          "You can split one file into sections and another into single pages in the same run, because the ranges are set per file rather than per batch.",
+          "There is also a cut-at mode, where naming the pages divides the whole document so that every page lands in exactly one file — and an only-these-pages mode, where pages you do not name are left behind rather than swept into the last one."
+        ]
+      },
+      {
+        "heading": "One row per file, not one row per step",
+        "paragraphs": [
+          "When a flow runs, progress and failure are tracked per file. A batch of forty PDFs where one is corrupt gives you thirty-nine finished files and one clear error, rather than a failed run that throws the rest away.",
+          "The retry button re-runs only what failed, which is the point when the usual cause is one file that was open in another program.",
+          "Renaming runs over the whole batch at once so duplicates can be numbered rather than silently overwriting each other."
+        ]
+      },
+      {
+        "heading": "The steps that cannot happen are simply not offered",
+        "paragraphs": [
+          "Each operation knows exactly what it can read and what it leaves behind, so the builder knows what may come next. Once a step produces a Word document or an image, no PDF operation can follow it, so none are offered.",
+          "A password has to be the last step, because nothing can read an encrypted file. Rather than letting you build that mistake, steps needing an unlocked PDF are disabled and explain why. Compressing the same file twice is refused for the same reason: the loss compounds.",
+          "Drop a step somewhere it cannot go and it lands in the nearest position that works, with a note saying where it went and why."
+        ]
+      },
+      {
+        "heading": "Built by dragging",
+        "paragraphs": [
+          "Operations come off a palette and go onto the flow. Reorder by dragging a step past another. Blocked operations stay visible with the reason attached, so the rules are something you can read rather than something that fails later.",
+          "There are no ready-made flows to adopt, because the sequence belongs to whoever knows the job."
+        ]
+      },
+      {
+        "heading": "Everything stays on your device",
+        "paragraphs": [
+          "Files, intermediate results and saved flows are all in this browser. There is no account, nothing is uploaded, and the tools keep working offline.",
+          "Saved flows store the rules, not the answers. A per-file decision belongs to the files you made it about, so a flow you reopen asks again rather than pretending to remember."
+        ]
+      }
+    ],
+    "faq": [
+      {
+        "q": "Does a flow upload my files?",
+        "a": "No. Every step, every file and every intermediate result is processed in your browser."
+      },
+      {
+        "q": "Can I set a step differently for each file?",
+        "a": "Yes. Every step has a batch setting that applies to all files, and steps that can differ per file let you open the step and set them individually. Files you leave alone keep the batch setting."
+      },
+      {
+        "q": "What happens if one file fails?",
+        "a": "Only that file is marked as failed, with the reason on its row. The others carry on and finish, and a retry button re-runs just the ones that failed."
+      },
+      {
+        "q": "Do I have to open another tool for each step?",
+        "a": "No. Splitting, compressing, merging, renaming, watermarking, signing, flattening, converting and packaging all run inside the flow. Only freehand drawing and paper capture still need their own tool, and the flow says so rather than pretending."
+      },
+      {
+        "q": "Will it let me put a password in the middle?",
+        "a": "No. Steps needing an unlocked PDF are disabled once a password is added, with the reason shown. A password has to be the final step."
+      },
+      {
+        "q": "Will my saved flows remember my per-file choices?",
+        "a": "No, and deliberately so. A per-file decision is about files you had open at the time. The rules are saved; the decisions are asked again, so a flow is never reused against the wrong documents."
+      },
+      {
+        "q": "Are my saved flows private?",
+        "a": "Yes. They are stored in this browser only. There is no account, and clearing your browser data clears your flows."
+      }
+    ],
+    "related": [
+      "/compress-pdf",
+      "/watermark-pdf",
+      "/protect-pdf",
+      "/repair-pdf",
+      "/pdf-metadata"
+    ],
+    "priority": 0.8,
+    "changefreq": "monthly"
+  },
+  {
+    "path": "/check-pdf-safety",
+    "type": "tool",
+    "tool": "safety",
+    "title": "PDF Safety Checker — See What a File Really Does | Slice PDF",
+    "description": "Check a PDF before you open it. Find embedded JavaScript, launch actions, external tracking links, attached files and hidden metadata, all analysed on your device.",
+    "h1": "Check whether a PDF is safe to open",
+    "intro": "Some PDFs are not simply documents. They can carry embedded JavaScript, ask your viewer to launch another program, or phone home the moment you open them. A PDF safety check reads the file's internal structure and tells you what it will actually do, before you open it in a full viewer.",
+    "keywords": [
+      "is this pdf safe",
+      "pdf safety check",
+      "pdf malware scanner",
+      "check pdf for javascript",
+      "safe pdf viewer",
+      "pdf security analysis"
+    ],
+    "howTo": {
+      "name": "How to check a PDF is safe",
+      "steps": [
+        "Add the PDF you were sent, or received from a download.",
+        "Slice PDF reads its structure and reports anything active.",
+        "Read the findings and decide whether to open it.",
+        "If it looks risky, ask the sender for a clean copy."
+      ]
+    },
+    "sections": [
+      {
+        "heading": "What a safety check looks for",
+        "paragraphs": [
+          "The scanner reads the document's internal object graph rather than the visible page, because the dangerous parts are not things you can see. It looks for JavaScript in the catalog and in link actions, for launch actions that can start another program, and for external addresses the file will contact when it is opened.",
+          "It also reports attached files, fonts that are not embedded in the document, and the author, creator and producer recorded in the file."
+        ]
+      },
+      {
+        "heading": "Why a scan is not a guarantee",
+        "paragraphs": [
+          "No scanner can promise a file is harmless, and anyone selling you that promise is overselling. What a check does is remove the guesswork: you find out whether a file that arrived from a stranger contains an active payload, which is the case that actually matters.",
+          "If a file is reported as dangerous, the safe response is to ask the sender for a clean copy, or open it in a viewer with scripting switched off. Opening it in a normal viewer is a real risk."
+        ]
+      },
+      {
+        "heading": "Why this check is private",
+        "paragraphs": [
+          "Malware scanners usually work by uploading the file to a server and scanning it there, which means handing a suspicious file to another company. Slice PDF does the whole analysis inside your browser.",
+          "The file you are checking is never uploaded, which is exactly the kind of document you would not want to send to a third party: an attachment from a stranger, a medical record, a tax return."
+        ]
+      }
+    ],
+    "faq": [
+      {
+        "q": "Is my PDF uploaded to check it?",
+        "a": "No. The file is read in your browser and never leaves your device. That is the main advantage over scanners that upload the file to a server."
+      },
+      {
+        "q": "Does a clean report mean the file is completely safe?",
+        "a": "It means nothing actively dangerous was found. No scanner can guarantee a file is harmless, so treat a clean result as reassurance rather than proof."
+      },
+      {
+        "q": "What should I do if a PDF is reported as dangerous?",
+        "a": "Do not open it in a normal viewer. Ask the sender for a clean copy, or open it in a viewer with scripting disabled."
+      },
+      {
+        "q": "Can I remove the problem the report finds?",
+        "a": "You can save a copy with the document properties cleared, which removes the author and software details. Scripts and external references are not removed by that, so a dangerous file should be replaced rather than cleaned."
+      }
+    ],
+    "related": [
+      "/repair-pdf",
+      "/pdf-metadata",
+      "/protect-pdf",
+      "/guides/are-online-pdf-tools-safe"
+    ],
+    "priority": 0.9,
+    "changefreq": "monthly"
+  },
+  {
+    "path": "/vault",
+    "type": "tool",
+    "tool": "vault",
+    "title": "Your PDF Vault — Private Searchable History | Slice PDF",
+    "description": "Every PDF you open is indexed on your own device so you can search inside it later. Find a document by an amount, a name or a date without uploading anything.",
+    "h1": "Your private Vault of PDFs",
+    "intro": "The Vault remembers the documents you open so you can find them again. Every file is indexed on your device, and you can search the text inside them — a total, a name, a date. Nothing is uploaded, and nothing is indexed anywhere you do not control.",
+    "keywords": [
+      "pdf search",
+      "find my pdf",
+      "pdf library",
+      "search inside pdf",
+      "pdf history",
+      "private pdf archive"
+    ],
+    "howTo": {
+      "name": "How to use the Vault",
+      "steps": [
+        "Open any PDF with a Slice PDF tool — it is indexed automatically.",
+        "Go to the Vault and search for something inside the file.",
+        "Open an entry to bring it back into the tools.",
+        "Remove anything you would rather it did not keep."
+      ]
+    },
+    "sections": [
+      {
+        "heading": "Why search inside your documents",
+        "paragraphs": [
+          "The hardest part of working with PDFs is finding the one you need. Remembering which folder a document was saved into, or what it was called, rarely works. Searching for a figure, a person's name or a month is how people actually look for things.",
+          "The Vault extracts the text of each document as you open it and keeps it on your device, so that search works on the contents rather than only the file name."
+        ]
+      },
+      {
+        "heading": "What stays on your device",
+        "paragraphs": [
+          "The index is stored in your browser's own storage. It is not uploaded, not sent for processing, and not readable by anyone else. Clearing your browser data clears the Vault.",
+          "Small files are kept so you can reopen them straight away. Larger files are recorded so you can still find them, but the file itself is not retained, which keeps a Vault from quietly filling up your device."
+        ]
+      },
+      {
+        "heading": "Scans are searchable by name only",
+        "paragraphs": [
+          "A scanned PDF is a picture of text, so there is nothing to index until it has been through OCR. The Vault will say so rather than pretending to find something that is not there.",
+          "Running a scan through the OCR tool first means its text becomes searchable, and the document can be found by what is actually written on the page."
+        ]
+      }
+    ],
+    "faq": [
+      {
+        "q": "Is my list of files uploaded anywhere?",
+        "a": "No. The Vault is stored in your own browser storage on this device. Nothing about your files or your history is sent to a server."
+      },
+      {
+        "q": "Can I search inside a scanned PDF?",
+        "a": "Not until it has been through OCR, because a scan is an image with no text to search. Run it through the OCR tool and it will become searchable."
+      },
+      {
+        "q": "How do I remove something from the Vault?",
+        "a": "Use the delete button on the entry, or clear the whole Vault. Removing an entry does not affect the file itself, which stays where it is on your device."
+      },
+      {
+        "q": "Why can I not reopen a large file?",
+        "a": "Only small files are kept so the Vault does not fill your storage. Larger ones are still listed and searchable, but you add the file again to work with it."
+      }
+    ],
+    "related": [
+      "/ocr-pdf",
+      "/check-pdf-safety",
+      "/repair-pdf",
+      "/guides/are-online-pdf-tools-safe"
+    ],
+    "priority": 0.7,
+    "changefreq": "monthly"
+  },
+  {
+    "path": "/why-slicepdf",
+    "type": "editorial",
+    "tool": "editorial",
+    "date": "2026-09-29",
+    "title": "Why Browser-Based PDF Tools Are Safer Than Online Ones | Slice PDF",
+    "description": "Most PDF tools upload your document to a server to process it. Here is what actually happens to your file, how to check, and what a browser-only tool does differently.",
+    "h1": "Why a browser-only PDF tool is safer than an online one",
+    "intro": "The difference between PDF tools is not usually the buttons. It is where your document goes while it is being worked on. Most online tools upload your file to a server, process it there, and send it back. A browser-only tool never does that. This page explains what that difference is actually worth, and how to tell which kind you are using.",
+    "keywords": [
+      "private pdf tools",
+      "pdf tools that don't upload",
+      "is it safe to upload pdf",
+      "local pdf editor",
+      "client side pdf processing"
+    ],
+    "sections": [
+      {
+        "heading": "What actually happens when you use an online PDF tool",
+        "paragraphs": [
+          "Upload a file to a typical online converter and three things happen: your file is transmitted over the network, it lands on a machine you do not control, and a copy exists there for some length of time before it is deleted. Deletion is a policy, not a technical guarantee, and a policy can change without notice.",
+          "The tool is not necessarily being dishonest about this — most state plainly that files are deleted after a set period. The point is narrower: the file genuinely left your device, and at that moment it is no longer entirely in your control. That matters most for the documents people actually bring to a PDF tool: contracts, payslips, medical letters, tax returns, bank statements and identity documents."
+        ]
+      },
+      {
+        "heading": "What a browser-only tool does instead",
+        "paragraphs": [
+          "A browser-only tool downloads the code that does the work to your device, and runs it there. The document is read from your storage, transformed in memory by JavaScript and WebAssembly, and written back. There is no server that receives it, which means there is no copy of your document anywhere you have not already put it yourself.",
+          "This also changes what happens when you are offline. Because the processing engines are bundled rather than hosted, the tools keep working with no internet connection at all. That is the practical proof that a file is not being uploaded: if it works in airplane mode, nothing is being sent anywhere."
+        ]
+      },
+      {
+        "heading": "What each approach is actually good for",
+        "paragraphs": [
+          "Browser-only tools are the right choice for documents you would not hand to a stranger, for large batches where upload time dominates, and for any work on a machine whose connection you do not trust. They are also the right choice for confidential material under an NDA, where a third-party copy is a compliance problem rather than a preference.",
+          "Server-based tools have their own genuine advantages and it would be dishonest to pretend otherwise. They can handle very large files without exhausting your device's memory, they work on a low-end phone that cannot hold a document in memory, and some sophisticated conversions are simply easier to run on a machine with real memory and a server-side engine. For an occasional, non-sensitive file on a fast connection, the difference may not matter to you at all."
+        ]
+      },
+      {
+        "heading": "How to check for yourself, in ten seconds",
+        "list": [
+          "Open the developer tools on the site, go to the Network tab, and use the tool. If you see your document's bytes going out, it is being uploaded.",
+          "Turn off your internet connection and try the tool. If it still works, the processing is happening on your device.",
+          "Read whether an account is required. Tools that need a sign-in usually need it to store something about you, which often means your files too."
+        ]
+      },
+      {
+        "heading": "The limits worth being honest about",
+        "paragraphs": [
+          "Browser-only processing is not free of downsides, and a tool that hides them is not worth trusting. Large documents are limited by your device's memory rather than a server's, so a very large file may struggle on a phone. Work is faster than uploading a file but not instant for a very large document, because the CPU is doing the work.",
+          "A browser-only tool also cannot offer a server-side text-recognition service, which is why offline OCR here uses a language model bundled with the app rather than a remote endpoint."
+        ]
+      }
+    ],
+    "faq": [
+      {
+        "q": "Do online PDF tools delete my file?",
+        "a": "Most state that they do, and they are usually telling the truth. The point is that deletion is a promise about the future, whereas a file that never left your device is a fact about the present."
+      },
+      {
+        "q": "Is a browser-only tool slower?",
+        "a": "It skips the upload, which is often the slowest part. For a large document the work is done by your device's processor, which is not instant, but there is no round trip to a server and back."
+      },
+      {
+        "q": "Can a browser-based tool read my files?",
+        "a": "The code that processes your document is delivered to your browser and runs there, so the code does have access to the file while it is open — that is how it does its job. The difference is that the code is running on your machine rather than transmitting a copy to someone else's."
+      },
+      {
+        "q": "Why is there no account?",
+        "a": "Because there is nothing to log in to. There is no server holding your documents, so there is nothing for an account to give you access to."
+      }
+    ],
+    "related": [
+      "/check-pdf-safety",
+      "/guides/are-online-pdf-tools-safe",
+      "/privacy",
+      "/compress-pdf"
+    ],
+    "priority": 0.8,
+    "changefreq": "monthly"
+  },
+  {
+    "path": "/how-we-test",
+    "type": "editorial",
+    "tool": "editorial",
+    "date": "2026-09-29",
+    "title": "How We Test These PDF Tools | Slice PDF",
+    "description": "What we check before a tool ships, what we refuse to claim, and how a PDF tool can be honest about its own limits. Written for people who want to know how much to trust the output.",
+    "h1": "How we test these tools",
+    "intro": "A PDF tool can quietly produce a worse file than the one you gave it, and you will not always notice until the file is needed. This page explains what is checked before a tool ships here, and — just as importantly — what these tools cannot do.",
+    "sections": [
+      {
+        "heading": "The tests a tool has to pass before it ships",
+        "list": [
+          "Round-trip: a document put through the tool and read back must have the same page count. A tool that silently drops pages is worse than one that fails.",
+          "Quality: for anything that re-encodes images, the output is compared against the input for visible degradation, not just file size.",
+          "Failure honesty: when an operation cannot be completed, the tool must say so rather than returning a file that looks fine.",
+          "Memory: a realistic document, not a two-page toy, because the failure mode that matters is running out of memory halfway through a batch."
+        ]
+      },
+      {
+        "heading": "What compression actually does, and how we report it",
+        "paragraphs": [
+          "Compression is the tool most likely to be described inaccurately. Shrinking a PDF means throwing something away — usually image resolution, sometimes the text layer entirely. There is no compression that makes a file smaller without a cost.",
+          "So this site reports the real before-and-after size, and when a file is already well optimised it says so and returns it rather than pretending to have saved space. When compression cannot reduce a document, the tool says that instead of claiming a percentage."
+        ]
+      },
+      {
+        "heading": "What these tools genuinely cannot do",
+        "paragraphs": [
+          "Editing existing text in a PDF is not really editing. A PDF stores letters at fixed positions rather than a flowing paragraph, which is why changing a sentence in place breaks the spacing in every serious editor. For a large rewrite, convert to Word, edit, and convert back.",
+          "Cropping does not delete anything. It changes the visible area of a page while leaving the content underneath in the file, where it stays extractable. Anyone using a PDF tool to hide personal information needs the redaction tool, not the cropper — a distinction worth stating plainly rather than leaving people to discover it.",
+          "Text drawn into a PDF uses the standard PDF fonts, which cover Latin characters. Scripts such as Chinese, Japanese, Korean, Arabic and Devanagari are not in those fonts and cannot currently be drawn correctly here. Where that applies, the tools warn rather than producing a file with blank gaps in it."
+        ]
+      },
+      {
+        "heading": "How to check a file yourself",
+        "paragraphs": [
+          "Do not take a tool's word for it. The safety check on this site will tell you what a PDF is carrying before you open it, and the page count, dimensions and text layer are all inspectable in any viewer.",
+          "If a tool claims to have done something to your document, open the result and look. A compression that saved 90 percent by destroying the text layer is not a compression, and it is visible if you look for it."
+        ]
+      }
+    ],
+    "faq": [
+      {
+        "q": "Why publish the limits?",
+        "a": "Because a tool that tells you what it cannot do is more useful than one that hides it until you find out at the worst moment."
+      },
+      {
+        "q": "Are the results guaranteed?",
+        "a": "No, and no PDF tool can promise that. What can be promised is that the tools report honestly about what they did, including when that is 'nothing useful'."
+      }
+    ],
+    "related": [
+      "/check-pdf-safety",
+      "/why-slicepdf",
+      "/compress-pdf",
+      "/about"
+    ],
+    "priority": 0.6,
+    "changefreq": "yearly"
+  },
+  {
+    "path": "/for-lawyers",
+    "type": "editorial",
+    "tool": "editorial",
+    "date": "2026-09-29",
+    "title": "Private PDF Tools for Lawyers and Legal Teams | Slice PDF",
+    "description": "Redact, combine, protect and compare legal documents without uploading privileged or client-confidential files to a third party. Built to run entirely in your browser.",
+    "h1": "PDF tools for lawyers that keep client files off the server",
+    "intro": "Legal work involves documents that cannot be sent to a stranger: privileged advice, disclosure bundles, client identities, unreleased findings. A general-purpose online PDF tool will happily upload all of them. These workflows keep the documents on the machine you are working on.",
+    "keywords": [
+      "pdf tools for lawyers",
+      "legal pdf redaction",
+      "redact pdf free",
+      "combine pdf for disclosure",
+      "protect pdf client documents"
+    ],
+    "sections": [
+      {
+        "heading": "Redaction that can be verified",
+        "paragraphs": [
+          "This is the one place where a PDF tool can cause real professional damage. Cropping hides content; it does not remove it. A cropped page looks redacted, prints as redacted, and still contains the text underneath, where a single copy-paste or a text search retrieves it.",
+          "A redaction tool has to remove the content and then prove it did, by reading the finished file back and confirming the text is gone. If the tool cannot show you that check, treat the redaction as unverified — which in a disclosure context is the same as not redacted."
+        ]
+      },
+      {
+        "heading": "Assembling a disclosure bundle",
+        "paragraphs": [
+          "Bundles are assembled the same way every time: a set of documents in a defined order, often with a schedule in front. Merging preserves the original pages without re-rendering them, so page numbering, rotation and stamps survive intact.",
+          "Where the bundle is going to be reviewed by someone outside the firm, protecting the finished file with a password is usually the last step — and it has to stay the last step, because nothing can read a PDF once it is encrypted."
+        ]
+      },
+      {
+        "heading": "Comparing two drafts",
+        "paragraphs": [
+          "The question clients actually ask is what changed between versions. Reading both side by side does not answer it, and it is a genuine weakness in most PDF tools rather than a missing convenience.",
+          "A comparison that shows added and removed text, and highlights which pages changed, turns a re-read into a review. For a contract with forty pages, that is the difference between minutes and an afternoon."
+        ]
+      },
+      {
+        "heading": "Why local processing matters for this work",
+        "paragraphs": [
+          "Confidentiality obligations usually run one way: the firm owes the client a duty of confidentiality. Sending a privileged document to a third party's server creates a copy outside your control, which may itself need to be disclosed or protected under your policies.",
+          "Running the work in the browser removes that question rather than answering it. There is no copy to account for, no retention policy to read, and no third party to explain to a regulator."
+        ]
+      }
+    ],
+    "faq": [
+      {
+        "q": "Can I redact a witness statement here?",
+        "a": "Check the file first with the safety check, and be aware that cropping is not redaction. A document that must be genuinely redacted should be produced through a process you can evidence."
+      },
+      {
+        "q": "Is it acceptable to send a bundle to an online tool?",
+        "a": "That is a question for your firm's policies and, where relevant, your professional body, rather than for a tool. What can be said is that the tools here do not require that decision to be made at all."
+      }
+    ],
+    "related": [
+      "/check-pdf-safety",
+      "/merge-pdf",
+      "/protect-pdf",
+      "/why-slicepdf"
+    ],
+    "priority": 0.7,
+    "changefreq": "monthly"
+  },
+  {
+    "path": "/for-accountants",
+    "type": "editorial",
+    "tool": "editorial",
+    "date": "2026-09-29",
+    "title": "Private PDF Tools for Accountants and Finance Teams | Slice PDF",
+    "description": "Compress, split, combine and protect client financial documents without uploading returns, statements or payroll data to a third party.",
+    "h1": "PDF tools for accountants that keep client data on your machine",
+    "intro": "Accountants handle the most sensitive documents people own: bank statements, tax returns, payroll runs, board papers. Sending any of them to a third-party server is a data-protection question before it is a convenience one. These workflows keep the documents where they started.",
+    "keywords": [
+      "pdf tools for accountants",
+      "compress pdf for email",
+      "bank statement pdf",
+      "split pdf for records",
+      "client data privacy accounting"
+    ],
+    "sections": [
+      {
+        "heading": "Getting a file under an email attachment limit",
+        "paragraphs": [
+          "The everyday problem is a bank statement or a scanned invoice that is too large to send. Compression is the answer, with one honest caveat: shrinking a PDF means discarding something, usually image resolution and sometimes the text layer altogether.",
+          "For a document that will only be read on screen, the trade is usually worth it. For a document that will be printed, aggressive compression is a bad idea. The tools here report the real saving, and where a file is already optimised they say so rather than producing a worse file for a percentage that does not exist."
+        ]
+      },
+      {
+        "heading": "Splitting a long statement or a batch of receipts",
+        "paragraphs": [
+          "Scanning a month of receipts usually produces one enormous PDF. Splitting it into per-receipt or per-month files is a common request that general tools handle awkwardly, because the naming usually has to be fixed afterwards.",
+          "A flow that splits and then renames is the natural shape of this work, and getting the split right without recompressing the pages is what keeps the text searchable and the images sharp."
+        ]
+      },
+      {
+        "heading": "Client bundles",
+        "paragraphs": [
+          "Year-end and audit bundles are assembled from many source documents that have to arrive in a defined order, often under a deadline. Merging preserves the pages as they are rather than re-rendering them, so nothing drifts.",
+          "Where a bundle contains payroll or personal data, protecting the finished file with a password is normally the correct final step — and it must be the last one, because a password-protected PDF cannot be read by any further operation."
+        ]
+      },
+      {
+        "heading": "Records, retention and the limits of local storage",
+        "paragraphs": [
+          "Local-first tools are honest about storage, and it is worth being clear: a Vault is a searchable index on the current device, not a compliant records system. It does not replace backups, does not survive clearing your browser, and is not somewhere to keep the only copy of anything.",
+          "What it is good for is finding a document you worked on recently, without creating a shadow repository of client data that you would then have to secure."
+        ]
+      }
+    ],
+    "faq": [
+      {
+        "q": "Does compressing a bank statement make it unreadable?",
+        "a": "It depends on how it was created. Text-based statements usually compress well because the text is stored compactly. A scanned statement is mostly image, and compressing it means reducing image quality."
+      },
+      {
+        "q": "Can I use this for records I have to keep for years?",
+        "a": "No. Keep your records in a proper, backed-up system. This is a tool for working with documents, not for retention."
+      }
+    ],
+    "related": [
+      "/compress-pdf",
+      "/split-pdf",
+      "/merge-pdf",
+      "/protect-pdf"
+    ],
+    "priority": 0.7,
+    "changefreq": "monthly"
   }
 ]

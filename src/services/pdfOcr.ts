@@ -4,7 +4,12 @@ import { toWinAnsiSafe } from './pdfText'
 export async function performOcr(
   pages: ScannedPage[],
   language: string = 'eng',
-  progressCb?: (status: string, p: number) => void
+  progressCb?: (status: string, p: number) => void,
+  /**
+   * Base filename for the output. Previously this was hardcoded to
+   * "scanned_document.pdf", which collides for every item in a batch or flow.
+   */
+  name: string = 'scanned_document'
 ): Promise<ProcessedOutput> {
   const { createWorker } = await import('tesseract.js')
   const { PDFDocument, rgb } = await import('pdf-lib')
@@ -79,7 +84,7 @@ export async function performOcr(
 
   return {
     id: crypto.randomUUID(),
-    name: `scanned_document.pdf`,
+    name: `${name.replace(/\.pdf$/i, '')}.pdf`,
     bytes,
     type: 'application/pdf'
   }

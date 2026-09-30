@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test'
 
+import { waitForStableLayout } from './support'
 const WIDTHS = [320, 360, 375, 390, 414, 480, 600, 768, 820, 1024, 1280, 1440, 1920]
 
 const ROUTES = [
@@ -69,7 +70,8 @@ test('policy pages: table of contents and contact stay on screen', async ({ page
     for (const width of [320, 375, 768, 1024]) {
       await page.setViewportSize({ width, height: 844 })
       await page.goto(route)
-      await page.locator('.legal-toc').waitFor({ timeout: 20000 })
+      await page.locator('.legal-toc').waitFor({ timeout: 30000 })
+      await waitForStableLayout(page)
       const toc = page.locator('.legal-toc')
       await expect(toc).toBeVisible()
       const box = await toc.boundingBox()

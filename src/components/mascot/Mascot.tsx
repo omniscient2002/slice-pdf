@@ -13,7 +13,7 @@ import { MascotDebugPanel } from './MascotDebugPanel'
 const isPrerender = typeof window !== 'undefined' && Boolean((window as any).__PRERENDER__)
 
 const INTRO_MESSAGE =
-  "Hey! I'm Snip, your tiny guide. I'll pop up when I'm useful — promise not to be annoying."
+  'Hi, I’m Snip. I stay quiet unless I’m useful, and your files never leave this browser.'
 
 type Zone = 'br' | 'bl' | 'mr' | 'ml'
 const ROAM_ZONES: Zone[] = ['br', 'bl', 'mr', 'ml']
@@ -99,6 +99,11 @@ export function Mascot() {
   const dragPosRef = useRef<{ x: number; y: number } | null>(null)
   const dragRef = useRef<{ startX: number; startY: number; originX: number; originY: number; moved: boolean } | null>(null)
   const suppressClickRef = useRef(false)
+
+  // Attention management: Snip should be helpful without being in the way.
+  const [hovered, setHovered] = useState(false)
+  const [dimmed, setDimmed] = useState(false)
+  const [obscured, setObscured] = useState(false)
 
   const rootRef = useRef<HTMLDivElement>(null)
   const zoneRef = useRef<Zone>(zone)
@@ -440,6 +445,67 @@ export function Mascot() {
     }
   }, [])
 
+  // Quiet presence: after a spell of nothing happening, fade back so the
+  // companion stops competing with the page. Any activity brings it back.
+  useEffect(() => {
+    if (introVisible || bubbleVisible || working || hovered) {
+      setDimmed(false)
+      return
+    }
+    const timer = setTimeout(() => setDimmed(true), 9000)
+    return () => clearTimeout(timer)
+  }, [introVisible, bubbleVisible, working, hovered, emotion])
+
+  // Step aside whenever a modal is open — never cover the thing the user is
+  // being asked to act on. Throttled to one check per frame.
+  useEffect(() => {
+    const hasModal = () =>
+      Array.from(document.querySelectorAll('dialog[open], [aria-modal="true"]')).some((el) => {
+        if (el.closest('[data-mascot-ignore]')) return false
+        const style = window.getComputedStyle(el as HTMLElement)
+        return style.display !== 'none' && style.visibility !== 'hidden'
+      })
+    const sync = () => setObscured(hasModal())
+    sync()
+    let frame = 0
+    const observer = new MutationObserver(() => {
+      if (frame) return
+      frame = requestAnimationFrame(() => {
+        frame = 0
+        sync()
+      })
+    })
+    observer.observe(document.body, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: ['open', 'aria-modal', 'hidden'],
+    })
+    return () => {
+      observer.disconnect()
+      if (frame) cancelAnimationFrame(frame)
+    }
+  }, [])
+
+  // Hover perks it up. Only from a truly idle state, so it never fights the
+  // controller for the current emotion.
+  const onHoverIn = useCallback(() => {
+    setHovered(true)
+    if (useMascotStore.getState().emotion === 'idle') {
+      setEmotion('curious', reducedMotion ? 'none' : 'tilt')
+    }
+  }, [reducedMotion, setEmotion])
+
+  const onHoverOut = useCallback(() => {
+    setHovered(false)
+    if (useMascotStore.getState().emotion !== 'curious') return
+    setTimeout(() => {
+      if (useMascotStore.getState().emotion === 'curious') {
+        setEmotion('idle', reducedMotion ? 'none' : 'breathe')
+      }
+    }, 500)
+  }, [reducedMotion, setEmotion])
+
   // Nap & wake: startle awake if it was asleep.
   useEffect(() => {
     const wake = () => {
@@ -485,6 +551,8 @@ export function Mascot() {
         data-emotion={emotion}
         data-covering={covering ? 'true' : 'false'}
         data-working={working ? 'true' : 'false'}
+        data-dim={dimmed ? 'true' : 'false'}
+        data-obscured={obscured ? 'true' : 'false'}
         initial={false}
         animate={{ x: pos.x, y: pos.y }}
         transition={dragPos || reducedMotion ? { duration: 0 } : { type: 'spring', stiffness: 130, damping: 18, mass: 0.7 }}
@@ -515,6 +583,8 @@ export function Mascot() {
             onPointerMove={onDragMove}
             onPointerUp={onDragEnd}
             onPointerCancel={onDragEnd}
+            onPointerEnter={onHoverIn}
+            onPointerLeave={onHoverOut}
             onClick={() => {
               // Ignore the click that ends a drag.
               if (suppressClickRef.current) { suppressClickRef.current = false; return }

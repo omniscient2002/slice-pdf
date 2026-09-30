@@ -32,8 +32,8 @@ export const MASCOT_MESSAGES: MascotMessageEntry[] = [
     animation: 'wave',
     priority: 'high',
     messages: [
-      'Hey! I’m Snip, your tiny guide around here.',
-      'I’ll pop up when I’m useful. Promise not to be annoying.',
+      'Hey! I’m Snip — your tiny guide. Everything runs right here in your browser.',
+      'Tap me for a tip, or drag me somewhere out of the way.',
     ],
   },
   {
@@ -218,8 +218,16 @@ export const MESSAGE_BY_EVENT = new Map<MascotEvent, MascotMessageEntry>(
   MASCOT_MESSAGES.map((entry) => [entry.event, entry])
 )
 
-/** Escalating replies for repeated clicks on the character. */
+/**
+ * Replies for repeated clicks on the character. The first few are genuinely
+ * useful pointers, so a curious tap is rewarded with real information rather
+ * than a gag. The tail turns playful once the user clearly is just playing.
+ */
 export const CLICK_REACTIONS = [
+  'Everything runs in your browser — nothing is uploaded.',
+  'Drag me anywhere you like.',
+  'Flattened scan? OCR makes the text selectable.',
+  'Missing a page? Repair can often bring it back.',
   'Oho. You found me.',
   'Again?',
   'Okay, okay. I live here.',

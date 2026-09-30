@@ -1,0 +1,513 @@
+{
+  "/": {
+    "guide": "/guides/are-online-pdf-tools-safe",
+    "sections": [
+      {
+        "heading": "One toolkit, no uploads",
+        "paragraphs": [
+          "Slice PDF bundles merge, split, compress, convert, edit, organise, sign, crop, watermark, protect, OCR, repair, metadata editing and batch scanning into a single app. You do not move between websites or create accounts to finish a job.",
+          "The processing engines load only with the tool you open, so the home page stays light. Pick a tool above, or follow one of the task guides if you want the steps spelled out first."
+        ]
+      },
+      {
+        "heading": "Why browser-based processing matters",
+        "paragraphs": [
+          "Most online PDF tools upload your document to a server, process it there and send the result back. Slice PDF does the work in your browser using local JavaScript and WebAssembly, so the file is never transmitted.",
+          "Because the engines are bundled, the tools keep working without an internet connection once the page has loaded. That makes Slice PDF a practical choice for contracts, statements, medical records and identity documents."
+        ]
+      }
+    ]
+  },
+  "/merge-pdf": {
+    "guide": "/guides/how-to-merge-pdf-files",
+    "sections": [
+      {
+        "heading": "When merging PDFs saves time",
+        "paragraphs": [
+          "Merging is the right operation whenever a set of separate files is really one document: a cover letter and a CV, scanned chapters of a manual, monthly invoices, or exports from different apps that belong together.",
+          "You can mix page sizes and orientations — letter, A4, portrait and landscape pages are copied in as they are, so the merged result keeps every original page intact."
+        ]
+      },
+      {
+        "heading": "What merging changes, and what it does not",
+        "paragraphs": [
+          "Merging copies the original pages into a new file rather than re-rendering them, so text stays selectable and image quality is unchanged. You can drag the file cards into the exact order you want before you merge.",
+          "The source files are left untouched. If the order turns out to be wrong afterwards, use the Organize or Split tools to fix it rather than merging again from scratch."
+        ]
+      }
+    ]
+  },
+  "/split-pdf": {
+    "guide": "/guides/how-to-split-a-pdf",
+    "sections": [
+      {
+        "heading": "Four ways to split a PDF",
+        "paragraphs": [
+          "Click between page thumbnails to drop split points exactly where you want them, or split on a fixed interval such as every two pages. You can also pull out a single page or a range, and split every page into its own file.",
+          "When a split produces several documents, they are returned together so you can download them individually or as a single ZIP archive."
+        ]
+      },
+      {
+        "heading": "Splitting keeps the original quality",
+        "paragraphs": [
+          "The split copies pages without recompressing them, so text and images keep the quality they had in the source. The result is simply a smaller, independent PDF.",
+          "This is handy for removing a confidential appendix before sharing a report, or for isolating one chapter to send to someone. The original document on your device is never modified."
+        ]
+      }
+    ]
+  },
+  "/compress-pdf": {
+    "guide": "/guides/how-to-compress-a-pdf",
+    "sections": [
+      {
+        "heading": "What actually makes a PDF large",
+        "paragraphs": [
+          "File size is usually driven by images: full-resolution scans and photos can account for the overwhelming majority of a PDF. Repeated or redundant data and uncompressed content streams add to the total.",
+          "Compression targets those images and reclaims redundant data. Text-only documents that were exported efficiently have very little to strip out, which is why they sometimes cannot shrink much."
+        ]
+      },
+      {
+        "heading": "Choosing a level, and honest results",
+        "paragraphs": [
+          "A lighter level keeps higher image quality for printing; a stronger level gives the smallest file for email or the web. Choose based on how the document will be used rather than always reaching for the maximum.",
+          "Slice PDF reports the real before-and-after size. If a file is already well optimised it tells you, instead of pretending to have saved space."
+        ]
+      }
+    ]
+  },
+  "/pdf-converter": {
+    "guide": "/guides/how-to-convert-pdf-to-word",
+    "sections": [
+      {
+        "heading": "Conversions in both directions",
+        "paragraphs": [
+          "Out of PDF you can produce Word (DOCX), Excel (XLSX), PowerPoint (PPTX), JPG images, HTML or plain text. Into PDF you can bring Word, Excel, PowerPoint, JPG and PNG files.",
+          "The converter picks up the file type you add, so a single tool page covers the whole set. If you know the exact conversion you need, the dedicated pages for PDF to Word, PDF to Excel and the rest take you straight there."
+        ]
+      },
+      {
+        "heading": "How much formatting survives",
+        "paragraphs": [
+          "Text is extracted as real, editable text rather than a picture of text. Paragraphs, headings, images and simple tables carry over well; heavily designed layouts, multi-column pages and floating text boxes may need small adjustments after conversion.",
+          "If your PDF is a scan it contains images, not text. Run it through OCR first, then convert the searchable result, and the output becomes editable."
+        ]
+      }
+    ]
+  },
+  "/edit-pdf": {
+    "guide": "/guides/how-to-edit-a-pdf",
+    "sections": [
+      {
+        "heading": "What you can add to a PDF",
+        "paragraphs": [
+          "Add native text blocks, highlights, rectangles, circles, lines and freehand drawings. Text you insert is real, selectable text, so it can be searched and copied like the rest of the document.",
+          "These tools cover the everyday cases: commenting on a draft, marking up a proof, labelling a form, or sketching a quick diagram over a page."
+        ]
+      },
+      {
+        "heading": "Why rewriting existing text is harder",
+        "paragraphs": [
+          "A PDF stores text as positioned fragments with embedded fonts, not as a flowing paragraph. Changing an existing sentence in place is awkward, which is true of most PDF editors, not just this one.",
+          "If you need to rewrite large amounts of text, convert the PDF to Word, edit it there and convert it back. For additions and annotations, the Edit tool is the faster route."
+        ]
+      }
+    ]
+  },
+  "/organize-pdf": {
+    "guide": "/guides/how-to-split-a-pdf",
+    "sections": [
+      {
+        "heading": "Fix page order without rebuilding the file",
+        "paragraphs": [
+          "Drag page thumbnails into the order you want, rotate sideways scans a quarter-turn at a time, duplicate a page you need twice, and delete pages that should not be there.",
+          "This is the quickest fix for a scanned batch that came out backwards or a report with a page inserted in the wrong place."
+        ]
+      },
+      {
+        "heading": "Non-destructive by design",
+        "paragraphs": [
+          "Organizing produces a new PDF and leaves your original file untouched, so there is no risk in experimenting. If you only need to remove a section, combining Organize with Split or Crop gets you there.",
+          "Rotation and deletion apply to whole pages; for trimming margins within a page, use the Crop tool instead."
+        ]
+      }
+    ]
+  },
+  "/sign-pdf": {
+    "guide": "/guides/how-to-sign-a-pdf",
+    "sections": [
+      {
+        "heading": "Draw once, place anywhere",
+        "paragraphs": [
+          "Draw your signature with a mouse, trackpad or finger, then position and resize it on the signature line. You can place the same signature on several pages or documents in one session without redrawing it.",
+          "Because the signature is drawn on your device, it is never uploaded or stored anywhere."
+        ]
+      },
+      {
+        "heading": "Filling and flattening forms",
+        "paragraphs": [
+          "If the PDF has interactive fields, fill them in and then flatten the form. Flattening converts the entries into fixed page content, so they cannot be altered after you send the file.",
+          "A drawn signature is a simple electronic signature. Many everyday agreements accept one, but requirements vary by jurisdiction and document type, so check before relying on it for anything high-stakes."
+        ]
+      }
+    ]
+  },
+  "/crop-pdf": {
+    "guide": "/guides/how-to-add-page-numbers-to-a-pdf",
+    "sections": [
+      {
+        "heading": "Why crop a PDF",
+        "paragraphs": [
+          "Scanners often capture a dark border or a blank strip around the page, and phone photos almost always do. Cropping trims that away so the document looks cleaner and prints better.",
+          "You can also crop to normalise pages that were scanned at slightly different sizes, or to focus on one region of a page such as a single figure or table."
+        ]
+      },
+      {
+        "heading": "Set it once or per page",
+        "paragraphs": [
+          "Drag the crop handles to define the visible area, then apply the same crop to every page or set individual pages. The exported PDF matches exactly what you see in the cropper.",
+          "For a mixed document, apply the crop to the pages that need it and leave the rest alone; nothing else about the pages is changed."
+        ]
+      }
+    ]
+  },
+  "/watermark-pdf": {
+    "guide": "/guides/how-to-add-page-numbers-to-a-pdf",
+    "sections": [
+      {
+        "heading": "Watermarks, page numbers and stamps",
+        "paragraphs": [
+          "Add a diagonal text watermark such as DRAFT or CONFIDENTIAL, insert sequential page numbers, or place a short label on the pages you choose. All three come from the same Stamps tool.",
+          "Adjust the position, size and opacity so the mark is clearly visible without hiding the content underneath."
+        ]
+      },
+      {
+        "heading": "Apply to all pages or a range",
+        "paragraphs": [
+          "Stamp the whole document in one pass, or restrict it to a page range. Numbering can start at any value, which is useful when a report continues from an earlier document.",
+          "Like the other tools, stamping writes a new PDF and runs entirely on your device, so unpublished drafts stay private."
+        ]
+      }
+    ]
+  },
+  "/protect-pdf": {
+    "guide": "/guides/how-to-password-protect-a-pdf",
+    "sections": [
+      {
+        "heading": "Encrypt or unlock",
+        "paragraphs": [
+          "The Protect tool works in both directions. Encrypt a PDF with a password so it can only be opened by someone who knows it, or unlock a protected file you are authorised to access by supplying the existing password.",
+          "Encryption and decryption both run in your browser, so the password and the document are never sent to a server."
+        ]
+      },
+      {
+        "heading": "Choosing and sharing a password",
+        "paragraphs": [
+          "Prefer a long passphrase over a short, complex string: a few unrelated words are both stronger and easier to remember. Store it in a password manager, because a lost password cannot be recovered.",
+          "If you email a protected PDF, send the password through a different channel such as a phone call. Sending both together defeats the purpose of encrypting it."
+        ]
+      }
+    ]
+  },
+  "/ocr-pdf": {
+    "guide": "/guides/how-to-make-a-pdf-searchable",
+    "sections": [
+      {
+        "heading": "Turning scans into searchable text",
+        "paragraphs": [
+          "A scanned page is a picture of text, so it cannot be selected, searched or copied. OCR analyses the shapes in that picture and adds a real text layer, after which the document behaves like any other PDF.",
+          "Capture pages with your camera or upload existing scans, clean them up with a high-contrast filter, and export the searchable result as a PDF or as plain text."
+        ]
+      },
+      {
+        "heading": "Getting the best accuracy",
+        "paragraphs": [
+          "Start with a straight, well-lit, high-contrast image and crop away the background before recognising it. Clean scans are recognised very well; dark or skewed phone photos produce more errors.",
+          "The recognition engine and language data are bundled, so OCR runs offline and scanned documents such as medical or identity records never leave your device."
+        ]
+      }
+    ]
+  },
+  "/repair-pdf": {
+    "guide": "/guides/are-online-pdf-tools-safe",
+    "sections": [
+      {
+        "heading": "What repair can fix",
+        "paragraphs": [
+          "When a PDF will not open, looks broken, or contains unreadable objects, repair rebuilds the document structure around the pages it can read. This often recovers files that were truncated by a failed download or interrupted copy.",
+          "The same pass can clean unwanted metadata such as author and creator, which is useful before sharing a recovered document."
+        ]
+      },
+      {
+        "heading": "When recovery is partial",
+        "paragraphs": [
+          "If the page content itself is destroyed, no tool can fully reconstruct it — repair can only rebuild what remains. Results are reported honestly rather than promising a perfect recovery.",
+          "Always keep the original damaged file until you have checked the repaired copy, and work on a duplicate where possible."
+        ]
+      }
+    ]
+  },
+  "/pdf-metadata": {
+    "guide": "/guides/are-online-pdf-tools-safe",
+    "sections": [
+      {
+        "heading": "What lives inside PDF metadata",
+        "paragraphs": [
+          "Every PDF can carry document properties such as title, author, subject, keywords, creator and producer, along with creation and modification dates. Some of these are set by the app that produced the file and are easy to overlook.",
+          "The Metadata tool shows these properties and lets you edit or clear them without touching a single page of content."
+        ]
+      },
+      {
+        "heading": "Why edit or clear metadata",
+        "paragraphs": [
+          "Metadata can reveal more than you intend: the name of the author, the software and version used, or an internal project name. Clearing it before sharing a document is a simple privacy step.",
+          "On the other side, a correct title and author make archived and published PDFs easier to identify and look more professional."
+        ]
+      }
+    ]
+  },
+  "/batch-scan-pdf": {
+    "guide": "/guides/how-to-make-a-pdf-searchable",
+    "sections": [
+      {
+        "heading": "Digitising many documents in one session",
+        "paragraphs": [
+          "Batch Scan is built for capturing a stack of paper rather than a single page. Capture each document, set a target file size, and let Slice PDF compress every scan toward that size before you review and rename them.",
+          "When you are happy with the set, export all of the scans as PDFs packaged into a single ZIP archive."
+        ]
+      },
+      {
+        "heading": "Built for receipts, forms and records",
+        "paragraphs": [
+          "The workflow suits digitising receipts, signed forms, invoices and other records in bulk. If a camera is unavailable you can upload existing images instead.",
+          "Capture, compression and packaging all happen on your device, so the contents of every scanned document stay private."
+        ]
+      }
+    ]
+  },
+  "/pdf-to-word": {
+    "guide": "/guides/how-to-convert-pdf-to-word",
+    "sections": [
+      {
+        "heading": "When to convert a PDF to Word",
+        "paragraphs": [
+          "Convert to Word when you need to revise the text, update a figure in a table, or reuse content in a new document. The output is a normal DOCX file you can open in Word, Google Docs or Pages.",
+          "Digitally created PDFs — exported invoices, reports and letters — convert best, because their text is stored as text rather than as a picture."
+        ]
+      },
+      {
+        "heading": "Scanned PDFs and complex layouts",
+        "paragraphs": [
+          "If the PDF is a scan it contains images, so the converter has no text to extract. Run OCR first, then convert the searchable result.",
+          "For multi-column layouts and floating text boxes, expect to nudge a few elements after opening the file. That is normal for any converter, because a PDF describes where things are drawn rather than how they are structured."
+        ]
+      }
+    ]
+  },
+  "/pdf-to-excel": {
+    "guide": "/guides/how-to-convert-pdf-to-word",
+    "sections": [
+      {
+        "heading": "Extracting tables into a spreadsheet",
+        "paragraphs": [
+          "PDF to Excel reads tabular text out of the PDF and lays it into rows and columns in an XLSX file you can sort, calculate and chart. Cleanly ruled tables with clear columns convert best.",
+          "Add several PDFs and each becomes its own spreadsheet, which is useful for a month of statements or a batch of reports."
+        ]
+      },
+      {
+        "heading": "Verify numbers after converting",
+        "paragraphs": [
+          "Because a PDF does not store table structure, extraction is based on the position of text on the page. Complex merged cells, nested tables or faint gridlines may need a tidy-up.",
+          "Always spot-check important figures against the original before relying on the spreadsheet. The conversion runs on your device, so financial data is not uploaded."
+        ]
+      }
+    ]
+  },
+  "/pdf-to-jpg": {
+    "guide": "/guides/how-to-compress-a-pdf",
+    "sections": [
+      {
+        "heading": "When an image beats a PDF",
+        "paragraphs": [
+          "Turn pages into JPG images when you want to drop a page into a slide, post it on the web, use it as a preview thumbnail, or send a single page to an app that accepts images but not PDFs.",
+          "Each page is rendered at high resolution, so the images hold up on screens and in documents."
+        ]
+      },
+      {
+        "heading": "Single pages and bulk exports",
+        "paragraphs": [
+          "To convert just one page, split the PDF first and then convert the isolated page. For longer documents, download the images individually or grab them all as a ZIP.",
+          "The pages are rendered on your device, so the document is never uploaded to a conversion server."
+        ]
+      }
+    ]
+  },
+  "/pdf-to-powerpoint": {
+    "guide": "/guides/how-to-convert-pdf-to-word",
+    "sections": [
+      {
+        "heading": "Reusing a PDF as a slide deck",
+        "paragraphs": [
+          "PDF to PowerPoint turns each page into a slide in the same order as the document, producing a PPTX you can open in PowerPoint, Keynote or Google Slides and edit like any presentation.",
+          "This is a quick way to repurpose a report or a set of exported pages as something you can present and restyle."
+        ]
+      },
+      {
+        "heading": "What carries into the slides",
+        "paragraphs": [
+          "The visible page content becomes the slide content, so the deck starts faithful to the PDF. Once it is in PPTX form you can rearrange slides, add speaker notes and change the design.",
+          "There is no slide limit beyond your device's memory; very large documents simply take longer to render."
+        ]
+      }
+    ]
+  },
+  "/pdf-to-text": {
+    "guide": "/guides/how-to-make-a-pdf-searchable",
+    "sections": [
+      {
+        "heading": "Pulling the raw text out of a PDF",
+        "paragraphs": [
+          "Extract plain text when you need the words themselves: for note-taking, for pasting into code or scripts, for searching across documents, or for feeding content into another tool.",
+          "The output is a simple TXT file, or you can copy the text straight from the result."
+        ]
+      },
+      {
+        "heading": "Reading order, not layout",
+        "paragraphs": [
+          "Plain text keeps the reading order of the document but drops visual formatting such as columns, tables and styling, because those are positional rather than structural.",
+          "Scanned PDFs contain no text, so extraction returns little or nothing. Run OCR first to create a text layer, then extract."
+        ]
+      }
+    ]
+  },
+  "/pdf-to-html": {
+    "guide": "/guides/how-to-convert-pdf-to-word",
+    "sections": [
+      {
+        "heading": "Publishing PDF content on the web",
+        "paragraphs": [
+          "PDF to HTML converts a document into standard markup you can publish on a website, embed in a page, or open in any browser. Text and structure become real HTML rather than an embedded document.",
+          "It is a practical way to move a leaflet, a one-pager or an old report onto the web in an editable form."
+        ]
+      },
+      {
+        "heading": "Expect to style the output yourself",
+        "paragraphs": [
+          "The converter focuses on content and structure, not pixel-perfect fidelity. You will usually add your own CSS to match your site.",
+          "Heavily designed PDFs with overlapping graphics may not translate exactly; for those, converting to images or to Word can be a better starting point."
+        ]
+      }
+    ]
+  },
+  "/word-to-pdf": {
+    "guide": "/guides/how-to-convert-pdf-to-word",
+    "sections": [
+      {
+        "heading": "Freezing a document for sharing",
+        "paragraphs": [
+          "Convert Word to PDF when you want a file that looks the same on every device and cannot be accidentally edited: a résumé, a contract, an invoice or a final report.",
+          "The PDF is ideal for sending to people whose fonts or software you cannot predict, because the layout no longer depends on their machine."
+        ]
+      },
+      {
+        "heading": "What carries over",
+        "paragraphs": [
+          "Text, images and basic styling are carried into the PDF. Very complex layouts, unusual fonts or floating objects may shift slightly; check the result before sending anything formal.",
+          "The conversion happens in your browser, so the Word document is never uploaded."
+        ]
+      }
+    ]
+  },
+  "/excel-to-pdf": {
+    "guide": "/guides/how-to-convert-pdf-to-word",
+    "sections": [
+      {
+        "heading": "Sharing spreadsheets that should not change",
+        "paragraphs": [
+          "Convert Excel to PDF when you need to share figures that should not be edited: quotes, financial summaries, timesheets or reports for clients.",
+          "A PDF fixes the layout and makes the data read-only for the recipient, while your original spreadsheet stays editable on your device."
+        ]
+      },
+      {
+        "heading": "Printing and page layout",
+        "paragraphs": [
+          "The PDF renders the workbook as it would print, so it is a good way to check pagination before sending something to a printer. Large sheets and multi-sheet workbooks depend on how the source is laid out.",
+          "If a wide sheet gets cut off, adjust the print area or column widths in the spreadsheet first, then convert again. Your data never leaves the browser."
+        ]
+      }
+    ]
+  },
+  "/jpg-to-pdf": {
+    "guide": "/guides/how-to-compress-a-pdf",
+    "sections": [
+      {
+        "heading": "Building a PDF from photos and scans",
+        "paragraphs": [
+          "Turn JPG and PNG images into a single PDF — useful for photo assignments, photographed receipts, identity copies or any set of images that should travel as one document.",
+          "Arrange the images in the order you want before converting; each image becomes a page."
+        ]
+      },
+      {
+        "heading": "Ordering and image quality",
+        "paragraphs": [
+          "Images are embedded at their original resolution, so the PDF does not soften them. Rotate or crop the images before adding them if they are not already upright.",
+          "For a large set of photos, keep an eye on the final size; the Compress tool can shrink the finished PDF if it is too big to email."
+        ]
+      }
+    ]
+  },
+  "/ppt-to-pdf": {
+    "guide": "/guides/how-to-convert-pdf-to-word",
+    "sections": [
+      {
+        "heading": "Sharing a deck that looks the same everywhere",
+        "paragraphs": [
+          "Convert PowerPoint to PDF when you want to send a presentation without the recipient needing the right fonts or software. The PDF keeps a fixed layout that renders identically on any device.",
+          "It is also a convenient way to archive a finished deck in a format that is unlikely to drift over time."
+        ]
+      },
+      {
+        "heading": "PDF is static by nature",
+        "paragraphs": [
+          "Animations and transitions become fixed slides, since PDF has no notion of motion. The visible slide content is converted; speaker notes are not part of the rendered pages.",
+          "The conversion runs entirely in your browser, so the deck is never uploaded."
+        ]
+      }
+    ]
+  },
+  "/help": {
+    "sections": [
+      {
+        "heading": "What each group of tools is for",
+        "paragraphs": [
+          "Organise documents with Merge, Split, Organize and Crop. Change their appearance with Edit, Stamps and Metadata. Convert between formats with the PDF Converter. Scan, secure and repair with OCR, Protect, Sign and Repair.",
+          "Every tool follows the same pattern: add a file, choose options, run it, and download the result."
+        ]
+      },
+      {
+        "heading": "Working privately",
+        "paragraphs": [
+          "No tool requires an account, and documents are processed on your device. After the page has loaded the tools keep working without an internet connection, which is the clearest proof that a file is not being uploaded.",
+          "Use this page as an overview; the dedicated page for each tool has its own steps and answers to common questions."
+        ]
+      }
+    ]
+  },
+  "/about": {
+    "sections": [
+      {
+        "heading": "Why Slice PDF is browser-first",
+        "paragraphs": [
+          "Most PDF tools send your document to a server. Slice PDF was built the other way round: the processing engines run in your browser, there is no backend that handles your files, and no account stands between you and a simple task.",
+          "The result is a tool that keeps working offline, costs nothing for the core features, and treats your documents as private by default."
+        ]
+      },
+      {
+        "heading": "How the project is sustained",
+        "paragraphs": [
+          "Slice PDF is an independent project. The tools are free, and optional support contributions help cover hosting, development and maintenance without putting basic features behind a paywall.",
+          "If you find a bug or want to suggest an improvement, the contact address on this page reaches the maintainer directly."
+        ]
+      }
+    ]
+  }
+}

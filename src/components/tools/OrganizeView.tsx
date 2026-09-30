@@ -63,10 +63,16 @@ export function OrganizeView() {
   const files = usePdfStore(s => s.files)
   const activeId = usePdfStore(s => s.activeId)
   const reset = usePdfStore(s => s.reset)
+  const continueToken = usePdfStore(s => s.continueToken)
   const setTool = usePdfStore(s => s.setTool)
   const [working, setWorking] = useState(false)
   const [progress, setProgress] = useState<number | undefined>(undefined)
   const [result, setResult] = useState<ProcessedOutput | null>(null)
+  // A carried-in result replaces whatever this view was showing: the
+  // success screen describes the file that was just produced, not the one
+  // now in the workspace. Matters most when carrying into this same tool,
+  // where the router sees no path change and nothing else would reset.
+  useEffect(() => { setResult(null) }, [continueToken])
   const abortControllerRef = useRef<AbortController | null>(null)
   
   const current = files.find((file) => file.id === activeId)
@@ -175,7 +181,8 @@ export function OrganizeView() {
 
   if (result) {
     return (
-      <SuccessScreen 
+      <SuccessScreen
+        outputs={result ? [result] : []}
         title="Document Ready!"
         description="Your PDF has been successfully organized, rotated, and filtered."
         actions={

@@ -354,7 +354,7 @@ function smallest(candidates: Candidate[]): Candidate | null {
   return candidates.reduce((min, c) => (c.bytes.length < min.bytes.length ? c : min))
 }
 
-async function compressPdfWorker(
+export async function compressPdfWorker(
   item: CompressPayload,
   level: CompressionLevel,
   progress?: (value: number) => void
@@ -420,4 +420,14 @@ async function compressPdfWorker(
   return outputFor(item, item.bytes, 'none', 0)
 }
 
-Comlink.expose({ compressPdfWorker })
+// Only register the RPC endpoint when this module really is a worker. It is
+// also imported directly — to run the compression inline where Web Workers do
+// not exist, and to exercise it in tests — and `Comlink.expose` reaches for
+// `self.addEventListener`, which is not there in either of those cases.
+if (
+  typeof self !== 'undefined' &&
+  typeof (self as unknown as { addEventListener?: unknown }).addEventListener === 'function' &&
+  typeof (globalThis as { document?: unknown }).document === 'undefined'
+) {
+  Comlink.expose({ compressPdfWorker })
+}

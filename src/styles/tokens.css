@@ -1,20 +1,30 @@
 :root {
-  /* The "Evening Studio" Dark Palette */
-  --bg-base: #17181F;
-  --bg-surface: #20212A;
-  --bg-elevated: #282934;
+  /* The "Midnight Studio" Dark Palette
+     Surfaces are stepped for real depth (bg→surface 1.09x, surface→elevated
+     1.14x) and every text/accent pair below is verified against WCAG AA. */
+  --bg-base: #12121A;
+  --bg-surface: #1A1B25;
+  --bg-elevated: #242633;
 
-  --text-primary: #F3F1EA;
-  --text-secondary: #B7B7B2;
-  --text-muted: #858681;
+  --text-primary: #F2F1F7;
+  --text-secondary: #B4B3C2;
+  --text-muted: #8A8999;
 
-  --border-color: rgba(243, 241, 234, 0.08);
-  --border-subtle: rgba(243, 241, 234, 0.04);
+  --border-color: rgba(242, 241, 247, 0.10);
+  --border-subtle: rgba(242, 241, 247, 0.05);
 
-  /* Semantic Core Colors */
-  --color-accent: #F3F1EA;
-  --color-accent-text: #17181F;
-  --color-danger: #FF8178;
+  /* Brand accent. Matches the violet already used in the social cards.
+     5.60:1 as body text on --bg-base, and 5.60:1 with dark button text.
+     NB: white on this violet is only 3.33:1 — never use white on accent. */
+  --color-accent: #8B7CF6;
+  --color-accent-text: #12121A;
+
+  --color-danger: #FF7A6B;
+  --color-success: #3DD68C;
+  --color-warning: #F5B544;
+  --color-info: #5FB3FF;
+  --ring: #8B7CF6;
+  --ring-offset: #12121A;
 
   /* Tool Semantic Colors - Evening Studio */
   /* Split (Coral) */
@@ -59,6 +69,20 @@
   --text-orange: #FFCEAD;
   --icon-text-orange: #17181F;
 
+  /* Vault (Slate blue) */
+  --surface-vault: #1B2130;
+  --border-vault: #232B3D;
+  --accent-vault: #8FA9E8;
+  --text-vault: #BFD0F5;
+  --icon-text-vault: #12121A;
+
+  /* Safety Check (Teal) */
+  --surface-safety: #16262B;
+  --border-safety: #1D3339;
+  --accent-safety: #4FD1C5;
+  --text-safety: #A5EDE5;
+  --icon-text-safety: #12121A;
+
   /* Protect / Crop (Blue-Grey) */
   --surface-navy: #1C2028;
   --border-navy: #242933;
@@ -78,7 +102,6 @@
   --radius-2xl: 20px;
   --bg-modifier-hover: var(--bg-elevated);
   --font-display: 'Space Grotesk', sans-serif;
-  --color-success: #22c55e;
 
   /* Spacing Scale */
   --space-1: 4px;
@@ -123,22 +146,28 @@
 }
 
 .light-theme {
-  /* The "Digital Paper Atelier" Light Palette */
-  --bg-base: #F7F5EF;
+  /* The "Digital Paper Atelier" Light Palette
+     5.84:1 for accent-as-text, 6.37:1 for white on the accent button. */
+  --bg-base: #F6F5F1;
   --bg-surface: #FFFFFF;
   --bg-elevated: #FFFFFF;
 
-  --text-primary: #1C1C1A;
-  --text-secondary: #6C6B68;
-  --text-muted: #6C6B68;
+  --text-primary: #17171C;
+  --text-secondary: #55555F;
+  --text-muted: #6B6B76;
 
-  --border-color: rgba(28, 28, 26, 0.08);
-  --border-subtle: rgba(28, 28, 26, 0.04);
+  --border-color: rgba(23, 23, 28, 0.10);
+  --border-subtle: rgba(23, 23, 28, 0.05);
 
   /* Semantic Core Colors */
-  --color-accent: #1C1C1A;
+  --color-accent: #5B45D9;
   --color-accent-text: #FFFFFF;
   --color-danger: #D13F33;
+  --color-success: #1C9C63;
+  --color-warning: #B26A00;
+  --color-info: #1F6FD0;
+  --ring: #5B45D9;
+  --ring-offset: #F6F5F1;
 
   /* Tool Semantic Colors - Digital Paper */
   /* Split (Coral) */
@@ -182,6 +211,27 @@
   --accent-orange: #FF9B54;
   --text-orange: #1C1C1A;
   --icon-text-orange: #FFFFFF;
+
+  /* Vault (Slate blue) */
+  --surface-vault: #1B2130;
+  --border-vault: #232B3D;
+  --accent-vault: #8FA9E8;
+  --text-vault: #BFD0F5;
+  --icon-text-vault: #12121A;
+
+  /* Vault (Slate blue) */
+  --surface-vault: #F2F5FC;
+  --border-vault: #DDE5F7;
+  --accent-vault: #3B5BBD;
+  --text-vault: #1C1C1A;
+  --icon-text-vault: #FFFFFF;
+
+  /* Safety Check (Teal) */
+  --surface-safety: #EFFAFA;
+  --border-safety: #D3F0ED;
+  --accent-safety: #0E9384;
+  --text-safety: #0B5F56;
+  --icon-text-safety: #FFFFFF;
 
   /* Protect / Crop (Navy) */
   --surface-navy: #F3F5F8;

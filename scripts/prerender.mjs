@@ -10,6 +10,10 @@ const DIST = path.join(ROOT, 'dist')
 const PUBLIC = path.join(ROOT, 'public')
 const SITE_URL = 'https://slicepdf.site'
 const PORT = 4319
+// Stable fallback for pages whose content carries no explicit date. Using the
+// build date here would make every tool URL's lastmod churn on each deploy,
+// which Google learns to distrust.
+const CONTENT_DATE = '2026-09-29'
 
 const toolRoutes = JSON.parse(await readFile(path.join(ROOT, 'src', 'seo', 'routes.json'), 'utf8'))
 const guideRoutes = JSON.parse(await readFile(path.join(ROOT, 'src', 'seo', 'guides.json'), 'utf8'))
@@ -38,6 +42,14 @@ const TYPES = {
 
 function typeFor(file) {
   return TYPES[path.extname(file).toLowerCase()] ?? 'application/octet-stream'
+}
+
+function escapeHtml(value) {
+  return String(value)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
 }
 
 async function exists(file) {
@@ -78,12 +90,14 @@ function startServer() {
 }
 
 function buildSitemap() {
-  const today = new Date().toISOString().slice(0, 10)
   const entries = routes
     .map((r) => {
       const loc = `${SITE_URL}${r.path === '/' ? '/' : r.path}`
       const priority = (r.priority ?? 0.6).toFixed(1)
-      return `  <url>\n    <loc>${loc}</loc>\n    <lastmod>${today}</lastmod>\n    <changefreq>${r.changefreq ?? 'monthly'}</changefreq>\n    <priority>${priority}</priority>\n  </url>`
+      // Prefer a real per-page content date over the build date so lastmod stays
+      // meaningful (Google distrusts a sitemap where every URL changes daily).
+      const lastmod = r.updated ?? r.date ?? CONTENT_DATE
+      return `  <url>\n    <loc>${loc}</loc>\n    <lastmod>${lastmod}</lastmod>\n    <changefreq>${r.changefreq ?? 'monthly'}</changefreq>\n    <priority>${priority}</priority>\n  </url>`
     })
     .join('\n')
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${entries}\n</urlset>\n`
@@ -126,24 +140,44 @@ function build404() {
 `
 }
 
-async function buildOgImage(context) {
+/**
+ * Builds a distinct 1200x630 social card per route so link previews show the
+ * page's own headline instead of one generic site-wide image. Written to
+ * dist/og<path>.png and served at https://slicepdf.site/og<path>.png.
+ */
+async function buildOgImages(context, routes) {
   const page = await context.newPage()
   await page.setViewportSize({ width: 1200, height: 630 })
-  await page.setContent(`<!doctype html>
+
+  for (const route of routes) {
+    const isHome = route.path === '/'
+    const isGuide = route.type === 'guide'
+    const isLegal = route.type === 'legal'
+    const eyebrow = isHome ? 'Slice PDF' : isGuide ? 'Guide' : isLegal ? 'Policies' : 'PDF tool'
+    const headline = isHome ? 'Private PDF tools that run in your browser' : route.h1
+    const subtitle = isHome
+      ? 'Merge, split, compress, convert, edit, sign and OCR PDFs. Your files never leave your device.'
+      : route.description
+    // Keep long headlines legible instead of letting them overflow the card.
+    const size = headline.length <= 42 ? 72 : headline.length <= 68 ? 58 : 46
+
+    await page.setContent(`<!doctype html>
 <html><head><meta charset="utf-8" /><style>
   * { box-sizing: border-box; }
   body { margin: 0; width: 1200px; height: 630px; background: #17181F; color: #F3F1EA;
     font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; display: flex; flex-direction: column;
-    justify-content: center; padding: 80px; }
-  .brand { font-size: 30px; font-weight: 700; letter-spacing: -0.5px; opacity: 0.85; margin-bottom: 28px; }
-  h1 { font-size: 76px; line-height: 1.05; margin: 0 0 24px; max-width: 900px; letter-spacing: -2px; }
-  p { font-size: 30px; color: #b9b6ad; margin: 0; max-width: 820px; line-height: 1.4; }
-  .dots { display: flex; gap: 14px; margin-top: 48px; }
+    justify-content: center; padding: 80px; overflow: hidden; }
+  .eyebrow { font-size: 26px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase;
+    color: #8B7CF6; margin-bottom: 26px; }
+  h1 { font-size: ${size}px; line-height: 1.06; margin: 0 0 26px; max-width: 1000px; letter-spacing: -2px;
+    overflow: hidden; }
+  p { font-size: 28px; color: #b9b6ad; margin: 0; max-width: 980px; line-height: 1.4; overflow: hidden; }
+  .dots { display: flex; gap: 14px; margin-top: 44px; }
   .dot { width: 22px; height: 22px; border-radius: 50%; }
 </style></head><body>
-  <div class="brand">Slice PDF</div>
-  <h1>Private PDF tools that run in your browser</h1>
-  <p>Merge, split, compress, convert, edit, sign and OCR PDFs. Your files never leave your device.</p>
+  <div class="eyebrow">${escapeHtml(eyebrow)}</div>
+  <h1>${escapeHtml(headline)}</h1>
+  <p>${escapeHtml(subtitle)}</p>
   <div class="dots">
     <span class="dot" style="background:#8B7CF6"></span>
     <span class="dot" style="background:#4ADE80"></span>
@@ -152,10 +186,15 @@ async function buildOgImage(context) {
     <span class="dot" style="background:#60A5FA"></span>
   </div>
 </body></html>`, { waitUntil: 'load' })
-  const target = path.join(DIST, 'og-image.png')
-  await page.screenshot({ path: target })
+
+    const slug = isHome ? 'home' : route.path
+    const target = path.join(DIST, 'og', `${slug}.png`)
+    await mkdir(path.dirname(target), { recursive: true })
+    await page.screenshot({ path: target })
+    if (isHome) await copyFile(target, path.join(PUBLIC, 'og-image.png'))
+  }
+
   await page.close()
-  await copyFile(target, path.join(PUBLIC, 'og-image.png'))
 }
 
 /**
@@ -229,7 +268,7 @@ async function main() {
     process.stdout.write(`  prerendered ${route.path}\n`)
   }
 
-  await buildOgImage(context)
+  await buildOgImages(context, routes)
 
   for (const { route, html } of captured) {
     const dir = route.path === '/' ? DIST : path.join(DIST, route.path)

@@ -1,5 +1,5 @@
-import { SITE_CONTACT, type SeoRoute } from '../seo/routes'
-import { RelatedLinks, SiteFooter } from './SeoNav'
+import { formatDate, SITE_CONTACT, type SeoRoute } from '../seo/routes'
+import { Breadcrumbs, RelatedLinks, SiteFooter } from './SeoNav'
 import { RazorpayButton } from './RazorpayButton'
 
 function slugify(heading: string): string {
@@ -10,13 +10,6 @@ function slugify(heading: string): string {
     .replace(/\s+/g, '-')
 }
 
-function formatDate(iso?: string): string {
-  if (!iso) return ''
-  const d = new Date(`${iso}T00:00:00Z`)
-  if (Number.isNaN(d.getTime())) return iso
-  return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
-}
-
 /** Shared layout for the policy pages (Terms, Privacy, Refund, Cancellation, Support). */
 export function LegalView({ route }: { route: SeoRoute }) {
   const sections = route.sections ?? []
@@ -25,6 +18,7 @@ export function LegalView({ route }: { route: SeoRoute }) {
   return (
     <article className="seoContent legalContent" id="seo-content" aria-labelledby="seo-title">
       <div className="seoContent-inner">
+        <Breadcrumbs route={route} />
         <h1 id="seo-title" className="seo-title">{route.h1}</h1>
         {updated && <p className="legal-updated">Last updated: {updated}</p>}
         <p className="seo-intro">{route.intro}</p>

@@ -1,4 +1,5 @@
 import { test } from '@playwright/test'
+import { waitForStableLayout } from './support'
 
 const WIDTHS = [320, 360, 375, 390, 412, 430, 480, 600, 768, 800, 1024, 1280, 1366, 1440, 1600, 1920, 2560]
 
@@ -7,7 +8,12 @@ const TOOLS = [
   'forms', 'crop', 'stamps', 'security', 'scan', 'repair', 'meta', 'batchScan'
 ]
 
-test.setTimeout(180000)
+// 14 tools x 17 widths is 238 layout measurements in a single test, and a
+// settled run of it takes about two minutes on its own. Against a three minute
+// budget that only leaves enough headroom to pass while the machine happens to
+// be idle, so it failed as a timeout whenever the rest of the suite ran in
+// parallel alongside it. The assertion is fine; the budget was not.
+test.setTimeout(600000)
 
 async function measureOverflow(page: any) {
   return page.evaluate(() => {
@@ -26,7 +32,7 @@ test('all tools render without horizontal overflow at every target width', async
 
     for (const width of WIDTHS) {
       await page.setViewportSize({ width, height: 844 })
-      await page.waitForTimeout(80)
+      await waitForStableLayout(page)
       const overflow = await measureOverflow(page)
       if (overflow > 1) {
         throw new Error(`Horizontal overflow (${overflow}px) for tool "${tool}" at ${width}px`)
@@ -39,7 +45,7 @@ test('dashboard renders without horizontal overflow at every target width', asyn
   await page.goto('/')
   for (const width of WIDTHS) {
     await page.setViewportSize({ width, height: 844 })
-    await page.waitForTimeout(80)
+    await waitForStableLayout(page)
     const overflow = await measureOverflow(page)
     if (overflow > 1) {
       throw new Error(`Horizontal overflow (${overflow}px) for dashboard at ${width}px`)

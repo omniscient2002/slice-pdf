@@ -96,7 +96,9 @@ export function Navigation() {
           >
             <ArrowLeft size={16} strokeWidth={2.5} /> Back to Tools
             {files.length > 0 && (
-              <span style={{ 
+              <span
+                className="navFileCount"
+                style={{
                 background: 'var(--color-accent)', 
                 color: 'var(--color-accent-text)', 
                 padding: '2px 8px', 
@@ -104,7 +106,8 @@ export function Navigation() {
                 fontSize: '11px', 
                 fontWeight: 600,
                 marginLeft: '8px'
-              }}>
+              }}
+              >
                 {files.length} {files.length === 1 ? 'file' : 'files'}
               </span>
             )}

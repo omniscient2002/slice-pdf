@@ -3,21 +3,42 @@ import { loadPdfDocument } from './fileHelpers'
 
 /**
  * Splits a PDF file based on page boundary points.
+ *
+ * `options.lastPage` bounds the result. It exists because "split into pages
+ * 1-3, 8-10" means four files, not four files where the last one also contains
+ * pages 11 onwards — the original ran to the end of the document, so naming a
+ * range that did not reach the last page silently appended everything the user
+ * had excluded. Callers that want the whole tail (the Split tool, and the
+ * "one file per page" flow mode) simply do not pass it.
  */
-export async function splitPdf(item: PdfFile, points: number[], progress?: (value: number) => void, signal?: AbortSignal): Promise<ProcessedOutput[]> {
+export async function splitPdf(
+  item: PdfFile,
+  points: number[],
+  progress?: (value: number) => void,
+  signal?: AbortSignal,
+  options: { lastPage?: number } = {}
+): Promise<ProcessedOutput[]> {
   const { PDFDocument } = await import('pdf-lib')
   const source = await loadPdfDocument(item, {})
   // Use the real page count from the loaded document rather than the UI cache,
   // which can be stale (e.g. after a previous operation rewrote the file).
   const pageCount = source.getPageCount()
   if (pageCount === 0) throw new Error('This PDF has no pages to split.')
-  // Sanitize split points: integers strictly inside (0, pages), sorted, de-duplicated.
+
+  // Clamp rather than trust: a caller passing 999 for a 20-page document should
+  // get 20 pages, not an error and not an empty result.
+  const lastPage = options.lastPage === undefined
+    ? pageCount
+    : Math.min(pageCount, Math.max(1, Math.round(options.lastPage)))
+  if (lastPage < 1) throw new Error('This PDF has no pages to split.')
+
+  // Sanitize split points: integers strictly inside (0, lastPage), sorted, de-duplicated.
   const cleaned = Array.from(new Set(
     points
       .map(p => Math.round(p))
-      .filter(p => Number.isInteger(p) && p > 0 && p < pageCount)
+      .filter(p => Number.isInteger(p) && p > 0 && p < lastPage)
   )).sort((a, b) => a - b)
-  const boundaries = [0, ...cleaned, pageCount]
+  const boundaries = [0, ...cleaned, lastPage]
   const results: ProcessedOutput[] = []
   for (let index = 0; index < boundaries.length - 1; index += 1) {
     if (signal?.aborted) throw new Error('Aborted')
@@ -135,7 +156,9 @@ export async function organizePdf(
   const bytes = await outDoc.save()
   return {
     id: crypto.randomUUID(),
-    name: `organized_${file.name}`,
+    // file.name already includes ".pdf"; concatenating blindly produced
+    // "organized_report.pdf.pdf".
+    name: `organized_${file.name.replace(/\.pdf$/i, '')}.pdf`,
     bytes,
     type: 'application/pdf'
   }

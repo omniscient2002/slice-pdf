@@ -1,4 +1,46 @@
-import { routes, type SeoRoute } from '../seo/routes'
+import { routes, GUIDES_PATH, pageType, type SeoRoute } from '../seo/routes'
+
+interface Crumb {
+  name: string
+  href: string
+}
+
+/**
+ * Visible breadcrumb trail. Mirrors the BreadcrumbList JSON-LD emitted by
+ * useSeo so the structured data always matches what a user (and Google) can see.
+ */
+export function Breadcrumbs({ route }: { route: SeoRoute }) {
+  if (route.path === '/') return null
+
+  const type = pageType(route)
+  const crumbs: Crumb[] = [{ name: 'Home', href: '/' }]
+
+  if (type === 'guide' || type === 'guides-index') {
+    crumbs.push({ name: 'Guides', href: GUIDES_PATH })
+  }
+  if (type !== 'guides-index') {
+    crumbs.push({ name: route.h1, href: route.path })
+  }
+
+  return (
+    <nav className="seo-breadcrumbs" aria-label="Breadcrumb">
+      <ol>
+        {crumbs.map((crumb, i) => {
+          const isLast = i === crumbs.length - 1
+          return (
+            <li key={crumb.href}>
+              {isLast ? (
+                <span aria-current="page">{crumb.name}</span>
+              ) : (
+                <a href={crumb.href}>{crumb.name}</a>
+              )}
+            </li>
+          )
+        })}
+      </ol>
+    </nav>
+  )
+}
 
 export function RelatedLinks({ route }: { route: SeoRoute }) {
   const related = route.related

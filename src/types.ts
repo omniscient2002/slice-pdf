@@ -10,7 +10,7 @@ export type ToolId =
   | 'batchScan'
   | 'founder'
   | 'guide' | 'guides'
-  | 'legal'
+  | 'legal' | 'flows' | 'safety' | 'vault'
 
 export interface PdfFile {
   id: string
@@ -46,6 +46,11 @@ export interface ProcessedOutput {
   strategy?: string
   /** Number of embedded images recompressed (image-based strategies). */
   imageCount?: number
+  /**
+   * Non-fatal problems the user should know about, e.g. a repair that silently
+   * dropped pages. Surfaced in the UI so we never overstate what happened.
+   */
+  warnings?: string[]
 }
 
 export interface ScannedPage {

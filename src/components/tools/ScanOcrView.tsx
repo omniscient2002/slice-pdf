@@ -28,9 +28,15 @@ const FILTERS: { id: ScanFilter; label: string }[] = [
 
 export function ScanOcrView() {
   const setTool = usePdfStore(s => s.setTool)
+  const continueToken = usePdfStore(s => s.continueToken)
   const [working, setWorking] = useState(false)
   const [progressMsg, setProgressMsg] = useState('')
   const [result, setResult] = useState<ProcessedOutput | null>(null)
+  // A carried-in result replaces whatever this view was showing: the
+  // success screen describes the file that was just produced, not the one
+  // now in the workspace. Matters most when carrying into this same tool,
+  // where the router sees no path change and nothing else would reset.
+  useEffect(() => { setResult(null) }, [continueToken])
   const [pages, setPages] = useState<ScannedPage[]>([])
   const [language, setLanguage] = useState('eng')
   const { scan } = useDocumentScanner()
@@ -264,9 +270,11 @@ export function ScanOcrView() {
     if (pages.length === 0) return toast.error('Capture at least one page.')
     setWorking(true)
     try {
+      const stamp = new Date()
+      const datePart = `${stamp.getFullYear()}${String(stamp.getMonth() + 1).padStart(2, '0')}${String(stamp.getDate()).padStart(2, '0')}`
       const output = await performOcr(pages, language, (status, p) => {
         setProgressMsg(`${status} (${Math.round(p * 100)}%)`)
-      })
+      }, `scanned_${datePart}_${stamp.getTime().toString().slice(-6)}`)
 
       setResult(output)
       toast.success('Searchable PDF is ready to download!')
@@ -323,7 +331,8 @@ export function ScanOcrView() {
 
   if (result) {
     return (
-      <SuccessScreen 
+      <SuccessScreen
+        outputs={result ? [result] : []}
         title="Document Scanned!"
         description="Your PDF is ready to download."
         actions={

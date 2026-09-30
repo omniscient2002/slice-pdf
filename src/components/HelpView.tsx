@@ -31,7 +31,7 @@ export function HelpView() {
   return (
     <div className="helpContainer">
       <motion.div variants={container} initial="hidden" animate="show">
-        <motion.h1 variants={item} className="help-hero-title">Welcome to Slice.</motion.h1>
+        <motion.p variants={item} className="help-hero-title">Welcome to Slice.</motion.p>
         <motion.p variants={item} className="help-hero-subtitle">Your Complete Client-Side PDF Super Suite.</motion.p>
         
         <motion.div variants={item} className="help-privacy-callout">

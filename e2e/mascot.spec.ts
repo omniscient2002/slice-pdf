@@ -14,15 +14,15 @@ async function open(page: Page, path = '/') {
 test.describe('Mascot companion', () => {
   test('first visit introduces Snip and can be dismissed', async ({ page }) => {
     await open(page)
-    await expect(page.getByText(/I'm Snip/)).toBeVisible({ timeout: 6000 })
+    await expect(page.getByText(/Snip/)).toBeVisible({ timeout: 6000 })
     await page.getByRole('button', { name: "Let's go" }).click()
-    await expect(page.getByText(/I'm Snip/)).toBeHidden()
+    await expect(page.getByText(/Snip/)).toBeHidden()
     await expect(page.locator('.mascot-character')).toBeVisible()
   })
 
   test('muting hides the companion and persists across reloads', async ({ page }) => {
     await open(page)
-    await expect(page.getByText(/I'm Snip/)).toBeVisible({ timeout: 6000 })
+    await expect(page.getByText(/Snip/)).toBeVisible({ timeout: 6000 })
     await page.getByRole('button', { name: 'Mute me' }).click()
     await expect(page.locator('.mascot-character')).toHaveCount(0)
 
@@ -31,13 +31,16 @@ test.describe('Mascot companion', () => {
     expect(await page.evaluate(() => localStorage.getItem('mascotEnabled'))).toBe('false')
   })
 
-  test('clicking the companion gives a short reaction', async ({ page }) => {
+  test('clicking the companion gives a short, useful reaction', async ({ page }) => {
     await open(page)
     await page.getByRole('button', { name: "Let's go" }).click()
-    await expect(page.getByText(/I'm Snip/)).toBeHidden()
+    await expect(page.getByText(/Snip/)).toBeHidden()
     await page.locator('.mascot-character').click()
     await expect(page.locator('.mascot-bubble')).toBeVisible()
-    await expect(page.locator('.mascot-bubble')).toContainText(/found me|Again|live here|bonded/i)
+    // The opening replies carry real information; later ones turn playful.
+    await expect(page.locator('.mascot-bubble')).toContainText(
+      /your browser|Drag me|OCR|Repair|found me|Again|live here|bonded/i
+    )
   })
 
   test('companion is present on tool pages and can be muted from settings', async ({ page }) => {
@@ -62,7 +65,7 @@ test.describe('Mascot companion', () => {
     await page.emulateMedia({ reducedMotion: 'reduce' })
     await open(page)
     await page.getByRole('button', { name: "Let's go" }).click()
-    await expect(page.getByText(/I'm Snip/)).toBeHidden()
+    await expect(page.getByText(/Snip/)).toBeHidden()
     await expect(page.locator('.mascot-character')).toBeVisible()
     await page.locator('.mascot-character').click()
     await expect(page.locator('.mascot-bubble')).toBeVisible()

@@ -77,7 +77,8 @@ export function ConvertView() {
 
   if (results.length > 0) {
     return (
-      <SuccessScreen 
+      <SuccessScreen
+        outputs={results}
         title="Conversion Complete!"
         description={`Your ${files.length > 1 ? 'files have' : 'file has'} been successfully converted.`}
         actions={

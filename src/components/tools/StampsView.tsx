@@ -1,7 +1,8 @@
-import { useState } from 'react'
-import { Download, Type, Hash, LoaderCircle, Check } from 'lucide-react'
+import { useState , useEffect} from 'react'
+import { Download, Type, Hash, LoaderCircle, Check, AlertTriangle } from 'lucide-react'
 import { toast } from 'sonner'
 import { addWatermark, addPageNumbers } from '../../services/pdfFormat'
+import { hasUnsupportedGlyphs } from '../../services/pdfText'
 import { download } from '../../services/fileHelpers'
 import type { ProcessedOutput } from '../../types'
 import { usePdfStore } from '../../store'
@@ -13,9 +14,15 @@ export function StampsView() {
   const files = usePdfStore(s => s.files)
   const activeId = usePdfStore(s => s.activeId)
   const reset = usePdfStore(s => s.reset)
+  const continueToken = usePdfStore(s => s.continueToken)
   const setTool = usePdfStore(s => s.setTool)
   const [working, setWorking] = useState(false)
   const [result, setResult] = useState<ProcessedOutput | null>(null)
+  // A carried-in result replaces whatever this view was showing: the
+  // success screen describes the file that was just produced, not the one
+  // now in the workspace. Matters most when carrying into this same tool,
+  // where the router sees no path change and nothing else would reset.
+  useEffect(() => { setResult(null) }, [continueToken])
   
   const current = files.find((file) => file.id === activeId)
   
@@ -43,7 +50,8 @@ export function StampsView() {
 
   if (result) {
     return (
-      <SuccessScreen 
+      <SuccessScreen
+        outputs={result ? [result] : []}
         title="Document Ready!"
         description="Your PDF has been successfully processed."
         actions={
@@ -97,6 +105,19 @@ export function StampsView() {
                 className="input"
                 style={{ width: '100%', marginBottom: 'var(--space-6)', textAlign: 'center' }}
               />
+              {/* The built-in PDF standard fonts only cover WinAnsi (CP-1252).
+                  Unsupported characters are silently replaced with spaces, which
+                  produces a watermark with blank gaps. Warn before that happens. */}
+              {hasUnsupportedGlyphs(watermarkText) && (
+                <div className="glyphWarning" role="alert" style={{ marginBottom: 'var(--space-6)' }}>
+                  <AlertTriangle size={16} aria-hidden="true" />
+                  <span>
+                    Some characters in this text cannot be drawn with the standard PDF font and
+                    will be left blank. Latin text works; scripts such as Chinese, Japanese,
+                    Korean, Arabic, Devanagari and emoji do not.
+                  </span>
+                </div>
+              )}
             </>
           ) : (
             <div style={{ marginBottom: 24 }}>

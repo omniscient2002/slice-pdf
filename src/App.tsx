@@ -9,6 +9,9 @@ import { SeoContent } from './components/SeoContent'
 import { GuideView } from './components/GuideView'
 import { LegalView } from './components/LegalView'
 import { GuidesIndexView } from './components/GuidesIndexView'
+import { FlowsView } from './components/FlowsView'
+import { SafetyView } from './components/tools/SafetyView'
+import { VaultView } from './components/VaultView'
 import { mascot, useMascotStore } from './mascot'
 
 // Lazy: keeps framer-motion (used by the mascot and the dashboard) out of the
@@ -34,6 +37,8 @@ const ToolMeta: Record<string, { label: string }> = {
   repair: { label: 'Repair' },
   meta: { label: 'Metadata' },
   batchScan: { label: 'Batch Scan' },
+  safety: { label: 'Safety' },
+  vault: { label: 'Vault' },
   founder: { label: 'About' },
 }
 
@@ -55,7 +60,10 @@ const ToolViews: Record<string, React.ComponentType> = {
   batchScan: lazy(() => import('./components/tools/BatchScanCompressView').then(m => ({ default: m.BatchScanCompressView }))),
   help: lazy(() => import('./components/HelpView').then(m => ({ default: m.HelpView }))),
   founder: lazy(() => import('./components/FounderView').then(m => ({ default: m.FounderView }))),
-  guides: GuidesIndexView
+  guides: GuidesIndexView,
+  flows: FlowsView,
+  safety: lazy(() => import('./components/tools/SafetyView').then(m => ({ default: m.SafetyView }))),
+  vault: VaultView
 }
 
 function ToolLoading() {
@@ -277,8 +285,29 @@ export default function App() {
 
   const ActiveComponent = ToolViews[activeTool]
   const routeKind = pageType(route)
-  const isGuide = routeKind === 'guide'
+  const isGuide = routeKind === 'guide' || routeKind === 'editorial'
   const isLegal = routeKind === 'legal'
+
+  /*
+   * Start every route at the top.
+   *
+   * This app does its own routing, so the browser never performs a navigation
+   * and never resets the scroll position for it. Moving from the tool grid —
+   * which is thousands of pixels tall — to a tool therefore left that tool
+   * showing from wherever the previous page happened to be scrolled to, which
+   * reads as a page that failed to render its top.
+   *
+   * Skipped on the very first render: that is a fresh load or a reload, where
+   * the browser restoring the reading position is what the reader asked for.
+   */
+  const isFirstRender = useRef(true)
+  useEffect(() => {
+    if (isFirstRender.current) {
+      isFirstRender.current = false
+      return
+    }
+    window.scrollTo({ top: 0, left: 0, behavior: 'auto' })
+  }, [activePath])
 
   return (
     <main className="app">
@@ -314,7 +343,10 @@ export default function App() {
 
       {!isGuide && !isLegal && <SeoContent route={route} />}
 
-      <MascotMount />
+      {/* The batch scanner is a full-screen capture overlay. The companion
+          floated over its bottom-right controls and swallowed taps on "Done"
+          (the mascot button sat directly on top of it at desktop sizes). */}
+      {activeTool !== 'batchScan' && <MascotMount />}
     </main>
   )
 }

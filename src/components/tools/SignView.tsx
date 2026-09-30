@@ -1,4 +1,4 @@
-import { useState, useRef } from 'react'
+import { useState, useRef , useEffect} from 'react'
 import { Download, PenTool, Eraser, LoaderCircle, FileCheck } from 'lucide-react'
 import { toast } from 'sonner'
 import { flattenForm, signPdf } from '../../services/pdfForms'
@@ -14,9 +14,15 @@ export function SignView() {
   const files = usePdfStore(s => s.files)
   const activeId = usePdfStore(s => s.activeId)
   const reset = usePdfStore(s => s.reset)
+  const continueToken = usePdfStore(s => s.continueToken)
   const setTool = usePdfStore(s => s.setTool)
   const [working, setWorking] = useState(false)
   const [result, setResult] = useState<ProcessedOutput | null>(null)
+  // A carried-in result replaces whatever this view was showing: the
+  // success screen describes the file that was just produced, not the one
+  // now in the workspace. Matters most when carrying into this same tool,
+  // where the router sees no path change and nothing else would reset.
+  useEffect(() => { setResult(null) }, [continueToken])
   
   const current = files.find((file) => file.id === activeId)
   const [mode, setMode] = useState<'sign' | 'flatten'>('sign')
@@ -122,7 +128,8 @@ export function SignView() {
 
   if (result) {
     return (
-      <SuccessScreen 
+      <SuccessScreen
+        outputs={result ? [result] : []}
         title="Document Ready!"
         description={`Your PDF has been successfully ${mode === 'flatten' ? 'flattened' : 'signed'}.`}
         actions={

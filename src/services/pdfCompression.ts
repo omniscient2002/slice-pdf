@@ -10,6 +10,16 @@ export async function compressPdf(
   progress?: (value: number) => void, 
   signal?: AbortSignal
 ): Promise<ProcessedOutput[]> {
+  if (signal?.aborted) throw new Error('Aborted')
+
+  // No Web Worker here — a server render, or a test run under Node. The work
+  // itself is a plain async function, so run it inline rather than fail: a
+  // missing worker is a performance detail, not a reason to refuse the job.
+  if (typeof Worker === 'undefined') {
+    const { compressPdfWorker } = await import('./pdfCompression.worker')
+    return compressPdfWorker(await payloadFor(item), level, progress)
+  }
+
   // Dedicated worker per call so aborting one compression never cancels a
   // concurrent job, and the worker is always torn down when done.
   const worker = new Worker(new URL('./pdfCompression.worker.ts', import.meta.url), { type: 'module' })
@@ -31,13 +41,7 @@ export async function compressPdf(
     throw new Error('Aborted')
   }
 
-  const payload: CompressPayload = {
-    id: item.id,
-    name: item.name,
-    pages: item.pages,
-    bytes: new Uint8Array(item.bytes || await item.file.arrayBuffer()),
-    size: item.size
-  }
+  const payload = await payloadFor(item)
 
   try {
     return await new Promise<ProcessedOutput[]>((resolve, reject) => {
@@ -59,5 +63,17 @@ export async function compressPdf(
     })
   } finally {
     cleanup()
+  }
+}
+
+/** Everything the worker needs, and nothing that cannot cross a boundary. */
+async function payloadFor(item: PdfFile): Promise<CompressPayload> {
+  const raw = item.bytes ?? (await item.file.arrayBuffer())
+  return {
+    id: item.id,
+    name: item.name,
+    pages: item.pages,
+    bytes: raw instanceof ArrayBuffer ? new Uint8Array(raw) : new Uint8Array(raw),
+    size: item.size || (raw as ArrayBuffer).byteLength,
   }
 }

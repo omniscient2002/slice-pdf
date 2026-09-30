@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import { Download, Crop } from 'lucide-react'
+import { Download, Crop, AlertTriangle } from 'lucide-react'
 import { toast } from 'sonner'
 import { download, buildZip } from '../../services/fileHelpers'
 import { cropPdf } from '../../services/pdfCrop'
@@ -102,7 +102,20 @@ export function CropView() {
       <EmptyState 
         title="Crop PDF"
         description="Trim PDF margins, change page size and set up N-up document layouts."
-      />
+      >
+        {/* Cropping only sets a CropBox: the hidden content is still present in the
+            file and stays extractable. People crop to "hide" personal data, so this
+            must be stated plainly rather than left to be discovered later. */}
+        <div className="cropRedactionWarning" role="note">
+          <AlertTriangle size={18} aria-hidden="true" />
+          <div>
+            <strong>Cropping hides content, it does not delete it.</strong>{' '}
+            The cropped-away area is still inside the file and can be recovered by anyone.
+            Never crop a document to hide personal or sensitive information — use the
+            redaction tool when you need information truly removed.
+          </div>
+        </div>
+      </EmptyState>
     )
   }
 

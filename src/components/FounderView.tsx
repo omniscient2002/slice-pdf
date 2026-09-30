@@ -24,7 +24,7 @@ export function FounderView() {
             height={88}
           />
           <span className="eyebrow">About Slice</span>
-          <h1 className="founder-hero-title">The story behind the slice.</h1>
+          <p className="founder-hero-title">The story behind the slice.</p>
           <span className="founder-version">Version 2.0</span>
           <p className="founder-hero-subtitle">
             PDF tools should be fast, private, and free of account walls. Slice was built so your

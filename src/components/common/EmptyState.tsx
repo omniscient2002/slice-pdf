@@ -29,9 +29,11 @@ interface EmptyStateProps {
   title: string
   description: string
   compact?: boolean
+  /** Optional notice rendered under the upload control (e.g. safety warnings). */
+  children?: React.ReactNode
 }
 
-export function EmptyState({ title, description, compact }: EmptyStateProps) {
+export function EmptyState({ title, description, compact, children }: EmptyStateProps) {
   const activeTool = usePdfStore(s => s.activeTool)
   const icon = ToolIcons[activeTool]
 
@@ -52,6 +54,7 @@ export function EmptyState({ title, description, compact }: EmptyStateProps) {
         <h2>{title}</h2>
         <p>{description}</p>
         <Upload compact={compact} />
+        {children}
       </div>
     </div>
   )

@@ -17,10 +17,16 @@ export function EditAnnotateView() {
   const files = usePdfStore(s => s.files)
   const activeId = usePdfStore(s => s.activeId)
   const reset = usePdfStore(s => s.reset)
+  const continueToken = usePdfStore(s => s.continueToken)
   const setTool = usePdfStore(s => s.setTool)
   const updateFile = usePdfStore(s => s.updateFile)
   const [working, setWorking] = useState(false)
   const [result, setResult] = useState<ProcessedOutput | null>(null)
+  // A carried-in result replaces whatever this view was showing: the
+  // success screen describes the file that was just produced, not the one
+  // now in the workspace. Matters most when carrying into this same tool,
+  // where the router sees no path change and nothing else would reset.
+  useEffect(() => { setResult(null) }, [continueToken])
   
   const current = files.find((file) => file.id === activeId)
   
@@ -289,7 +295,8 @@ export function EditAnnotateView() {
 
   if (result) {
     return (
-      <SuccessScreen 
+      <SuccessScreen
+        outputs={result ? [result] : []}
         title="Document Ready!"
         description="Your annotations have been flattened into the PDF."
         actions={

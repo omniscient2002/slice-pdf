@@ -4,17 +4,36 @@
 // become spaces rather than crashing.
 const WINANSI_UNDEFINED = new Set([0x81, 0x8d, 0x8f, 0x90, 0x9d])
 
+function isWinAnsiSafeCode(code: number): boolean {
+  const printable = code >= 0x20 && code <= 0xff
+  return printable
+    ? (code <= 0x7e || (code >= 0xa0 && !WINANSI_UNDEFINED.has(code)))
+    : false
+}
+
 export function toWinAnsiSafe(text: string): string {
   let out = ''
   for (let i = 0; i < text.length; i++) {
-    const code = text.charCodeAt(i)
-    const printable = code >= 0x20 && code <= 0xff
-    const safe = printable
-      ? (code <= 0x7e || (code >= 0xa0 && !WINANSI_UNDEFINED.has(code)))
-      : false
-    out += safe ? text[i] : ' '
+    out += isWinAnsiSafeCode(text.charCodeAt(i)) ? text[i] : ' '
   }
   return out
+}
+
+/**
+ * True when `text` contains characters the built-in PDF standard fonts cannot
+ * represent (CJK, Arabic, Devanigari, Thai, emoji, ...). Those characters are
+ * silently replaced with spaces by toWinAnsiSafe, which produces a file that
+ * looks fine but has blank gaps. Callers use this to warn rather than ship
+ * silently broken output.
+ *
+ * Note: this is a mitigation, not a fix. The real fix is embedding a Unicode
+ * font via @pdf-lib/fontkit so the characters render.
+ */
+export function hasUnsupportedGlyphs(text: string): boolean {
+  for (let i = 0; i < text.length; i++) {
+    if (!isWinAnsiSafeCode(text.charCodeAt(i))) return true
+  }
+  return false
 }
 
 export interface WidthMeasurer {

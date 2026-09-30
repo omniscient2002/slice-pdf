@@ -110,4 +110,53 @@ describe('pdfCore', () => {
     expect(out2.getPageCount()).toBe(1)
     expect(out3.getPageCount()).toBe(2)
   })
+
+  describe('splitPdf lastPage', () => {
+    const doc = async (pages: number) => {
+      const pdf = await PDFDocument.create()
+      for (let i = 0; i < pages; i += 1) pdf.addPage()
+      const bytes = await pdf.save()
+      return {
+        id: 'd', name: 'd.pdf', pages, bytes,
+        file: new File([bytes as any], 'd.pdf', { type: 'application/pdf' }),
+      } as any
+    }
+
+    it('stops at the page named, instead of sweeping in the whole tail', async () => {
+      // The regression this exists for: cutting at 2 and 10 in a 20-page
+      // document used to produce 2 / 8 / *the other ten pages*, so a user who
+      // named pages 1-2 and 11-12 got pages 13-20 they never asked for.
+      const result = await splitPdf(await doc(20), [2, 10], undefined, undefined, { lastPage: 12 })
+      expect(result).toHaveLength(3)
+      expect(result[0].name).toBe('d_pages_1-2.pdf')
+      expect(result[1].name).toBe('d_pages_3-10.pdf')
+      expect(result[2].name).toBe('d_pages_11-12.pdf')
+      expect(result.reduce((n, r) => n + r.bytes.byteLength, 0)).toBeGreaterThan(0)
+    })
+
+    it('runs to the end of the document when no bound is given', async () => {
+      const result = await splitPdf(await doc(10), [4])
+      expect(result).toHaveLength(2)
+      const last = await PDFDocument.load(result[1].bytes)
+      expect(last.getPageCount()).toBe(6)
+    })
+
+    it('clamps a bound past the end of the document', async () => {
+      const result = await splitPdf(await doc(5), [2], undefined, undefined, { lastPage: 999 })
+      expect(result).toHaveLength(2)
+      const doc2 = await PDFDocument.load(result[1].bytes)
+      expect(doc2.getPageCount()).toBe(3)
+    })
+
+    it('drops a cut point that sits at or past the bound', async () => {
+      const result = await splitPdf(await doc(10), [5, 8], undefined, undefined, { lastPage: 6 })
+      expect(result).toHaveLength(2)
+      expect(result[1].name).toBe('d_pages_6-6.pdf')
+    })
+
+    it('produces one file when the bound covers everything', async () => {
+      const result = await splitPdf(await doc(4), [], undefined, undefined, { lastPage: 4 })
+      expect(result).toHaveLength(1)
+    })
+  })
 })

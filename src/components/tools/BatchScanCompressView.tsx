@@ -8,6 +8,17 @@ import { usePdfStore } from '../../store'
 import type { StagedDoc } from '../../store'
 import { Capacitor } from '@capacitor/core'
 import { useDocumentScanner } from '../../hooks/useDocumentScanner'
+import { getOp } from '../../services/operations'
+import { enhanceScan, type ScanFilter } from '../../services/documentScan'
+import { expandTemplate } from '../../services/naming'
+
+/** Approximate decoded byte length of a base64 data URL. */
+function dataUrlBytes(url: string): number {
+  const comma = url.indexOf(',')
+  if (comma < 0) return 0
+  return Math.floor((url.length - comma - 1) * 0.75)
+}
+
 function RenameRow({
   doc,
   onRename,
@@ -21,19 +32,7 @@ function RenameRow({
 }) {
   const [localName, setLocalName] = useState(doc.finalName)
   const [isDeleting, setIsDeleting] = useState(false)
-
-  // Prevent memory leaks and re-renders by memoizing the blob URL
-  const previewUrl = useRef<string>('')
-  useEffect(() => {
-    if (doc.pdfBytes) {
-      const exactBuffer = new ArrayBuffer(doc.pdfBytes.length)
-      new Uint8Array(exactBuffer).set(doc.pdfBytes)
-      previewUrl.current = URL.createObjectURL(new Blob([exactBuffer], { type: 'application/pdf' }))
-    }
-    return () => {
-      if (previewUrl.current) URL.revokeObjectURL(previewUrl.current)
-    }
-  }, [doc.pdfBytes])
+  const thumb = doc.thumbUrl ?? doc.imageUrls[0]
 
   return (
     <div
@@ -52,8 +51,8 @@ function RenameRow({
         className="batch-rename-preview"
         title="Click to preview PDF"
       >
-        {doc.imageUrls && doc.imageUrls.length > 0 ? (
-          <img src={doc.imageUrls[0]} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+        {thumb ? (
+          <img src={thumb} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
         ) : (
           <div style={{ width: '100%', height: '100%', background: 'var(--bg-surface)' }} />
         )}
@@ -77,9 +76,20 @@ function RenameRow({
           style={{ marginBottom: 'var(--space-2)' }}
           placeholder="Document Name"
         />
-        <div style={{ fontSize: 13, color: 'var(--color-accent)', fontWeight: 500 }}>
-          {formatBytes(doc.finalSize!)}
-        </div>
+        {doc.error ? (
+          <div style={{ fontSize: 13, color: 'var(--color-danger)', fontWeight: 500 }}>
+            Failed — retry from Settings
+          </div>
+        ) : (
+          <div style={{ fontSize: 13, color: 'var(--color-accent)', fontWeight: 500 }}>
+            {formatBytes(doc.finalSize ?? 0)}
+            {doc.sourceSize && doc.finalSize && doc.sourceSize > doc.finalSize && (
+              <span style={{ color: 'var(--color-success)', marginLeft: 8 }}>
+                ↓ {Math.round((1 - doc.finalSize / doc.sourceSize) * 100)}% smaller
+              </span>
+            )}
+          </div>
+        )}
       </div>
       <button
         onClick={() => {
@@ -99,7 +109,13 @@ export function BatchScanCompressView() {
   const batchScan = usePdfStore(s => s.batchScan)
   const setBatchScanState = usePdfStore(s => s.setBatchScanState)
   const resetBatchScan = usePdfStore(s => s.resetBatchScan)
+  const flowResume = usePdfStore(s => s.flowResume)
+  const setFlowResume = usePdfStore(s => s.setFlowResume)
+  const scanDefaults = usePdfStore(s => s.scanDefaults)
   const { stage, currentPages, stagedDocs, compressProgress } = batchScan
+
+  // Only documents that produced real PDF bytes can be handed to the next step.
+  const readyDocs = stagedDocs.filter((d) => d.pdfBytes && !d.error)
 
   // Camera state
   const videoRef = useRef<HTMLVideoElement>(null)
@@ -112,6 +128,8 @@ export function BatchScanCompressView() {
   const flashTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const imageInputRef = useRef<HTMLInputElement>(null)
   const { scan } = useDocumentScanner()
+  // Cooperative cancellation between documents (the per-page loop can't be aborted).
+  const cancelledRef = useRef(false)
 
   // Auto-open the native document scanner as soon as the capture screen appears.
   useEffect(() => {
@@ -256,23 +274,54 @@ export function BatchScanCompressView() {
     }
   }
 
+  /**
+   * Resize a captured page, applying the scan filter the flow asked for.
+   *
+   * The filter is applied here rather than at compression time because it is a
+   * property of the *capture* — greyscaling before resizing is what makes the
+   * result small enough to hit the target, and applying it afterwards would
+   * throw away the detail the resize had already thrown away.
+   */
   const downscaleImage = (dataUrl: string, maxDim: number): Promise<string> => {
     return new Promise((resolve) => {
       const img = new Image()
       img.onload = () => {
         const scale = Math.min(1, maxDim / Math.max(img.width, img.height))
-        if (scale >= 1) return resolve(dataUrl)
         const canvas = document.createElement('canvas')
-        canvas.width = Math.round(img.width * scale)
-        canvas.height = Math.round(img.height * scale)
+        canvas.width = Math.max(1, Math.round(img.width * scale))
+        canvas.height = Math.max(1, Math.round(img.height * scale))
         const ctx = canvas.getContext('2d')
         if (!ctx) return resolve(dataUrl)
         ctx.drawImage(img, 0, 0, canvas.width, canvas.height)
-        resolve(canvas.toDataURL('image/jpeg', 0.85))
+        const filter = scanDefaults?.filter
+        const filtered =
+          filter && filter !== 'color'
+            ? enhanceScan(canvas, filter as ScanFilter)
+            : canvas
+        try {
+          resolve(filtered.toDataURL('image/jpeg', 0.85))
+        } catch {
+          resolve(dataUrl)
+        }
       }
       img.onerror = () => resolve(dataUrl)
       img.src = dataUrl
     })
+  }
+
+  /** Name a staged document from the flow's rule, or the scanner's own. */
+  const scanName = (index: number, pages: number): string => {
+    const template = scanDefaults?.nameTemplate
+    if (!template) return `Document_${index}`
+    return expandTemplate(template, {
+      name: 'Document',
+      index,
+      total: Math.max(1, stagedDocs.length + 1),
+      pages,
+      size: 0,
+      origin: 'Document',
+      depth: 0,
+    }).trim() || `Document_${index}`
   }
 
   const stageCurrentDocument = () => {
@@ -282,8 +331,12 @@ export function BatchScanCompressView() {
       stagedDocs: [...stagedDocs, {
         id: crypto.randomUUID(),
         imageUrls: currentPages,
-        finalName: `Document_${stagedDocs.length + 1}`,
-        targetKb: 240
+        thumbUrl: currentPages[0],
+        finalName: scanName(stagedDocs.length + 1, pageCount),
+        // The flow's target when there is one, the scanner's own default
+        // otherwise. A flow step that saved a size and then compressed to a
+        // different one would be lying about what it did.
+        targetKb: scanDefaults?.targetKb ?? 240
       }],
       currentPages: []
     })
@@ -300,40 +353,93 @@ export function BatchScanCompressView() {
   }
 
   const startCompression = async () => {
-    try {
-      setBatchScanState({ stage: 'COMPRESSING', compressProgress: 0 })
+    if (cancelledRef.current) return
+    setBatchScanState({ stage: 'COMPRESSING', compressProgress: 0 })
 
-      // Read the latest staged docs from the store so a document staged just
-      // before this call (from captured pages) is not lost to a stale closure.
-      const docs = usePdfStore.getState().batchScan.stagedDocs
-      const updatedDocs = docs.map(d => ({ ...d }))
-      for (let i = 0; i < updatedDocs.length; i++) {
-        const doc = updatedDocs[i]
+    // Read the latest staged docs from the store so a document staged just
+    // before this call (from captured pages) is not lost to a stale closure.
+    const docs = usePdfStore.getState().batchScan.stagedDocs
+    const updatedDocs = docs.map(d => ({ ...d, error: undefined }))
+
+    let failed = 0
+    for (let i = 0; i < updatedDocs.length; i++) {
+      // Cancellation is checked between documents: buildTargetCompressedPdf
+      // runs a fixed CPU loop that cannot be interrupted mid-page.
+      if (cancelledRef.current) break
+      const doc = updatedDocs[i]
+      try {
         const pdfBytes = await buildTargetCompressedPdf(doc.imageUrls, doc.targetKb)
         doc.pdfBytes = pdfBytes
         doc.finalSize = pdfBytes.length
-        setBatchScanState({ compressProgress: Math.round(((i + 1) / updatedDocs.length) * 100) })
+        doc.sourceSize = doc.imageUrls.reduce((sum, url) => sum + dataUrlBytes(url), 0)
+      } catch (err: any) {
+        // Isolate the failure: one bad document must not abandon the batch.
+        doc.error = err?.message || 'Could not compress this document'
+        failed++
       }
-
-      // Free up object URLs / memory, but KEEP the first image as a thumbnail for Stage 3!
-      updatedDocs.forEach(d => {
-        d.imageUrls = d.imageUrls.length > 0 ? [d.imageUrls[0]] : []
-      })
-
-      setBatchScanState({ stagedDocs: updatedDocs, stage: 'RENAME_REVIEW' })
-    } catch (err: any) {
-      console.error('Compression failed:', err)
-      toast.error('Compression failed: ' + (err.message || 'Unknown error'))
-      setBatchScanState({ stage: 'CAPTURE' })
+      setBatchScanState({ stagedDocs: [...updatedDocs] })
+      setBatchScanState({ compressProgress: Math.round(((i + 1) / updatedDocs.length) * 100) })
     }
+
+    const completed = updatedDocs.filter(d => d.pdfBytes && !d.error)
+    if (cancelledRef.current) {
+      // Keep whatever finished so far; the user can resume from Settings.
+      setBatchScanState({ stagedDocs: updatedDocs, compressProgress: null })
+      toast.info(`Stopped. ${completed.length} of ${updatedDocs.length} documents are ready.`)
+      cancelledRef.current = false
+      return
+    }
+
+    setBatchScanState({ stagedDocs: updatedDocs, compressProgress: null })
+
+    if (completed.length === 0) {
+      setBatchScanState({ stage: 'COMPRESSING' })
+      toast.error('None of the documents could be compressed. Check the files and try again.')
+      return
+    }
+
+    if (failed > 0) {
+      toast.warning(
+        `${completed.length} of ${updatedDocs.length} documents compressed. ` +
+        `${failed} failed and can be retried from Settings.`
+      )
+    }
+    setBatchScanState({ stage: 'RENAME_REVIEW' })
+  }
+
+  /**
+   * Hand the captured documents to the rest of the flow.
+   *
+   * Only the documents that actually produced PDF bytes go across — a stack
+   * that failed to compress has nothing to give the next step, and passing an
+   * empty file along would fail a second time for no new reason.
+   */
+  const continueFlow = async () => {
+    const resume = usePdfStore.getState().flowResume
+    if (!resume) return
+    const outputs = readyDocs.map((d) => ({
+      id: `scan-${d.id}`,
+      name: `${d.finalName}.pdf`,
+      bytes: d.pdfBytes!,
+      type: 'application/pdf',
+    }))
+    setFlowResume(null)
+    setTool('flows')
+    window.dispatchEvent(new CustomEvent('slicepdf:flow-resume', { detail: outputs }))
   }
 
   const downloadAll = async () => {
     try {
-      const files = stagedDocs.map(d => ({
-        name: d.finalName,
-        bytes: d.pdfBytes!
-      }))
+      // Only documents that actually produced a PDF are packaged.
+      const files = stagedDocs
+        .filter(d => d.pdfBytes && !d.error)
+        .map(d => ({ name: d.finalName, bytes: d.pdfBytes! }))
+
+      if (files.length === 0) {
+        toast.error('There is nothing to package yet. Compress your documents first.')
+        return
+      }
+
       const zipBytes = await packagePdfsToZip(files)
       const saved = await download(`scanned_documents_${Date.now()}.zip`, zipBytes, 'application/zip')
       if (!saved) {
@@ -474,7 +580,7 @@ export function BatchScanCompressView() {
     return (
       <div className="batch-compress-container">
         <div className="batch-compress-inner" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-          {compressProgress === 0 ? (
+          {compressProgress === null ? (
             <div style={{ width: '100%' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 16, marginBottom: 8, flexWrap: 'wrap' }}>
                 <button className="secondary" onClick={() => setBatchScanState({ stage: 'CAPTURE' })} style={{ padding: 'var(--space-2) var(--space-3)', fontSize: 'var(--font-sm)', width: 'auto' }}>
@@ -488,9 +594,18 @@ export function BatchScanCompressView() {
 
               <div style={{ display: 'flex', flexDirection: 'column', gap: 16, marginBottom: 32 }}>
                 {stagedDocs.map(doc => (
-                  <div key={doc.id} className="stage-doc-card" style={{ display: 'flex', gap: 16, background: 'var(--bg-surface)', padding: 16, borderRadius: 'var(--radius-md)', alignItems: 'center', flexWrap: 'wrap' }}>
-                    <img src={doc.imageUrls[0]} alt="" style={{ width: 40, height: 40, objectFit: 'cover', borderRadius: 'var(--radius-sm)' }} />
-                    <div style={{ flex: 1, minWidth: 0, color: 'var(--text-primary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{doc.finalName}</div>
+                  <div key={doc.id} className="stage-doc-card" style={{ display: 'flex', gap: 16, background: 'var(--bg-surface)', padding: 16, borderRadius: 'var(--radius-md)', alignItems: 'center', flexWrap: 'wrap', border: doc.error ? '1px solid var(--color-danger)' : undefined }}>
+                    {doc.thumbUrl
+                      ? <img src={doc.thumbUrl} alt="" style={{ width: 40, height: 40, objectFit: 'cover', borderRadius: 'var(--radius-sm)' }} />
+                      : <div style={{ width: 40, height: 40, borderRadius: 'var(--radius-sm)', background: 'var(--bg-elevated)' }} />}
+                    <div style={{ flex: 1, minWidth: 0, color: 'var(--text-primary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                      {doc.finalName}
+                      {doc.error && (
+                        <div style={{ color: 'var(--color-danger)', fontSize: 'var(--font-xs)', marginTop: 2 }}>
+                          {doc.error}
+                        </div>
+                      )}
+                    </div>
 
                     <div style={{ display: 'flex', alignItems: 'center', gap: 8, background: 'var(--bg-base)', padding: '8px 12px', borderRadius: 'var(--radius-sm)' }}>
                       <input
@@ -525,6 +640,16 @@ export function BatchScanCompressView() {
                 <div style={{ width: `${compressProgress}%`, height: '100%', background: 'var(--color-accent)', transition: 'width 0.3s' }} />
               </div>
               <p style={{ marginTop: 16, color: 'var(--text-secondary)' }}>{compressProgress}%</p>
+              <p style={{ marginTop: 4, color: 'var(--text-muted)', fontSize: 'var(--font-sm)' }}>
+                Finished documents are kept if you stop.
+              </p>
+              <button
+                className="secondary"
+                onClick={() => { cancelledRef.current = true }}
+                style={{ marginTop: 20, padding: '10px 18px', width: 'auto' }}
+              >
+                Stop after this document
+              </button>
             </div>
           )}
         </div>
@@ -537,7 +662,7 @@ export function BatchScanCompressView() {
       <div className="batch-compress-container">
         <div className="batch-compress-inner">
           <div style={{ display: 'flex', alignItems: 'center', gap: 16, marginBottom: 24, flexWrap: 'wrap' }}>
-            <button className="secondary" onClick={() => setBatchScanState({ compressProgress: 0, stage: 'COMPRESSING' })} style={{ padding: '8px 12px', fontSize: 13, width: 'auto' }}>
+            <button className="secondary" onClick={() => setBatchScanState({ compressProgress: null, stage: 'COMPRESSING' })} style={{ padding: '8px 12px', fontSize: 13, width: 'auto' }}>
               ← Settings
             </button>
             <h2 style={{ margin: 0, marginLeft: 'auto' }}>Review & Rename</h2>
@@ -557,11 +682,27 @@ export function BatchScanCompressView() {
             ))}
           </div>
 
-          <div style={{ marginTop: 32, display: 'flex', gap: 16, justifyContent: 'flex-end' }}>
+          <div style={{ marginTop: 32, display: 'flex', gap: 16, flexWrap: 'wrap', justifyContent: 'flex-end' }}>
             <button className="primary" onClick={downloadAll}>
               Package & Download ZIP
             </button>
           </div>
+
+          {/* Arrived here from a flow's Scan step. The flow still has steps to
+              run, and it cannot know what they are unless they were left here
+              when it handed off — so the choice is offered rather than assumed. */}
+          {flowResume && readyDocs.length > 0 && (
+            <div className="flowResume">
+              <p>
+                Your flow wanted to keep going:{' '}
+                <strong>{flowResume.remaining.map((s) => getOp(s.op).label).join(' → ')}</strong>
+                {' '}after the scan.
+              </p>
+              <button className="primary" onClick={() => void continueFlow()}>
+                Continue the flow with these {readyDocs.length} document{readyDocs.length === 1 ? '' : 's'}
+              </button>
+            </div>
+          )}
         </div>
       </div>
     )

@@ -43,9 +43,15 @@ export function MergeView() {
   const files = usePdfStore(s => s.files)
   const remove = usePdfStore(s => s.remove)
   const reset = usePdfStore(s => s.reset)
+  const continueToken = usePdfStore(s => s.continueToken)
   const setTool = usePdfStore(s => s.setTool)
   const [working, setWorking] = useState(false)
   const [result, setResult] = useState<ProcessedOutput | null>(null)
+  // A carried-in result replaces whatever this view was showing: the
+  // success screen describes the file that was just produced, not the one
+  // now in the workspace. Matters most when carrying into this same tool,
+  // where the router sees no path change and nothing else would reset.
+  useEffect(() => { setResult(null) }, [continueToken])
   const [normalizeToA4, setNormalizeToA4] = useState(false)
   
   // Local state to manage order so we don't mess up global store while dragging
@@ -98,7 +104,8 @@ export function MergeView() {
 
   if (result) {
     return (
-      <SuccessScreen 
+      <SuccessScreen
+        outputs={result ? [result] : []}
         title="Merge Complete!"
         description="Your PDFs have been successfully merged into a single document."
         actions={

@@ -15,9 +15,38 @@ function randomOwnerPassword(): string {
 }
 
 /**
+ * Permission flags for an encrypted PDF. Defaults match the previous hard-coded
+ * behaviour (print only, everything else denied) so existing callers are
+ * unaffected; callers that need a different set can now pass one explicitly.
+ */
+export interface PdfPermissions {
+  allowPrinting?: boolean
+  allowModifying?: boolean
+  allowCopying?: boolean
+  allowAnnotating?: boolean
+  allowFillingForms?: boolean
+  allowExtraction?: boolean
+  allowAssembly?: boolean
+}
+
+const DEFAULT_PERMISSIONS: Required<PdfPermissions> = {
+  allowPrinting: true,
+  allowModifying: false,
+  allowCopying: false,
+  allowAnnotating: false,
+  allowFillingForms: false,
+  allowExtraction: false,
+  allowAssembly: false
+}
+
+/**
  * Encrypts a PDF with a user password using AES-256 (PDF 2.0, V=5/R=6).
  */
-export async function protectPdf(file: PdfFile, password: string): Promise<ProcessedOutput> {
+export async function protectPdf(
+  file: PdfFile,
+  password: string,
+  permissions: PdfPermissions = {}
+): Promise<ProcessedOutput> {
   if (!password) throw new Error('Please enter a password.')
   if (password.length < 3) throw new Error('Password must be at least 3 characters.')
 
@@ -25,23 +54,27 @@ export async function protectPdf(file: PdfFile, password: string): Promise<Proce
   const srcBuffer = file.bytes ?? await file.file.arrayBuffer()
   const bytes = toUint8Array(srcBuffer)
 
+  const perms = { ...DEFAULT_PERMISSIONS, ...permissions }
+  const notes: string[] = []
+  if (perms.allowExtraction || perms.allowCopying) {
+    notes.push('Text and images in this PDF can still be copied by the recipient.')
+  }
+  if (perms.allowPrinting) {
+    notes.push('Printing is allowed.')
+  }
+
   const encryptedBytes = await encryptPDF(bytes, password, {
     ownerPassword: randomOwnerPassword(),
     algorithm: 'AES-256',
-    allowPrinting: true,
-    allowModifying: false,
-    allowCopying: false,
-    allowAnnotating: false,
-    allowFillingForms: false,
-    allowExtraction: false,
-    allowAssembly: false
+    ...perms
   })
 
   return {
     id: crypto.randomUUID(),
     name: `protected_${file.name}`,
     bytes: encryptedBytes,
-    type: 'application/pdf'
+    type: 'application/pdf',
+    warnings: notes.length ? notes : undefined
   }
 }
 

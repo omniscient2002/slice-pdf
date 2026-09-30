@@ -29,9 +29,14 @@
   max-width: 800px;
 }
 
-.dashboard-header h1 {
+.dashboard-header .dashboard-title {
+  margin: 0 0 16px;
+  font-family: 'Space Grotesk', sans-serif;
   font-size: clamp(32px, 6vw, 64px);
-  margin-bottom: 16px;
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
   overflow-wrap: anywhere;
   word-break: break-word;
 }
@@ -47,7 +52,7 @@
     margin-bottom: 60px;
   }
 
-  .dashboard-header h1 {
+  .dashboard-header .dashboard-title {
     margin-bottom: 24px;
   }
 
@@ -56,18 +61,88 @@
   }
 }
 
-/* Art Directed Tool Launcher */
+/* Filter box above the gallery */
+.tool-filter {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 520px;
+  margin: 0 0 20px;
+  padding: 0 14px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-full);
+  background: var(--bg-surface);
+}
+.tool-filter svg { color: var(--text-muted); flex-shrink: 0; }
+.tool-filter-input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 15px;
+  padding: 12px 0;
+}
+.tool-filter-input:focus { outline: none; }
+.tool-filter-input::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; }
+
+/* "New" marker on recently added tools */
+.tool-tile-head { display: flex; align-items: center; gap: 8px; }
+.tool-tile-new {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 2px 7px;
+  border-radius: var(--radius-full);
+  background: var(--color-accent);
+  color: var(--color-accent-text);
+}
+
+/* Tool launcher
+ *
+ * One uniform grid, every card the same size. This used to assign column spans
+ * per tool — some half-width, some a third — on the theory that a "featured"
+ * tool deserved a bigger tile. In practice it produced two visibly different
+ * card sizes stacked down the page, which read as a layout mistake rather than a
+ * hierarchy, and it made the grid fragile: the spans had to be chosen so every
+ * row came out exactly full, and any tool added or removed broke that.
+ *
+ * Explicit column counts rather than `auto-fill`: auto-fill picked a count from
+ * a minimum width, and near the boundary it fell through to a single 691px-wide
+ * column that looked broken. Stating the counts outright is predictable at every
+ * breakpoint and leaves the last row as the only thing allowed to look
+ * incomplete. `minmax(0, 1fr)` keeps a long tool name from forcing overflow. */
 .tool-gallery {
   display: grid;
-  grid-template-columns: repeat(12, 1fr);
+  grid-template-columns: minmax(0, 1fr);
   gap: 16px;
   width: 100%;
   min-width: 0;
 }
 
+@media (min-width: 640px) {
+  .tool-gallery {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 @media (min-width: 768px) {
   .tool-gallery {
     gap: 24px;
+  }
+}
+
+@media (min-width: 1200px) {
+  .tool-gallery {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1900px) {
+  .tool-gallery {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
 
@@ -138,12 +213,27 @@
   }
 }
 
+/* Clamped to two lines with the space for two lines always reserved.
+ *
+ * Card height is meant to be identical across the whole grid, and the tallest
+ * copy on the page decides that. Without a clamp, a description that happens to
+ * wrap to a third line at one particular column width makes every card in that
+ * row taller than the rest of the page. Reserving the space up front means the
+ * height comes from the clamp rather than from however long the copy happens to
+ * be, so it stays stable when the text is edited too. */
 .tool-tile p {
   font-size: 13px;
   color: var(--text-secondary);
   margin: 0;
   overflow-wrap: anywhere;
   word-break: break-word;
+  line-height: 1.4;
+  min-height: 2.8em;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
 }
 
 @media (min-width: 768px) {
@@ -154,16 +244,31 @@
 
 /* Specific Tool Overrides */
 
-/* Grid Column Assignments */
-.tool-tile.split, .tool-tile.merge {
-  grid-column: span 6;
+/* Flows colour assignment */
+.tool-tile.flows {
+  background: var(--surface-lavender);
+  border-color: var(--border-lavender);
 }
-.tool-tile.compress, .tool-tile.convert, .tool-tile.edit,
-.tool-tile.organize, .tool-tile.forms, .tool-tile.crop,
-.tool-tile.stamps, .tool-tile.security, .tool-tile.scan,
-.tool-tile.repair, .tool-tile.meta, .tool-tile.batchScan {
-  grid-column: span 4;
+.tool-tile.flows:hover { border-color: var(--accent-lavender); }
+.tool-tile.flows .tool-tile-icon { background: var(--accent-lavender); color: var(--icon-text-lavender); }
+.tool-tile.flows h3 { color: var(--text-lavender); }
+
+/* Vault + Safety Check colour assignments */
+.tool-tile.vault {
+  background: var(--surface-vault);
+  border-color: var(--border-vault);
 }
+.tool-tile.vault:hover { border-color: var(--accent-vault); }
+.tool-tile.vault .tool-tile-icon { background: var(--accent-vault); color: var(--icon-text-vault); }
+.tool-tile.vault h3 { color: var(--text-vault); }
+
+.tool-tile.safety {
+  background: var(--surface-safety);
+  border-color: var(--border-safety);
+}
+.tool-tile.safety:hover { border-color: var(--accent-safety); }
+.tool-tile.safety .tool-tile-icon { background: var(--accent-safety); color: var(--icon-text-safety); }
+.tool-tile.safety h3 { color: var(--text-safety); }
 
 /* Color Assignments - Alternating Pattern */
 .tool-tile.merge, .tool-tile.forms {
@@ -222,33 +327,3 @@
 .tool-tile.meta .tool-tile-icon, .tool-tile.batchScan .tool-tile-icon { background: var(--accent-navy); color: var(--icon-text-navy); }
 .tool-tile.meta h3, .tool-tile.batchScan h3 { color: var(--text-navy); }
 
-/* Responsive adjustments for gallery */
-@media (max-width: 1024px) {
-
-  .tool-tile.split,
-  .tool-tile.merge,
-  .tool-tile.scan {
-    grid-column: span 12;
-  }
-
-  .tool-tile.organize,
-  .tool-tile.compress,
-  .tool-tile.edit,
-  .tool-tile.forms,
-  .tool-tile.convert,
-  .tool-tile.stamps,
-  .tool-tile.security,
-  .tool-tile.crop,
-  .tool-tile.repair,
-  .tool-tile.meta,
-  .tool-tile.batchScan {
-    grid-column: span 6;
-  }
-}
-
-@media (max-width: 640px) {
-  .tool-gallery {
-    display: flex;
-    flex-direction: column;
-  }
-}

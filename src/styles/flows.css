@@ -1,0 +1,412 @@
+/* ── Flow builder, per-file inspector, and the run view ────────────────
+   Loaded after seo.css, which styles the /flows landing page and the older
+   step list. The rules here replace the step list for the drag-and-drop
+   canvas and add the components that make per-file control possible. */
+
+/* ── Shell ─────────────────────────────────────────────────── */
+
+.flowsInnerWide { max-width: 1100px; }
+.flowsBack { display: inline-flex; align-items: center; gap: 7px; width: auto; margin-bottom: var(--space-4); }
+.flowIconBtn {
+  flex: none; border: 1px solid var(--border-color); background: var(--bg-surface);
+  color: var(--text-secondary); border-radius: 8px; cursor: pointer; padding: 6px;
+  display: inline-flex; align-items: center; justify-content: center; line-height: 0;
+}
+.flowIconBtn:hover:not(:disabled) { color: var(--text-primary); border-color: var(--color-accent); }
+.flowIconBtn:disabled { opacity: 0.3; cursor: not-allowed; }
+.flowLinkBtn {
+  border: none; background: none; color: var(--color-accent); cursor: pointer;
+  font-size: var(--font-xs); padding: 0; text-decoration: underline;
+}
+.flowChip {
+  display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 999px;
+  background: color-mix(in srgb, var(--color-accent) 18%, transparent);
+  color: var(--text-primary); font-size: 10px; font-weight: 700;
+}
+.flowChipMuted { background: var(--bg-elevated); color: var(--text-muted); }
+.flowChipLock { background: color-mix(in srgb, var(--color-warning) 20%, transparent); color: var(--color-warning); }
+
+/* ── The files a flow will run on ───────────────────────────── */
+
+.flowInputs {
+  border: 1px solid var(--border-color); border-radius: var(--radius-md);
+  background: var(--bg-surface); padding: var(--space-4); margin-bottom: var(--space-5);
+}
+.flowInputsTitle {
+  margin: 0 0 var(--space-2); font-size: var(--font-base); color: var(--text-primary);
+  display: flex; align-items: center; gap: var(--space-2);
+}
+.flowInputsCount {
+  font-size: var(--font-xs); font-weight: 700; padding: 1px 8px; border-radius: 999px;
+  background: var(--bg-elevated); color: var(--text-secondary);
+}
+.flowInputList { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.flowInputItem {
+  display: flex; align-items: center; gap: var(--space-3); padding: 6px 10px;
+  background: var(--bg-elevated); border-radius: var(--radius-sm); font-size: var(--font-sm);
+}
+.flowInputName { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-primary); }
+.flowInputMeta { flex: none; color: var(--text-secondary); font-size: var(--font-xs); }
+.flowInputMore { font-size: var(--font-xs); color: var(--text-muted); padding: 4px 10px; }
+.flowActionsTight { margin-top: var(--space-3); }
+.flowActionsTight .secondary { width: auto; display: inline-flex; }
+
+/* ── Builder layout: canvas beside the palette ──────────────── */
+
+.flowBuilder {
+  display: grid; grid-template-columns: 1fr; gap: var(--space-5); margin-bottom: var(--space-5);
+}
+.flowBuilderMain { min-width: 0; }
+.flowCanvasHead { margin-bottom: var(--space-3); }
+.flowCanvasTitle { margin: 0 0 4px; font-size: var(--font-lg); color: var(--text-primary); }
+.flowCanvasNow { margin: 0; font-size: var(--font-sm); color: var(--text-secondary); }
+.flowCanvasNow strong { color: var(--text-primary); }
+
+.flowPalette {
+  border: 1px solid var(--border-color); border-radius: var(--radius-md);
+  background: var(--bg-surface); padding: var(--space-4); align-self: start;
+  position: sticky; top: var(--space-4);
+}
+.flowPaletteHead { display: flex; align-items: center; gap: 8px; color: var(--text-secondary); }
+.flowPaletteTitle { margin: 0; font-size: var(--font-base); color: var(--text-primary); }
+.flowPaletteHelp { margin: 6px 0 var(--space-4); font-size: var(--font-xs); color: var(--text-muted); line-height: 1.6; }
+.flowPalette .flowPickerGroups { max-height: 60vh; overflow-y: auto; padding-right: 4px; }
+.flowPalette .flowOpGrip { margin-left: auto; color: var(--text-muted); opacity: 0.6; }
+
+.flowOpOverlay {
+  box-shadow: var(--shadow-lg, 0 12px 32px rgba(0, 0, 0, 0.3));
+  border-color: var(--color-accent); cursor: grabbing; width: 260px;
+}
+
+/* ── A stage on the canvas ──────────────────────────────────── */
+
+.flowSteps { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; }
+
+.flowStep {
+  display: flex; align-items: flex-start; gap: var(--space-3); padding: var(--space-4);
+  border: 1px solid var(--border-color); border-radius: var(--radius-md);
+  background: var(--bg-surface); position: relative;
+}
+.flowStep[data-open='true'] { border-color: var(--color-accent); }
+.flowStep[data-ready='false'] { border-color: color-mix(in srgb, var(--color-warning) 55%, transparent); }
+.flowStep[data-dragging='true'] { opacity: 0.35; }
+
+.flowStepHandle {
+  flex: none; cursor: grab; color: var(--text-muted); padding: 4px 0; margin-left: -6px;
+  touch-action: none; line-height: 0;
+}
+.flowStepHandle:active { cursor: grabbing; }
+.flowStepHandle:hover { color: var(--text-primary); }
+
+.flowStepBody { flex: 1; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.flowStepHead { display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap; }
+.flowStepName { font-weight: 600; color: var(--text-primary); font-size: var(--font-base); }
+.flowStepTag {
+  font-size: 10px; text-transform: uppercase; letter-spacing: 0.06em; font-weight: 700;
+  color: var(--color-warning); border: 1px solid currentColor; border-radius: 999px; padding: 1px 7px;
+}
+.flowStepTagWide { color: var(--text-muted); }
+.flowStepNeeds { font-size: var(--font-xs); color: var(--color-warning); }
+.flowStepWarn { margin: 0; font-size: var(--font-xs); color: var(--color-warning); display: flex; align-items: center; gap: 6px; }
+
+.flowStepPerFile {
+  align-self: flex-start; margin-top: 2px; border: 1px dashed var(--border-color);
+  background: transparent; color: var(--text-secondary); border-radius: 999px;
+  padding: 5px 12px; font-size: var(--font-xs); cursor: pointer;
+  display: inline-flex; align-items: center; gap: 8px;
+}
+.flowStepPerFile:hover { color: var(--text-primary); border-color: var(--color-accent); border-style: solid; }
+.flowStepPerFileDot { width: 6px; height: 6px; border-radius: 50%; background: var(--color-accent); }
+
+/* The gap between stages, and where a dragged operation lands. */
+.flowSlot {
+  list-style: none; display: flex; align-items: center; gap: 8px; height: 34px;
+  color: var(--text-muted); justify-content: center;
+}
+.flowSlot[data-disabled='true'] { opacity: 0.25; }
+.flowSlotLine { flex: 1; height: 1px; background: var(--border-color); }
+.flowSlot[data-over='true'] .flowSlotLine { background: var(--color-accent); height: 2px; }
+.flowSlot[data-over='true'] .flowSlotIcon { color: var(--color-accent); transform: rotate(90deg); }
+.flowSlotIcon { transition: transform 0.15s ease; }
+
+/* ── Batch-level fields on a stage ──────────────────────────── */
+
+.flowParams { display: flex; flex-direction: column; gap: var(--space-3); margin-top: var(--space-2); }
+.flowParam { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.flowParamLabel {
+  font-size: var(--font-xs); color: var(--text-secondary); font-weight: 600;
+  display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+}
+.flowParamTag {
+  font-size: 9px; text-transform: uppercase; letter-spacing: 0.06em; font-weight: 700;
+  color: var(--text-muted); border: 1px solid var(--border-color); border-radius: 999px; padding: 0 5px;
+}
+.flowParamHelp { font-size: var(--font-xs); color: var(--text-muted); line-height: 1.55; }
+.flowParamToggle {
+  display: flex; align-items: center; gap: 8px; font-size: var(--font-sm);
+  color: var(--text-secondary); cursor: pointer;
+}
+.flowParamToggle input { width: 16px; height: 16px; accent-color: var(--color-accent); }
+
+.flowTokens { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+.flowToken {
+  border: 1px solid var(--border-color); background: var(--bg-elevated);
+  color: var(--text-secondary); border-radius: 6px; padding: 2px 7px;
+  font-family: var(--font-mono, monospace); font-size: 11px; cursor: pointer;
+}
+.flowToken:hover { border-color: var(--color-accent); color: var(--text-primary); }
+
+/* ── The per-file inspector ─────────────────────────────────── */
+
+.flowInspectorSlot { list-style: none; display: block; margin-bottom: var(--space-2); }
+.flowInspector {
+  border: 1px solid var(--color-accent); border-left-width: 3px; border-radius: var(--radius-md);
+  background: var(--bg-surface); padding: var(--space-5);
+}
+.flowInspectorHead { display: flex; align-items: flex-start; gap: var(--space-3); margin-bottom: var(--space-4); }
+.flowInspectorHead > div:first-child { flex: 1; min-width: 0; }
+.flowInspectorTitle {
+  margin: 0 0 4px; font-size: var(--font-base); color: var(--text-primary);
+  display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap;
+}
+.flowInspectorBadge {
+  font-size: var(--font-xs); font-weight: 700; padding: 1px 8px; border-radius: 999px;
+  background: var(--color-accent); color: var(--color-accent-text);
+}
+.flowInspectorSub { margin: 0; font-size: var(--font-sm); color: var(--text-secondary); line-height: 1.6; }
+.flowInspectorWarn {
+  margin: 0 0 var(--space-4); padding: var(--space-3); border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--color-warning) 12%, transparent);
+  color: var(--color-primary); font-size: var(--font-sm); display: flex; gap: 8px; align-items: flex-start;
+}
+
+.flowSpecTable {
+  border: 1px solid var(--border-color); border-radius: var(--radius-md); overflow: hidden;
+}
+/* A wide first column for the filename, roomy middles for the controls, and a
+   fixed slot for the reset button so the rows stay in vertical alignment. */
+.flowSpecHead, .flowSpecRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(150px, 1.6fr) minmax(110px, 1fr) 40px;
+  gap: var(--space-3); align-items: center; padding: var(--space-3);
+}
+.flowSpecRow:has(.flowLevelMeter) { grid-template-columns: minmax(0, 1fr) minmax(170px, 1.8fr) minmax(110px, 1fr) 40px; }
+.flowSpecHead {
+  background: var(--bg-elevated); font-size: var(--font-xs); font-weight: 700;
+  color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.06em;
+}
+.flowSpecRow { border-top: 1px solid var(--border-color); }
+.flowSpecRow[data-custom='true'] { background: color-mix(in srgb, var(--color-accent) 6%, transparent); }
+.flowSpecFile {
+  min-width: 0; display: flex; flex-direction: column; font-size: var(--font-sm);
+  color: var(--text-primary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.flowSpecMeta { font-size: 10px; color: var(--text-muted); font-weight: 400; }
+.flowSpecCol { min-width: 0; }
+.flowSpecColAction { display: flex; justify-content: flex-end; }
+.flowSpecCol .input { padding: 6px 8px; font-size: var(--font-xs); width: 100%; }
+.flowToggle { display: flex; align-items: center; gap: 6px; font-size: var(--font-xs); color: var(--text-secondary); }
+.flowToggle input { width: 15px; height: 15px; accent-color: var(--color-accent); }
+
+/* ── Split: one page grid per file ──────────────────────────── */
+
+.flowPickerList { display: flex; flex-direction: column; gap: var(--space-2); }
+.flowPickerItem { border: 1px solid var(--border-color); border-radius: var(--radius-md); overflow: hidden; }
+.flowPickerItem[data-open='true'] { border-color: var(--color-accent); }
+.flowPickerItemHead {
+  width: 100%; display: flex; align-items: center; gap: var(--space-3); text-align: left;
+  padding: var(--space-3); border: none; background: var(--bg-elevated); cursor: pointer; color: inherit;
+}
+.flowPickerItemName { flex: 1; min-width: 0; font-size: var(--font-sm); font-weight: 600; color: var(--text-primary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.flowPickerItemMeta { flex: none; font-size: var(--font-xs); color: var(--text-secondary); }
+.flowPickerItemBody { padding: var(--space-3); border-top: 1px solid var(--border-color); }
+.flowChevron { flex: none; color: var(--text-muted); transition: transform 0.15s ease; }
+.flowChevron[data-open='true'] { transform: rotate(180deg); }
+
+.flowPagePicker { display: flex; flex-direction: column; gap: var(--space-3); }
+.flowPagePickerBar { display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap; }
+.flowPagePickerCount { flex: 1; font-size: var(--font-sm); color: var(--text-primary); font-weight: 600; }
+.flowPagePickerHelp { margin: 0; font-size: var(--font-xs); color: var(--text-muted); line-height: 1.6; }
+
+.flowPageGrid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
+  gap: var(--space-2); max-height: 420px; overflow-y: auto; padding: 2px;
+}
+.flowPageLoading {
+  grid-column: 1 / -1; display: flex; align-items: center; justify-content: center; gap: 8px;
+  padding: var(--space-5); color: var(--text-secondary); font-size: var(--font-sm);
+}
+.flowPageCell {
+  position: relative; aspect-ratio: 1 / 1.414; border: 2px solid var(--border-color);
+  border-radius: var(--radius-sm); background: var(--bg-elevated); cursor: pointer;
+  overflow: hidden; padding: 0; display: flex; align-items: center; justify-content: center;
+}
+.flowPageCell canvas { width: 100%; height: 100%; object-fit: contain; display: block; }
+.flowPageCell[data-state='idle'] canvas, .flowPageCell[data-state='loading'] canvas { opacity: 0; }
+.flowPageCell:hover { border-color: var(--color-accent); }
+.flowPageCell[data-selected='true'] { border-color: var(--color-accent); background: color-mix(in srgb, var(--color-accent) 16%, var(--bg-elevated)); }
+.flowPageCellNum {
+  position: absolute; left: 3px; top: 3px; font-size: 10px; font-weight: 700;
+  background: rgba(0, 0, 0, 0.6); color: #fff; border-radius: 4px; padding: 0 4px; line-height: 1.6;
+}
+.flowPageCellBadge {
+  position: absolute; right: 3px; top: 3px; font-size: 10px; font-weight: 700;
+  background: var(--color-accent); color: var(--color-accent-text); border-radius: 4px; padding: 0 4px; line-height: 1.6;
+}
+
+/* ── What to do next with a finished file ─────────────────────── */
+
+/* The download and the follow-ups sit in one cluster: after a merge, "compress
+   it" is the next click for most people and it should not be a menu away. */
+.successActions {
+  display: flex; flex-direction: column; align-items: center; gap: var(--space-4);
+  margin-top: var(--space-8);
+}
+.successActionRow { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+
+.nextActions {
+  display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap;
+  justify-content: center; max-width: 640px;
+}
+.nextActionsLabel {
+  font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em;
+  color: var(--text-muted);
+}
+.nextActionsChips { display: flex; gap: var(--space-2); flex-wrap: wrap; justify-content: center; }
+
+.nextActionBtn {
+  display: inline-flex; align-items: center; gap: 7px; width: auto;
+  border: 1px solid var(--border-color); background: var(--bg-elevated);
+  color: var(--text-primary); border-radius: 999px; padding: 7px 14px;
+  font-size: var(--font-sm); cursor: pointer; transition: border-color 0.15s ease;
+}
+.nextActionBtn:hover { border-color: var(--color-accent); }
+.nextActionOpens {
+  font-size: 9px; text-transform: uppercase; letter-spacing: 0.06em; font-weight: 700;
+  color: var(--text-muted);
+}
+
+.nextActionsMore { display: inline-flex; }
+.nextActionsMore select {
+  padding: 7px 12px; font-size: var(--font-xs); border-radius: 999px;
+  border: 1px dashed var(--border-color); background: transparent;
+  color: var(--text-secondary); cursor: pointer; max-width: 220px;
+}
+.nextActionsMore select:hover { color: var(--text-primary); border-color: var(--color-accent); }
+
+.nextActionsNote {
+  margin: 0; flex-basis: 100%; text-align: center; font-size: var(--font-xs);
+  color: var(--text-muted); display: flex; align-items: flex-start;
+  justify-content: center; gap: 6px; line-height: 1.6;
+}
+/* Centring the icon against a note that wraps to two lines left it floating
+   beside the gap between them, so it is nudged to the first line instead. */
+.nextActionsNote svg { flex: none; margin-top: 2px; }
+
+/* ── Carrying on from the scanner ───────────────────────────── */
+
+/* Offered on the scanner's review screen when a flow is waiting to resume. */
+.flowResume {
+  margin-top: var(--space-6); padding: var(--space-4);
+  border: 1px solid var(--color-accent); border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--color-accent) 8%, transparent);
+  display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-3);
+}
+.flowResume p {
+  margin: 0; font-size: var(--font-sm); color: var(--text-secondary); line-height: 1.6;
+}
+.flowResume strong { color: var(--text-primary); }
+
+/* ── Compression level meter ────────────────────────────────── */
+
+/* The four levels get their own column width rather than whatever is left over:
+   squeezed into a generic column they truncated to "L… R… S… E…", which is
+   worse than useless on a control whose whole job is naming a trade-off. */
+.flowLevelMeter { display: flex; flex-direction: column; gap: 4px; }
+.flowLevelButtons {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(52px, 1fr));
+  gap: 2px; background: var(--bg-elevated); border-radius: 8px; padding: 2px;
+}
+.flowLevelBtn {
+  border: none; background: transparent; color: var(--text-secondary);
+  font-size: 11px; padding: 5px 4px; border-radius: 6px; cursor: pointer;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.flowLevelBtn:hover { color: var(--text-primary); }
+.flowLevelBtn[data-active='true'] { background: var(--color-accent); color: var(--color-accent-text); font-weight: 700; }
+.flowLevelNote { font-size: 10px; color: var(--text-muted); line-height: 1.5; }
+
+.flowPickerNote {
+  display: flex; gap: 8px; align-items: flex-start; padding: var(--space-3);
+  background: var(--bg-elevated); border-radius: var(--radius-sm);
+  font-size: var(--font-sm); color: var(--text-secondary); line-height: 1.6;
+}
+
+/* ── The run view ───────────────────────────────────────────── */
+
+.flowRun { display: flex; flex-direction: column; gap: var(--space-4); }
+.flowRunBar { display: flex; align-items: center; gap: var(--space-3); }
+.flowRunProgress { flex: 1; height: 6px; border-radius: 999px; background: var(--bg-elevated); overflow: hidden; }
+.flowRunProgressFill { height: 100%; background: var(--color-accent); transition: width 0.25s ease; }
+.flowRunBar .secondary { width: auto; display: inline-flex; align-items: center; gap: 7px; }
+.flowRunCount { font-size: var(--font-sm); color: var(--text-secondary); }
+
+.flowRunFailures, .flowRunHandoff {
+  border: 1px solid var(--color-danger); border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--color-danger) 8%, transparent); padding: var(--space-4);
+  display: flex; flex-direction: column; gap: var(--space-2); align-items: flex-start;
+}
+.flowRunHandoff { border-color: var(--color-warning); background: color-mix(in srgb, var(--color-warning) 8%, transparent); }
+.flowRunFailuresHead {
+  margin: 0; font-size: var(--font-sm); font-weight: 600; color: var(--text-primary);
+  display: flex; align-items: center; gap: 8px;
+}
+.flowRunFailureList { margin: 0; padding-left: var(--space-5); font-size: var(--font-xs); color: var(--text-secondary); line-height: 1.7; }
+.flowRunFailures .secondary, .flowRunHandoff .secondary { width: auto; display: inline-flex; align-items: center; gap: 7px; }
+
+.flowRunRows { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 3px; max-height: 320px; overflow-y: auto; }
+.flowRunRow {
+  display: flex; align-items: center; gap: var(--space-3); padding: 6px 10px;
+  background: var(--bg-elevated); border-radius: var(--radius-sm); font-size: var(--font-xs);
+}
+.flowRunRowIcon { flex: none; display: flex; line-height: 0; }
+.flowRunRowName { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-primary); }
+.flowRunRowBar { flex: none; width: 90px; height: 4px; border-radius: 999px; background: var(--bg-surface); overflow: hidden; }
+.flowRunRowBar span { display: block; height: 100%; background: var(--color-accent); transition: width 0.2s ease; }
+.flowRunRowSize { flex: none; color: var(--text-secondary); }
+.flowRunRowSize em { color: var(--color-success); font-style: normal; }
+.flowRunRowError { flex: none; max-width: 45%; color: var(--color-danger); text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.flowRunRowWarn { flex: none; color: var(--color-warning); display: flex; line-height: 0; }
+.flowRunRow[data-status='failed'] { background: color-mix(in srgb, var(--color-danger) 8%, var(--bg-elevated)); }
+.flowRunRow[data-status='needs-you'] { background: color-mix(in srgb, var(--color-warning) 8%, var(--bg-elevated)); }
+
+.flowStageCount { font-size: var(--font-xs); color: var(--text-muted); flex: none; }
+.flowStageRetry { width: auto; align-self: flex-start; display: inline-flex; align-items: center; gap: 7px; }
+
+.flowOutputs { border-top: 1px solid var(--border-color); padding-top: var(--space-4); }
+.flowOutputsHead { display: flex; align-items: center; gap: var(--space-3); margin-bottom: var(--space-3); }
+.flowOutputsTitle { margin: 0; font-size: var(--font-base); color: var(--text-primary); flex: 1; }
+.flowOutputsHead .primary { width: auto; display: inline-flex; align-items: center; gap: 7px; }
+.flowOutputList { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.flowOutputItem {
+  display: flex; align-items: center; gap: var(--space-3); padding: 8px 12px;
+  background: var(--bg-elevated); border-radius: var(--radius-sm); font-size: var(--font-sm);
+}
+.flowOutputMore { font-size: var(--font-xs); color: var(--text-muted); padding: 4px 12px; }
+
+/* ── Wider screens ──────────────────────────────────────────── */
+
+@media (min-width: 900px) {
+  .flowBuilder { grid-template-columns: minmax(0, 1fr) 300px; }
+  .flowPalette .flowPickerItems { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 900px) {
+  /* Below this width four controls no longer fit beside a filename, so each row
+     becomes its own stacked block and the header labels move onto the fields. */
+  .flowSpecHead { display: none; }
+  .flowSpecRow, .flowSpecRow:has(.flowLevelMeter) { grid-template-columns: 1fr; gap: var(--space-2); }
+  .flowSpecColAction { justify-content: flex-start; }
+  .flowRunRowError { max-width: 100%; text-align: left; }
+  .flowPalette { position: static; }
+}

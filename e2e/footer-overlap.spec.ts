@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test'
 import { PDFDocument, StandardFonts, rgb } from 'pdf-lib'
 import { writeFileSync, mkdirSync } from 'fs'
+import { waitForStableLayout } from './support'
 import { join, dirname } from 'path'
 import { fileURLToPath } from 'url'
 
@@ -33,15 +34,22 @@ test('footer never covers the last interactive control', async ({ page }) => {
 
     for (const width of WIDTHS) {
       await page.setViewportSize({ width, height: 844 })
-      await page.waitForTimeout(150)
+      await waitForStableLayout(page)
+      // The footer is fixed, so content naturally passes behind it as you
+      // scroll — that is not a defect. What must never happen is the LAST
+      // control being unreachable, so scroll to the bottom (where the layout
+      // reserves --tool-footer-height) before measuring.
+      await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
+      await waitForStableLayout(page)
       const overlap = await page.evaluate(() => {
         const footer = document.querySelector('footer.toolFooter') as HTMLElement | null
-        if (!footer) return 0
+        if (!footer) return { worst: 0, culprit: 'no footer' }
         const f = footer.getBoundingClientRect()
         const controls = Array.from(
           document.querySelectorAll<HTMLElement>('.workspace button, .workspace input, .workspace select, .workspace a')
         )
         let worst = 0
+        let culprit = ''
         for (const c of controls) {
           const r = c.getBoundingClientRect()
           // Only consider controls currently inside the viewport.
@@ -51,12 +59,18 @@ test('footer never covers the last interactive control', async ({ page }) => {
           const overlapY = Math.min(r.bottom, f.bottom) - Math.max(r.top, f.top)
           if (overlapX > 0 && overlapY > 0) {
             const amount = Math.min(overlapX, overlapY)
-            if (amount > worst) worst = amount
+            if (amount > worst) {
+              worst = amount
+              // Name the control so a failure is actionable instead of a bare number.
+              culprit = `${c.tagName}.${String(c.className).slice(0, 40)} "${(c.textContent || '').trim().slice(0, 24)}" ` +
+                `top=${Math.round(r.top)} bottom=${Math.round(r.bottom)} ` +
+                `footerTop=${Math.round(f.top)}`
+            }
           }
         }
-        return Math.round(worst)
+        return { worst: Math.round(worst), culprit }
       })
-      expect(overlap, `${tool} footer overlap at ${width}px`).toBeLessThanOrEqual(2)
+      expect(overlap.worst, `${tool} footer overlap at ${width}px: ${overlap.culprit || 'none'}`).toBeLessThanOrEqual(2)
     }
   }
 })

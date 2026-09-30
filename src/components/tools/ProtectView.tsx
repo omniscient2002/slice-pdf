@@ -21,9 +21,15 @@ export function ProtectView() {
   const files = usePdfStore(s => s.files)
   const activeId = usePdfStore(s => s.activeId)
   const reset = usePdfStore(s => s.reset)
+  const continueToken = usePdfStore(s => s.continueToken)
   const setTool = usePdfStore(s => s.setTool)
   const [working, setWorking] = useState(false)
   const [result, setResult] = useState<ProcessedOutput | null>(null)
+  // A carried-in result replaces whatever this view was showing: the
+  // success screen describes the file that was just produced, not the one
+  // now in the workspace. Matters most when carrying into this same tool,
+  // where the router sees no path change and nothing else would reset.
+  useEffect(() => { setResult(null) }, [continueToken])
 
   const current = files.find((file) => file.id === activeId)
 
@@ -37,6 +43,14 @@ export function ProtectView() {
     setConfirmPassword('')
     passwordRef.current?.focus()
   }, [mode])
+
+  // An encrypted file in this tool is an unlock job by definition — nothing else
+  // can act on it. Carrying one in from "Unlock it" on a success screen arrived
+  // here still sitting on Protect, offering to password a file that already has
+  // one, which the button then refuses.
+  useEffect(() => {
+    if (current?.encrypted) setMode('unlock')
+  }, [current?.encrypted])
 
   async function processSecurity() {
     if (!current) return
@@ -71,7 +85,9 @@ export function ProtectView() {
 
   if (result) {
     return (
-      <SuccessScreen 
+      <SuccessScreen
+        outputs={result ? [result] : []}
+        encrypted={mode === 'protect'}
         title={mode === 'protect' ? 'PDF Encrypted' : 'PDF Unlocked'}
         description="Your PDF security settings have been updated successfully."
         actions={
