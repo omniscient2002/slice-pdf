@@ -1,6 +1,7 @@
-import { useState, useRef, useEffect } from 'react'
+import { useState, useRef, useEffect, useCallback } from 'react'
 import { Camera, ChevronRight, CheckCircle, Package, Plus, Trash2, X, FileCheck, Upload as UploadIcon } from 'lucide-react'
 import { toast } from 'sonner'
+import { canvasToObjectUrl, imageUrlBytes, revokeImageUrls, toObjectUrl } from '../../services/pageImages'
 import { buildTargetCompressedPdf, packagePdfsToZip } from '../../services/pdfBatchScan'
 import { download, formatBytes, openFile } from '../../services/fileHelpers'
 import { usePdfStore } from '../../store'
@@ -11,13 +12,6 @@ import { useDocumentScanner } from '../../hooks/useDocumentScanner'
 import { getOp } from '../../services/operations'
 import { enhanceScan, type ScanFilter } from '../../services/documentScan'
 import { expandTemplate } from '../../services/naming'
-
-/** Approximate decoded byte length of a base64 data URL. */
-function dataUrlBytes(url: string): number {
-  const comma = url.indexOf(',')
-  if (comma < 0) return 0
-  return Math.floor((url.length - comma - 1) * 0.75)
-}
 
 function RenameRow({
   doc,
@@ -203,7 +197,7 @@ export function BatchScanCompressView() {
     }
   }, [stream])
 
-  const capturePageWeb = () => {
+  const capturePageWeb = async () => {
     if (!videoRef.current) return
     const canvas = document.createElement('canvas')
     canvas.width = videoRef.current.videoWidth
@@ -215,9 +209,11 @@ export function BatchScanCompressView() {
     if (flashTimerRef.current) clearTimeout(flashTimerRef.current)
     flashTimerRef.current = setTimeout(() => setFlash(false), 200)
 
-    // Store as medium quality jpeg to save memory
-    const dataUrl = canvas.toDataURL('image/jpeg', 0.8)
-    setBatchScanState({ currentPages: [...currentPages, dataUrl] })
+    // Medium-quality JPEG, and handed over as an object URL rather than a base64
+    // string. See services/pageImages.ts: the encoded form costs a third more
+    // again on top, and every page of a long scan is held at the same time.
+    const url = await canvasToObjectUrl(canvas, 0.8)
+    setBatchScanState({ currentPages: [...currentPages, url] })
   }
 
   const capturePageNative = async () => {
@@ -225,10 +221,11 @@ export function BatchScanCompressView() {
       const { images, cancelled } = await scan(24)
       if (cancelled) return
       if (images.length > 0) {
+        const pages = await Promise.all(images.map(toObjectUrl))
         setBatchScanState({
           currentPages: [
             ...currentPages,
-            ...images
+            ...pages
           ]
         })
         toast.success(`Scanned ${images.length} page(s)!`)
@@ -238,6 +235,19 @@ export function BatchScanCompressView() {
       toast.error('Could not open scanner. ' + (e?.message || 'Unknown error'))
     }
   }
+
+  /**
+   * Releases every page the scanner is holding.
+   *
+   * Called only on the paths that abandon the work — leaving the tool, starting
+   * again. Staging a document is *not* one of them: the staged document keeps
+   * pointing at the same URLs until its PDF has been written, so revoking there
+   * would blank the review thumbnails.
+   */
+  const releaseAllPages = useCallback(() => {
+    revokeImageUrls(currentPages)
+    for (const doc of stagedDocs) revokeImageUrls(doc.imageUrls)
+  }, [currentPages, stagedDocs])
 
   const capturePage = Capacitor.isNativePlatform() ? capturePageNative : capturePageWeb
 
@@ -262,7 +272,7 @@ export function BatchScanCompressView() {
           reader.onerror = () => reject(new Error('read failed'))
           reader.readAsDataURL(file)
         })
-        pages.push(await downscaleImage(dataUrl, 2800))
+        pages.push(await toObjectUrl(await downscaleImage(dataUrl, 2800)))
       } catch {
         toast.error(`Could not read "${file.name}".`)
       }
@@ -371,7 +381,8 @@ export function BatchScanCompressView() {
         const pdfBytes = await buildTargetCompressedPdf(doc.imageUrls, doc.targetKb)
         doc.pdfBytes = pdfBytes
         doc.finalSize = pdfBytes.length
-        doc.sourceSize = doc.imageUrls.reduce((sum, url) => sum + dataUrlBytes(url), 0)
+        const sizes = await Promise.all(doc.imageUrls.map(imageUrlBytes))
+      doc.sourceSize = sizes.reduce((sum, n) => sum + n, 0)
       } catch (err: any) {
         // Isolate the failure: one bad document must not abandon the batch.
         doc.error = err?.message || 'Could not compress this document'
@@ -673,7 +684,13 @@ export function BatchScanCompressView() {
                 key={doc.id}
                 doc={doc}
                 onRename={(val) => setBatchScanState({ stagedDocs: stagedDocs.map(d => d.id === doc.id ? { ...d, finalName: val } : d) })}
-                onDelete={() => setBatchScanState({ stagedDocs: stagedDocs.filter(d => d.id !== doc.id) })}
+                onDelete={() => {
+                  // The only place a staged document's pages are genuinely
+                  // dropped. Without this the object URLs for every deleted
+                  // document stayed alive for the life of the tab.
+                  revokeImageUrls(doc.imageUrls)
+                  setBatchScanState({ stagedDocs: stagedDocs.filter(d => d.id !== doc.id) })
+                }}
                 onEnterPress={() => {
                   const inputs = document.querySelectorAll<HTMLInputElement>('.rename-input')
                   if (inputs[i + 1]) inputs[i + 1].focus()
@@ -716,10 +733,12 @@ export function BatchScanCompressView() {
         <p>Your documents have been compressed and packaged.</p>
         <div style={{ marginTop: 32, display: 'flex', gap: 16, justifyContent: 'center' }}>
           <button className="primary" onClick={() => {
+            releaseAllPages()
             resetBatchScan()
             setTool('dashboard')
           }}>Back to Home</button>
           <button className="secondary" onClick={() => {
+            releaseAllPages()
             resetBatchScan()
           }}>Scan More</button>
         </div>

@@ -1,5 +1,42 @@
 import { create } from 'zustand'
 import { get as getIDB, set as setIDB } from 'idb-keyval'
+
+/**
+ * Recents are a convenience, not a requirement.
+ *
+ * IndexedDB is missing in a few real places — private windows on some browsers,
+ * a prerender pass, the test environment — and `idb-keyval` throws on access
+ * rather than returning a rejected promise. A user who cannot keep a recents
+ * list should still be able to add a file, so every call is guarded and a
+ * failure just means the list is not persisted.
+ */
+const hasIdb = (() => {
+  try {
+    return typeof indexedDB !== 'undefined'
+  } catch {
+    return false
+  }
+})()
+
+const saveRecents = (entries: RecentFile[]) => {
+  if (!hasIdb) return
+  try {
+    void setIDB('recentFiles', entries).catch((e) => {
+      console.error('Failed to save recent files', e)
+    })
+  } catch (e) {
+    console.error('Failed to save recent files', e)
+  }
+}
+
+const loadRecents = async (): Promise<RecentFile[]> => {
+  if (!hasIdb) return []
+  try {
+    return (await getIDB<RecentFile[]>('recentFiles')) ?? []
+  } catch {
+    return []
+  }
+}
 import type { PdfFile, ProcessedOutput, ToolId, CropOptions } from './types'
 import { navigateToTool } from './router'
 import { outputToPdfFile } from './services/outputToFile'
@@ -132,17 +169,19 @@ interface PdfState {
   resetBatchScan: () => void
 }
 
+const applyThemeClass = (theme: 'dark' | 'light') => {
+  // Optional throughout: this runs at module load, so anything that imports the
+  // store without a full DOM (the test environment, a prerender pass) would
+  // otherwise fail on import rather than on the thing it was doing.
+  const root = typeof document !== 'undefined' ? document.documentElement : undefined
+  root?.classList?.toggle('light-theme', theme === 'light')
+}
+
 const getInitialTheme = (): 'dark' | 'light' => {
-  if (typeof window !== 'undefined') {
-    const saved = localStorage.getItem('theme')
-    if (saved === 'dark' || saved === 'light') {
-      if (saved === 'light') document.documentElement.classList.add('light-theme')
-      return saved
-    }
-  }
-  // Light mode is the default.
-  document.documentElement.classList.add('light-theme')
-  return 'light'
+  const saved = typeof localStorage !== 'undefined' ? localStorage.getItem('theme') : null
+  const theme = saved === 'dark' || saved === 'light' ? saved : 'light'
+  applyThemeClass(theme)
+  return theme
 }
 
 // Tracks whether the async IndexedDB load has finished, so a file added during
@@ -197,7 +236,7 @@ export const usePdfStore = create<PdfState>((set, get) => ({
     // Before the initial IndexedDB load finishes, keep the list in memory only;
     // loadRecentFiles will merge and persist it so we never wipe stored recents.
     if (recentsLoaded) {
-      setIDB('recentFiles', limited).catch(console.error)
+      saveRecents(limited)
     }
 
     set({ 
@@ -226,6 +265,13 @@ export const usePdfStore = create<PdfState>((set, get) => ({
   active: (activeId) => set({ activeId }),
   
   reorderFiles: (oldIndex, newIndex) => set((s) => {
+    const last = s.files.length - 1
+    // Out-of-range indices used to fall through to splice, which clamps to the
+    // end of the list. Dropping a file past the last position therefore silently
+    // moved it to the bottom instead of doing nothing, so a stale index from a
+    // drag that outlived the list reordered files nobody asked to reorder.
+    if (oldIndex < 0 || oldIndex > last || newIndex < 0 || newIndex > last) return s
+    if (oldIndex === newIndex) return s
     const newFiles = [...s.files]
     const [moved] = newFiles.splice(oldIndex, 1)
     newFiles.splice(newIndex > oldIndex ? newIndex - 1 : newIndex, 0, moved)
@@ -338,7 +384,7 @@ export const usePdfStore = create<PdfState>((set, get) => ({
 
   loadRecentFiles: async () => {
     try {
-      const stored = (await getIDB<RecentFile[]>('recentFiles')) ?? []
+      const stored = await loadRecents()
       const current = get().recentFiles
       if (current.length === 0) {
         set({ recentFiles: stored })
@@ -351,7 +397,7 @@ export const usePdfStore = create<PdfState>((set, get) => ({
         }
         const limited = merged.slice(0, 5)
         set({ recentFiles: limited })
-        setIDB('recentFiles', limited).catch(console.error)
+        saveRecents(limited)
       }
     } catch (e) {
       console.error('Failed to load recent files', e)
@@ -362,7 +408,13 @@ export const usePdfStore = create<PdfState>((set, get) => ({
 
   clearRecentFiles: async () => {
     try {
-      await setIDB('recentFiles', [])
+      if (hasIdb) {
+        try {
+          await setIDB('recentFiles', [])
+        } catch (e) {
+          console.error('Failed to clear recent files', e)
+        }
+      }
       set({ recentFiles: [] })
     } catch (e) {
       console.error('Failed to clear recent files', e)

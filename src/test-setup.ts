@@ -44,7 +44,16 @@ if (typeof (globalThis as any).document === 'undefined') {
   ;(globalThis as any).document = {
     head: makeElement(),
     body: makeElement(),
-    documentElement: { getAttribute: () => null },
+    documentElement: {
+      getAttribute: () => null,
+      // The theme helper toggles a class on the root element at module load.
+      classList: {
+        add() {},
+        remove() {},
+        toggle() {},
+        contains: () => false,
+      },
+    },
     hidden: false,
     createElement: (tag: string) => (tag === 'canvas' ? makeCanvas() : makeElement()),
     createTextNode: () => makeElement(),
