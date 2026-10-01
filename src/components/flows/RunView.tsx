@@ -35,10 +35,43 @@ export function RunView({ run, liveRows, running, onCancel, onRetry, onOpenTool 
   const failures = run.history.flatMap((s) => s.items.filter((r) => r.status === 'failed'))
   const needsYou = run.history.flatMap((s) => s.items.filter((r) => r.status === 'needs-you'))
 
+  const allRows = run.history.flatMap((s) => s.items)
+  const totalCount = allRows.length
+  const doneCount = allRows.filter((r) => r.status === 'done' || r.status === 'failed').length
+  const failedCount = allRows.filter((r) => r.status === 'failed').length
+
+  /**
+   * What a screen reader hears while a run happens.
+   *
+   * A batch run is minutes long and reports itself only by a bar filling and a
+   * number ticking. Without this the run is silent: someone who cannot see the
+   * bar has no way of knowing whether anything is happening, whether it stalled,
+   * or that it finished with three failures. Polite rather than assertive so it
+   * does not interrupt, and only on real changes, not on every progress tick.
+   */
+  const announcement = running
+    ? `Running. ${doneCount} of ${totalCount} files finished.`
+    : failedCount > 0
+      ? `Finished with ${failedCount} file${failedCount === 1 ? '' : 's'} that failed and ${run.outputs.length} ready.`
+      : `Finished. ${run.outputs.length} file${run.outputs.length === 1 ? '' : 's'} ready.`
+
   return (
     <div className="flowRun">
       <div className="flowRunBar">
-        <div className="flowRunProgress" role="progressbar" aria-valuenow={Math.round(overall * 100)}>
+        {/* Visually hidden, announced when it changes. */}
+        <p className="visually-hidden" role="status" aria-live="polite">{announcement}</p>
+        <div
+          className="flowRunProgress"
+          role="progressbar"
+          // Without the name and the bounds this reads as an unlabelled
+          // "62" — a progressbar with no valuemin/valuemax is not a progressbar
+          // to a screen reader, it is an orphan number.
+          aria-label="Flow progress"
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={Math.round(overall * 100)}
+          aria-valuetext={`${Math.round(overall * 100)}% — ${doneCount} of ${totalCount} files finished`}
+        >
           <div className="flowRunProgressFill" style={{ width: `${overall * 100}%` }} />
         </div>
         {running ? (
@@ -183,6 +216,7 @@ function RunRow({ row }: { row: RunItem }) {
     <li className="flowRunRow" data-status={row.status}>
       <span className="flowRunRowIcon">
         <RowIcon status={row.status} />
+        <span className="visually-hidden">{STATUS_WORD[row.status]}</span>
       </span>
       <span className="flowRunRowName" title={row.name}>{row.name}</span>
       {row.status === 'running' && (
@@ -209,6 +243,24 @@ function RunRow({ row }: { row: RunItem }) {
   )
 }
 
+/**
+ * The status, in words.
+ *
+ * Every row's state was carried by an icon and a `data-status` attribute, which
+ * is two things a screen reader cannot see and a person who cannot separate the
+ * icon colours cannot read either. This is the third thing: the same state,
+ * stated.
+ */
+const STATUS_WORD: Record<RunItem['status'], string> = {
+  pending: 'Waiting',
+  running: 'Working',
+  done: 'Done',
+  failed: 'Failed',
+  'needs-you': 'Needs you',
+  cancelled: 'Stopped',
+  skipped: 'Skipped',
+}
+
 function RowIcon({ status }: { status: RunItem['status'] }) {
   switch (status) {
     case 'running': return <LoaderCircle size={14} className="spin" />
@@ -221,14 +273,21 @@ function RowIcon({ status }: { status: RunItem['status'] }) {
 }
 
 function StageBadge({ status, running }: { status?: StageRun['status']; running: boolean }) {
-  if (running) return <LoaderCircle size={15} className="spin" />
-  switch (status) {
-    case 'running': return <LoaderCircle size={15} className="spin" />
-    case 'done': return <CheckCircle2 size={15} className="flowBadgeOk" />
-    case 'failed': return <AlertTriangle size={15} className="flowBadgeBad" />
-    case 'cancelled': return <Square size={13} />
-    default: return <span className="flowBadgeMuted">waiting</span>
-  }
+  const word = running ? 'Working' : (STATUS_WORD[(status ?? 'pending') as RunItem['status']] ?? 'Waiting')
+  return (
+    <span className="flowStageBadgeIcon">
+      {running || status === 'running'
+        ? <LoaderCircle size={15} className="spin" />
+        : status === 'done'
+          ? <CheckCircle2 size={15} className="flowBadgeOk" />
+          : status === 'failed'
+            ? <AlertTriangle size={15} className="flowBadgeBad" />
+            : status === 'cancelled'
+              ? <Square size={13} />
+              : <span className="flowBadgeMuted">waiting</span>}
+      <span className="visually-hidden">{word}</span>
+    </span>
+  )
 }
 
 function OutputList({ items }: { items: FlowItem[] }) {
