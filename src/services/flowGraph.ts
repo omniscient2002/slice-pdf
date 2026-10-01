@@ -57,6 +57,13 @@ export interface ParamSpec {
   required?: boolean
   min?: number
   max?: number
+  /**
+   * Minimum string length for an answer to count. Only Protect uses this: the
+   * service refuses anything shorter, so a flow that allowed it would run every
+   * earlier stage and then fail on the last one. Must match MIN_PASSWORD_LENGTH
+   * in pdfSecurity.ts.
+   */
+  minLength?: number
   placeholder?: string
   /** Shown only when another field holds this value. */
   showWhen?: { key: string; equals: string }
@@ -445,7 +452,8 @@ const SIGNATURES: Partial<Record<OpId, Signature>> = {
     input: ['pdf'], output: 'locked-pdf', once: true,
     defaults: [
       { key: 'password', label: 'Password', type: 'password', required: true, perFile: false,
-        help: 'One password for the batch. A single file can be given its own in the stage.' },
+        minLength: 8,
+        help: 'One password for the batch, at least 8 characters. A single file can be given its own in the stage.' },
       { key: 'allowPrinting', label: 'Allow printing', type: 'toggle', default: true, perFile: false },
       { key: 'allowCopying', label: 'Allow copying text', type: 'toggle', default: true, perFile: false },
     ],
@@ -669,7 +677,7 @@ export function missingParams(stage: StageConfig, items?: FlowItem[]): ParamSpec
   const candidates: (string | null)[] = items?.length ? items.map((i) => i.id) : [null]
 
   return required.filter((spec) =>
-    candidates.some((itemId) => isBlank(resolveParams(stage, itemId)[spec.key]))
+    candidates.some((itemId) => !isSatisfied(spec, resolveParams(stage, itemId)[spec.key]))
   )
 }
 
@@ -689,7 +697,7 @@ export function unanswerableParams(stage: StageConfig, perItem: boolean): ParamS
   if (required.length === 0) return []
 
   return required.filter((spec) => {
-    if (!isBlank(stage.defaults[spec.key])) return false
+    if (isSatisfied(spec, stage.defaults[spec.key])) return false
     if (perItem) return true
     // Later stages can still be answered per file, but only for items that
     // have an override. No override at all means nothing will run.
@@ -699,6 +707,20 @@ export function unanswerableParams(stage: StageConfig, perItem: boolean): ParamS
 
 function isBlank(value: unknown): boolean {
   return value === undefined || value === null || (typeof value === 'string' && value.trim() === '')
+}
+
+/**
+ * Whether a value answers a required field: present, and long enough when the
+ * field names a minimum. A 5-character protect password is not a missing
+ * password exactly, but treating it as one is what stops the builder offering
+ * a run that can only fail on its last step.
+ */
+function isSatisfied(spec: ParamSpec, value: unknown): boolean {
+  if (isBlank(value)) return false
+  if (spec.minLength !== undefined && typeof value === 'string' && value.length < spec.minLength) {
+    return false
+  }
+  return true
 }
 
 /* ── Stage construction ──────────────────────────────────────────────── */
@@ -886,6 +908,39 @@ function artifactBefore(stages: StageConfig[], upTo: number): ArtifactKind {
     artifact = outputOf(stages[i].op, resolveParams(stages[i], null))
   }
   return artifact
+}
+
+function clamp(n: number, low: number, high: number): number {
+  return Math.max(low, Math.min(high, n))
+}
+
+/**
+ * The nearest position where `op` can legally sit.
+ *
+ * A drag or a tap is an intent, not a syntax error. Scanning backwards from
+ * where it was dropped and landing it at the first position that type-checks
+ * is better than refusing the drop and leaving the user to work out why.
+ */
+export function nearestLegalSlot(
+  stages: StageConfig[],
+  op: OpId,
+  wanted: number,
+  start: ArtifactKind
+): number {
+  const target = clamp(wanted, 0, stages.length)
+  for (let at = target; at >= 0; at -= 1) {
+    if (legalAt(stages, op, at, start)) return at
+  }
+  return stages.length
+}
+
+function legalAt(stages: StageConfig[], op: OpId, at: number, start: ArtifactKind): boolean {
+  const trial: StageConfig[] = [
+    ...stages.slice(0, at),
+    { op, defaults: defaultParams(op), overrides: {} },
+    ...stages.slice(at),
+  ]
+  return validateFlow(trial, start).length === 0
 }
 
 /* ── Reading numbers and strings out of loose params ─────────────────── */

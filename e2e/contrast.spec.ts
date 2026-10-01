@@ -121,7 +121,7 @@ const HOME_SAMPLES = [
  * palette was most recently restyled has unreadable help text on it.
  */
 const FLOW_SAMPLES = [
-  { name: 'flow heading', selector: '.flowCanvasTitle', min: 4.5 },
+  { name: 'flow steps', selector: '.flowStepper button', min: 4.5 },
   { name: 'flow step name', selector: '.flowStepName', min: 4.5 },
   { name: 'flow field label', selector: '.flowParamLabel', min: 4.5 },
   { name: 'flow help text', selector: '.flowParamHelp', min: 4.5 },

@@ -14,6 +14,11 @@
 }
 .flowIconBtn:hover:not(:disabled) { color: var(--text-primary); border-color: var(--color-accent); }
 .flowIconBtn:disabled { opacity: 0.3; cursor: not-allowed; }
+.flowIconBtn:focus-visible, .flowOp:focus-visible {
+  outline: 2px solid var(--accent-navy, currentColor);
+  outline-offset: 2px;
+}
+.flowPalette .flowOp:disabled { cursor: not-allowed; }
 .flowLinkBtn {
   border: none; background: none; color: var(--color-accent); cursor: pointer;
   font-size: var(--font-xs); padding: 0; text-decoration: underline;
@@ -71,12 +76,6 @@
 .flowPaletteTitle { margin: 0; font-size: var(--font-base); color: var(--text-primary); }
 .flowPaletteHelp { margin: 6px 0 var(--space-4); font-size: var(--font-xs); color: var(--text-muted); line-height: 1.6; }
 .flowPalette .flowPickerGroups { max-height: 60vh; overflow-y: auto; padding-right: 4px; }
-.flowPalette .flowOpGrip { margin-left: auto; color: var(--text-muted); opacity: 0.6; }
-
-.flowOpOverlay {
-  box-shadow: var(--shadow-lg, 0 12px 32px rgba(0, 0, 0, 0.3));
-  border-color: var(--color-accent); cursor: grabbing; width: 260px;
-}
 
 /* ── A stage on the canvas ──────────────────────────────────── */
 
@@ -90,24 +89,6 @@
 .flowStep[data-open='true'] { border-color: var(--color-accent); }
 .flowStep[data-ready='false'] { border-color: color-mix(in srgb, var(--color-warning) 55%, transparent); }
 .flowStep[data-dragging='true'] { opacity: 0.35; }
-
-.flowStepHandle {
-  flex: none; cursor: grab; color: var(--text-muted); padding: 4px 2px; margin-left: -6px;
-  touch-action: none; line-height: 0;
-  /* Reset the button defaults: this was a <span> and became a <button> so it
-     is announced as a control, which means the UA's border/background box has
-     to go or every step grows a visible chunk on its left edge. */
-  background: none; border: 0; font: inherit; color: inherit;
-}
-.flowStepHandle:active { cursor: grabbing; }
-.flowStepHandle:hover { color: var(--text-primary); }
-/* Keyboard users need to see where they are, not just where the mouse is. */
-.flowStepHandle:focus-visible {
-  outline: 2px solid var(--accent-navy);
-  outline-offset: 2px;
-  border-radius: 4px;
-  color: var(--text-primary);
-}
 
 .flowStepBody { flex: 1; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .flowStepHead { display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap; }
@@ -128,17 +109,6 @@
 }
 .flowStepPerFile:hover { color: var(--text-primary); border-color: var(--color-accent); border-style: solid; }
 .flowStepPerFileDot { width: 6px; height: 6px; border-radius: 50%; background: var(--color-accent); }
-
-/* The gap between stages, and where a dragged operation lands. */
-.flowSlot {
-  list-style: none; display: flex; align-items: center; gap: 8px; height: 34px;
-  color: var(--text-muted); justify-content: center;
-}
-.flowSlot[data-disabled='true'] { opacity: 0.25; }
-.flowSlotLine { flex: 1; height: 1px; background: var(--border-color); }
-.flowSlot[data-over='true'] .flowSlotLine { background: var(--color-accent); height: 2px; }
-.flowSlot[data-over='true'] .flowSlotIcon { color: var(--color-accent); transform: rotate(90deg); }
-.flowSlotIcon { transition: transform 0.15s ease; }
 
 /* ── Batch-level fields on a stage ──────────────────────────── */
 
@@ -169,13 +139,6 @@
 
 /* ── The per-file inspector ─────────────────────────────────── */
 
-.flowInspectorSlot { list-style: none; display: block; margin-bottom: var(--space-2); }
-.flowInspector {
-  border: 1px solid var(--color-accent); border-left-width: 3px; border-radius: var(--radius-md);
-  background: var(--bg-surface); padding: var(--space-5);
-}
-.flowInspectorHead { display: flex; align-items: flex-start; gap: var(--space-3); margin-bottom: var(--space-4); }
-.flowInspectorHead > div:first-child { flex: 1; min-width: 0; }
 .flowInspectorTitle {
   margin: 0 0 4px; font-size: var(--font-base); color: var(--text-primary);
   display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap;
@@ -422,11 +385,107 @@
   .flowPalette { position: static; }
 }
 
-/* The palette is one tab stop with arrow-key movement between options, so the
-   focus ring has to be unmistakable: with twenty buttons there is no other cue
-   telling you which one the arrows are currently on. */
+/* Every palette operation is its own tab stop, so the focus ring has to be
+   unmistakable: with twenty buttons there is no other cue telling you which
+   one Tab is currently on. */
 .flowOp:focus-visible {
   outline: 2px solid var(--accent-navy, currentColor);
   outline-offset: 2px;
   border-radius: var(--radius-sm, 6px);
 }
+
+/* ── Stage workstation: one file at a time, then dock ─────────── */
+
+.flowWorkstation {
+  border: 1px solid var(--color-accent); border-left-width: 3px; border-radius: var(--radius-md);
+  background: var(--bg-surface); padding: var(--space-5);
+  display: flex; flex-direction: column; gap: var(--space-4);
+}
+.flowWorkHead > div:first-child { min-width: 0; }
+.flowWorkQueue {
+  display: flex; align-items: center; gap: var(--space-3);
+  background: var(--bg-elevated); border-radius: var(--radius-sm); padding: var(--space-2) var(--space-3);
+}
+.flowWorkCurrent {
+  flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  font-size: var(--font-sm); font-weight: 600; color: var(--text-primary);
+  display: inline-flex; align-items: center; gap: 6px;
+}
+.flowWorkField { display: flex; flex-direction: column; gap: var(--space-3); }
+.flowWorkActions { display: flex; gap: var(--space-3); flex-wrap: wrap; align-items: center; }
+.flowWorkActions .primary, .flowWorkActions .secondary {
+  width: auto; display: inline-flex; align-items: center; gap: 7px;
+}
+.flowBadgeOk { color: var(--color-success); }
+
+/* ── Build wizard: one step per screen ────────────────────────── */
+
+.flowWizard { display: flex; flex-direction: column; gap: var(--space-4); }
+.flowStepper { margin-bottom: var(--space-2); }
+.flowStepper ol {
+  list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px;
+}
+.flowStepper li button {
+  display: inline-flex; align-items: center; gap: 6px;
+  border: 1px solid var(--border-color); background: var(--bg-surface);
+  color: var(--text-secondary); border-radius: 999px; padding: 5px 12px;
+  font-size: var(--font-xs); font-weight: 600; cursor: pointer;
+}
+.flowStepper li button:hover { border-color: var(--color-accent); color: var(--text-primary); }
+.flowStepper li[data-current='true'] button {
+  border-color: var(--color-accent); color: var(--text-primary);
+  background: color-mix(in srgb, var(--color-accent) 12%, transparent);
+}
+.flowStepperNum { font-weight: 700; }
+.flowStepperLabel { max-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.flowStepperCount {
+  font-size: 10px; font-weight: 700; padding: 0 6px; border-radius: 999px;
+  background: var(--bg-elevated); color: var(--text-secondary);
+}
+.flowStepNav {
+  display: flex; align-items: center; gap: var(--space-3); margin-bottom: var(--space-4);
+}
+.flowStepNav .secondary, .flowStepNav .primary {
+  width: auto; display: inline-flex; align-items: center; gap: 7px;
+}
+.flowStepNav .primary { margin-left: auto; }
+.flowStepNavPos { flex: 1; text-align: center; font-size: var(--font-xs); color: var(--text-muted); }
+.flowStepActions { display: flex; gap: 6px; margin-top: var(--space-2); }
+.flowReviewList { list-style: none; margin: 0 0 var(--space-3); padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.flowReviewItem {
+  display: flex; align-items: center; gap: var(--space-3); padding: 6px 10px;
+  background: var(--bg-elevated); border-radius: var(--radius-sm); font-size: var(--font-sm);
+}
+.flowReviewOpen {
+  flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px;
+  background: none; border: none; cursor: pointer; color: var(--text-primary); padding: 0;
+  font-size: inherit;
+}
+.flowReviewOpen:hover .flowStepName { text-decoration: underline; }
+.flowReviewMeta { flex: none; color: var(--text-secondary); font-size: var(--font-xs); }
+
+/* ── Ready-made flows ─────────────────────────────────────────── */
+
+.flowPresets { margin: var(--space-6) 0; }
+.flowPresetsTitle { margin: 0 0 var(--space-2); font-size: var(--font-base); color: var(--text-primary); }
+.flowPresets .flowsSub { margin-top: 0; }
+.flowPresetList {
+  list-style: none; padding: 0; margin: var(--space-4) 0 0;
+  display: flex; flex-direction: column; gap: var(--space-2);
+}
+.flowPresetItem { display: flex; align-items: stretch; }
+.flowPresetOpen {
+  flex: 1; display: flex; flex-direction: column; gap: 4px; text-align: left;
+  padding: var(--space-4); border: 1px solid var(--border-color); border-radius: var(--radius-md);
+  background: var(--bg-surface); cursor: pointer; transition: border-color 0.2s ease, transform 0.2s ease;
+  font: inherit; color: inherit;
+}
+.flowPresetOpen:hover { border-color: var(--color-accent); transform: translateY(-1px); }
+.flowPresetOpen:focus-visible {
+  outline: 2px solid var(--accent-navy, currentColor);
+  outline-offset: 2px;
+}
+.flowPresetDesc { font-size: var(--font-sm); color: var(--text-secondary); line-height: 1.5; }
+.flowPresetFill { font-size: var(--font-xs); color: var(--color-warning); }
+.flowPresetName { font-weight: 600; color: var(--text-primary); font-size: var(--font-base); }
+.flowPresetChain { font-size: var(--font-sm); color: var(--text-secondary); }

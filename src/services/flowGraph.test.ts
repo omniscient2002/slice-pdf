@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest'
 import { getOp } from './operations'
 import {
   allowedNext, clearOverride, currentArtifact, defaultParams, FLOW_OPS, groupBoundsToPoints,
-  isBatchOp, isFanOutOp, makeStage, missingParams, needsWholeSet, nextOptions, outputOf,
+  isBatchOp, isFanOutOp, makeStage, missingParams, needsWholeSet, nearestLegalSlot, nextOptions, outputOf,
   overrideCount, parsePageOrder, parseRangeGroups, parseRanges, perFileParams, pruneOverrides,
   needsNoInput, paramsFor, relocateStage, resolveParams, setDefault, setOverride,
   startArtifactFor, supportsPerFile, unanswerableParams, validateFlow,
@@ -96,14 +96,14 @@ describe('readiness', () => {
   })
 
   it('accepts a batch default as an answer', () => {
-    const stage = setDefault(makeStage('protect'), 'password', 'hunter2')
+    const stage = setDefault(makeStage('protect'), 'password', 'hunter22')
     expect(missingParams(stage)).toEqual([])
   })
 
   it('accepts a per-file override as an answer for that file', () => {
-    let stage = setDefault(makeStage('protect'), 'password', 'shared')
-    stage = setOverride(stage, 'a', 'password', 'only-a')
-    expect(resolveParams(stage, 'a').password).toBe('only-a')
+    let stage = setDefault(makeStage('protect'), 'password', 'shared88')
+    stage = setOverride(stage, 'a', 'password', 'only-a88')
+    expect(resolveParams(stage, 'a').password).toBe('only-a88')
     expect(missingParams(stage, [item('a')])).toEqual([])
   })
 
@@ -116,6 +116,15 @@ describe('readiness', () => {
   it('treats a whitespace-only value as missing', () => {
     const stage = setDefault(makeStage('protect'), 'password', '   ')
     expect(missingParams(stage).map((s) => s.key)).toEqual(['password'])
+  })
+
+  it('treats a too-short password as missing, so the run is refused up front', () => {
+    // The service rejects anything under 8 characters at runtime. Letting the
+    // run start would execute every earlier stage and then fail on the last
+    // one — exactly the waste preflight exists to prevent.
+    const stage = setDefault(makeStage('protect'), 'password', 'short')
+    expect(missingParams(stage).map((s) => s.key)).toEqual(['password'])
+    expect(missingParams(stage, [item('a')]).map((s) => s.key)).toEqual(['password'])
   })
 
   it('treats a zero as an answer, not an absence', () => {
@@ -337,6 +346,28 @@ describe('relocateStage', () => {
   })
 })
 
+describe('nearestLegalSlot', () => {
+  it('lands where asked when the step is legal there', () => {
+    expect(nearestLegalSlot([makeStage('split')], 'compress', 1, 'pdf')).toBe(1)
+  })
+
+  it('starts a capture flow with a scan at the front', () => {
+    expect(nearestLegalSlot([], 'scan', 0, 'capture')).toBe(0)
+  })
+
+  it('has nowhere legal for a scan once files are the input, so it stays put', () => {
+    // Scan reads `capture` and no step outputs it: with a pdf start there is
+    // no valid slot, and the caller falls back to the end (where validation
+    // then says why it cannot go).
+    expect(nearestLegalSlot([makeStage('compress')], 'scan', 1, 'pdf')).toBe(1)
+  })
+
+  it('walks back past a locked file for a step that needs an open PDF', () => {
+    const stages = [makeStage('protect', { password: 'long-enough' })]
+    expect(nearestLegalSlot(stages, 'compress', 1, 'pdf')).toBe(0)
+  })
+})
+
 describe('page ranges', () => {
   it('reads a single page', () => {
     expect(parseRanges('5', 10)).toEqual([5])
@@ -455,7 +486,12 @@ describe('unanswerableParams', () => {
   })
 
   it('accepts a batch default as an answer', () => {
-    expect(unanswerableParams(setDefault(makeStage('protect'), 'password', 'p'), true)).toEqual([])
+    expect(unanswerableParams(setDefault(makeStage('protect'), 'password', 'long-enough'), true)).toEqual([])
+  })
+
+  it('flags a first-stage password that is too short to ever succeed', () => {
+    expect(unanswerableParams(setDefault(makeStage('protect'), 'password', 'short'), true).map((s) => s.key))
+      .toEqual(['password'])
   })
 
   it('only asks about the first stage when per item', () => {

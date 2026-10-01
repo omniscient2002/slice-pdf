@@ -86,6 +86,7 @@ function Field({
           value={String(value ?? '')}
           min={spec.min}
           max={spec.max}
+          minLength={spec.minLength}
           step={spec.step}
           placeholder={spec.placeholder}
           autoComplete="off"

@@ -713,10 +713,10 @@ export function BatchScanCompressView() {
               <p>
                 Your flow wanted to keep going:{' '}
                 <strong>{flowResume.remaining.map((s) => getOp(s.op).label).join(' → ')}</strong>
-                {' '}after the scan.
+                {' '}after the scan. Every staged document docks together.
               </p>
               <button className="primary" onClick={() => void continueFlow()}>
-                Continue the flow with these {readyDocs.length} document{readyDocs.length === 1 ? '' : 's'}
+                Dock these {readyDocs.length} document{readyDocs.length === 1 ? '' : 's'} to the next stage
               </button>
             </div>
           )}

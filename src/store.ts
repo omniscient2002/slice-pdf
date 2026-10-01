@@ -129,8 +129,8 @@ interface PdfState {
    * then forget is what the flow was going to do with the result — so the
    * remaining steps are parked here and the scanner offers to carry on.
    */
-  flowResume: { remaining: StageConfig[]; label: string } | null
-  setFlowResume: (resume: { remaining: StageConfig[]; label: string } | null) => void
+  flowResume: { remaining: StageConfig[]; label: string; atStage?: number } | null
+  setFlowResume: (resume: { remaining: StageConfig[]; label: string; atStage?: number } | null) => void
   /**
    * The Scan step's settings, carried across to the batch scanner.
    *

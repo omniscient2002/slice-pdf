@@ -296,10 +296,25 @@ export async function runFlow(
         )
         resultsByRow[0] = result
         const sizeOut = result.reduce((s, i) => s + i.bytes.byteLength, 0)
-        stageRun.items.forEach((row) => {
+        // Per-row sizes must be honest: assigning the batch total to every row
+        // made Sort look like it grew each file and Merge look like 3×145KB.
+        const bytesOf = new Map(result.map((i) => [i.id, i.bytes.byteLength]))
+        stageRun.items.forEach((row, rowIndex) => {
           row.status = 'done'
           row.progress = 1
-          row.sizeOut = sizeOut
+          if (op === 'sort') {
+            // Reorder only: each file keeps its own bytes, found by id because
+            // the order changed.
+            row.sizeOut = bytesOf.get(row.id) ?? row.sizeIn
+          } else if (op === 'rename') {
+            // 1:1 in order, bytes untouched.
+            row.sizeOut = result[rowIndex]?.bytes.byteLength ?? row.sizeIn
+          } else {
+            // Fan-in (merge) or collect (export): the total belongs to the
+            // batch, not to any one row, so no per-row size is shown. The
+            // merged/zip total is visible in the next stage and the outputs.
+            row.sizeOut = undefined
+          }
           totals.bytesIn += row.sizeIn ?? 0
         })
         totals.bytesOut += sizeOut
@@ -456,7 +471,14 @@ export async function retryFailed(
   run: FlowRun,
   stageIndex: number,
   options: RunOptions = {},
-  deps: RunDeps = {}
+  deps: RunDeps = {},
+  /**
+   * The builder's current stages. A retry that reuses the snapshot from the
+   * failed run ignores whatever the user fixed since (a longer password, a
+   * corrected range) and fails identically — which reads as "retry does
+   * nothing". Pass the live stages so the fix is what actually runs.
+   */
+  freshStages?: StageConfig[]
 ): Promise<FlowRun> {
   const stageRun = run.history[stageIndex]
   if (!stageRun) return run
@@ -467,18 +489,40 @@ export async function retryFailed(
   const inputs = (run.stageInputs[stageIndex] ?? []).filter((i) => failed.includes(i.id))
   if (inputs.length === 0) return run
 
-  const rest = await runFlow(run.stages.slice(stageIndex), inputs, { ...options, failFast: false }, deps)
+  // Only adopt the live config when it describes the same chain: if stages
+  // were added or removed since the run, indices no longer line up and the
+  // snapshot is the only honest thing to re-run.
+  const useFresh =
+    freshStages && freshStages.length === run.stages.length ? freshStages : undefined
+  const stages = useFresh ? useFresh.slice(stageIndex) : run.stages.slice(stageIndex)
 
-  // Splice the retry's history into the original run so the UI shows both, and
-  // *union* the outputs rather than replacing them. A failed file produced
+  const rest = await runFlow(stages, inputs, { ...options, failFast: false }, deps)
+
+  // The retry ran a slice, so its stage indices restart at 0 — shift them back
+  // onto the full chain before splicing, and replace every entry the retry
+  // re-ran (not just one: a multi-stage retry produces several).
+  const history = rest.history.map((h) => ({ ...h, index: h.index + stageIndex }))
+  const nextHistory = [...run.history]
+  nextHistory.splice(stageIndex, rest.history.length, ...history)
+  const nextInputs = [...run.stageInputs]
+  nextInputs.splice(stageIndex, rest.stageInputs.length, ...rest.stageInputs)
+
+  // A new object, not a mutation: the caller sets this as React state, and
+  // setting the same mutated reference would not re-render — another way
+  // retry looked like it did nothing.
+  // *Union* the outputs rather than replacing them: a failed file produced
   // nothing, so its absence from the original outputs is why the retry has
   // something to add — overwriting would throw away the files that worked.
-  run.history.splice(stageIndex, 1, ...rest.history)
-  run.stageInputs.splice(stageIndex, 1, ...rest.stageInputs)
-  run.outputs = mergeById(run.outputs, rest.outputs)
-  run.cancelled = rest.cancelled
-  run.blockedAt = rest.blockedAt === -1 ? run.blockedAt : stageIndex + rest.blockedAt
-  return run
+  return {
+    ...run,
+    stages: useFresh ? [...useFresh] : run.stages,
+    history: nextHistory,
+    stageInputs: nextInputs,
+    outputs: mergeById(run.outputs, rest.outputs),
+    stageIndex: stageIndex + rest.stageIndex,
+    cancelled: rest.cancelled,
+    blockedAt: rest.blockedAt === -1 ? run.blockedAt : stageIndex + rest.blockedAt,
+  }
 }
 
 /** Later entries win on an id collision, order otherwise preserved. */

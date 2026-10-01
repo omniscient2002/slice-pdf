@@ -22,42 +22,35 @@ test.describe('the flow builder can be operated without a mouse', () => {
     await expect(page.locator('.flowInputItem').first()).toBeVisible()
   })
 
-  test('every step has a named reorder control, not a bare grip', async ({ page }) => {
+  test('every step has named move controls, not a bare grip', async ({ page }) => {
     for (const label of ['Split', 'Compress']) {
       await page.locator(`.flowOp:has(.flowOpLabel:text-is("${label}"))`).click()
       await expect(page.locator('.flowStepName').filter({ hasText: label })).toBeVisible()
     }
 
-    const handles = page.locator('.flowStepHandle')
-    await expect(handles).toHaveCount(2)
+    // The focused stage is the last one added; its move controls name it.
+    const later = page.getByRole('button', { name: 'Move Compress later' })
+    const earlier = page.getByRole('button', { name: 'Move Compress earlier' })
+    await expect(later).toHaveAttribute('type', 'button')
+    await expect(earlier).toHaveAttribute('type', 'button')
+    // Last of two: later is disabled, earlier is not.
+    await expect(later).toBeDisabled()
+    await expect(earlier).toBeEnabled()
 
-    for (const [index, name] of ['Split', 'Compress'].entries()) {
-      const handle = handles.nth(index)
-      // A button, reachable by Tab…
-      await expect(handle).toHaveAttribute('type', 'button')
-      // …and named so the announcement says which step it moves.
-      await expect(handle).toHaveAttribute('aria-label', `Reorder ${name}, step ${index + 1} of 2`)
-    }
+    await page.getByRole('button', { name: 'Stage 1: Split', exact: true }).click()
+    await expect(page.getByRole('button', { name: 'Move Split earlier' })).toBeDisabled()
+    await expect(page.getByRole('button', { name: 'Move Split later' })).toBeEnabled()
   })
 
-  test('the reorder control is reachable by Tab, and shows a focus ring', async ({ page }) => {
+  test('a move control is reachable by Tab, and shows a focus ring', async ({ page }) => {
     await page.locator('.flowOp:has(.flowOpLabel:text-is("Split"))').click()
-    const handle = page.locator('.flowStepHandle').first()
+    await page.locator('.flowOp:has(.flowOpLabel:text-is("Compress"))').click()
+    const move = page.getByRole('button', { name: 'Move Compress earlier' })
 
     // Tabbed to rather than focused programmatically: :focus-visible only matches
     // when the browser believes the user is navigating by keyboard, so a
     // programmatic focus() would pass the ring check without ever proving a
     // keyboard user can get there.
-    //
-    // Anchored to the first focusable element in the document and then tabbed
-    // forward. Two things make the obvious version of this lie:
-    //
-    //   - blur() does not move Chromium's sequential focus starting point, so
-    //     Tab resumes from wherever focus last was — which is the palette button
-    //     that added the step, and the palette renders after the canvas, so
-    //     Tab walks away from the steps and never comes back.
-    //   - tabbing from the step body walks past the handle too, since the handle
-    //     comes before the body.
     await page.evaluate(() => {
       const first = document.querySelector<HTMLElement>(
         'a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])'
@@ -65,15 +58,15 @@ test.describe('the flow builder can be operated without a mouse', () => {
       first?.focus()
     })
     let reached = false
-    for (let i = 0; i < 40 && !reached; i++) {
+    for (let i = 0; i < 60 && !reached; i++) {
       await page.keyboard.press('Tab')
-      reached = await handle.evaluate((el) => el === document.activeElement)
+      reached = await move.evaluate((el) => el === document.activeElement)
     }
-    expect(reached, 'the reorder handle could not be reached with Tab').toBe(true)
+    expect(reached, 'the move control could not be reached with Tab').toBe(true)
 
     // Having arrived, it has to be visible — a keyboard user cannot see where
     // they are without it.
-    const outline = await handle.evaluate((el) => getComputedStyle(el).outlineStyle)
+    const outline = await move.evaluate((el) => getComputedStyle(el).outlineStyle)
     expect(outline).not.toBe('none')
   })
 
@@ -97,61 +90,33 @@ test.describe('the flow builder can be operated without a mouse', () => {
     expect(unnamed).toBe(0)
   })
 
-  test('the operation palette is one tab stop you move with the arrow keys', async ({ page }) => {
-    // Twenty operations, one after another, is twenty tab stops before you can
-    // reach the flow steps at all — the palette is the part of this screen
-    // nobody wanted to use, and it was in the way.
-    await page.evaluate(() => {
-      const first = document.querySelector<HTMLElement>(
-        'a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])'
-      )
-      first?.focus()
-    })
-
-    const palette = page.getByRole('listbox', { name: /Operations/ })
-    await expect(palette).toBeVisible()
-
-    const tabbable = () =>
-      page.evaluate(() =>
-        Array.from(document.querySelectorAll<HTMLElement>('.flowOp')).filter((el) => el.tabIndex === 0).length
-      )
-
-    // Exactly one, and it stays exactly one as the cursor moves.
-    expect(await tabbable()).toBe(1)
-    await page.evaluate(() => document.querySelector<HTMLElement>('.flowOp[tabindex="0"]')?.focus())
-    await page.keyboard.press('ArrowDown')
-    expect(await tabbable()).toBe(1)
-
-    // Arrow keys move the selection, not just the cursor. Reads the option's own
-    // label rather than the button's whole text, which is the label and the
-    // summary run together.
-    const focused = () => page.evaluate(() =>
-      document.activeElement?.querySelector('.flowOpLabel')?.textContent?.trim() ?? ''
+  test('every palette operation is a plain keyboard button', async ({ page }) => {
+    // Each operation is a native button: Tab reaches it, Enter adds it. Reads
+    // the option's own label rather than the button's whole text, which is the
+    // label and the summary run together.
+    const label = await page.evaluate(() =>
+      document.querySelector<HTMLElement>('.flowOp:not([disabled]) .flowOpLabel')?.textContent?.trim() ?? ''
     )
-    const firstOp = await focused()
-    await page.keyboard.press('ArrowDown')
-    const secondOp = await focused()
-    expect(secondOp).not.toBe(firstOp)
+    expect(label).not.toBe('')
+    await page.evaluate(() => {
+      document.querySelector<HTMLElement>('.flowOp:not([disabled])')?.focus()
+    })
+    await expect(page.evaluate(() => document.activeElement?.className)).resolves.toMatch(/flowOp/)
 
-    // And Enter adds the operation under the cursor.
+    // And Enter adds the focused operation.
     await page.keyboard.press('Enter')
     await expect(page.locator('.flowStepName')).toHaveCount(1)
-    expect(await page.locator('.flowStepName').first().textContent()).toBe(secondOp)
+    expect(await page.locator('.flowStepName').first().textContent()).toBe(label)
   })
 
-  test('an option that cannot be added is skipped and says so', async ({ page }) => {
-    const state = await page.evaluate(() =>
-      Array.from(document.querySelectorAll<HTMLElement>('.flowOp')).map((el) => ({
-        disabled: el.getAttribute('aria-disabled') === 'true',
-        tabbable: el.tabIndex === 0,
-      }))
-    )
+  test('an option that cannot be added is disabled and says so', async ({ page }) => {
+    const unlock = page.locator('.flowOp:has(.flowOpLabel:text-is("Unlock"))')
     // Once a PDF is the input, Unlock has nothing to unlock.
-    expect(state.some((o) => o.disabled)).toBe(true)
-    // A disabled option must not be the one Tab lands on.
-    for (const option of state) {
-      if (option.disabled) expect(option.tabbable).toBe(false)
-    }
+    await expect(unlock).toBeDisabled()
+    await expect(unlock).toContainText(/not locked/i)
+    // A disabled native button is never a tab stop at all.
+    await expect(unlock).toBeDisabled()
+    expect(await unlock.evaluate((el) => (el as HTMLButtonElement).disabled)).toBe(true)
   })
 })
 
@@ -166,6 +131,7 @@ test.describe('a run reports itself', () => {
   })
 
   test('the progress bar has a name and a real range', async ({ page }) => {
+    await page.getByRole('button', { name: 'Final', exact: true }).click()
     await page.getByRole('button', { name: /^Run on/ }).click()
     const bar = page.getByRole('progressbar')
     await expect(bar).toBeVisible()
@@ -181,6 +147,7 @@ test.describe('a run reports itself', () => {
   })
 
   test('a run announces where it has got to', async ({ page }) => {
+    await page.getByRole('button', { name: 'Final', exact: true }).click()
     await page.getByRole('button', { name: /^Run on/ }).click()
 
     // A batch can run for minutes reporting itself only by a filling bar. This
@@ -201,6 +168,7 @@ test.describe('a run reports itself', () => {
   })
 
   test('each file states its own outcome in words', async ({ page }) => {
+    await page.getByRole('button', { name: 'Final', exact: true }).click()
     await page.getByRole('button', { name: /^Run on/ }).click()
     await expect(page.locator('.flowRunRow').first()).toBeVisible({ timeout: 90_000 })
 

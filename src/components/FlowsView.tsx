@@ -1,26 +1,26 @@
 import { useScrollResetOn } from '../hooks/useRoute'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { ArrowLeft, Copy, Play, Plus, Trash2 } from 'lucide-react'
+import { ArrowLeft, Copy, Plus, Trash2 } from 'lucide-react'
 import { toast } from 'sonner'
 import { usePdfStore } from '../store'
-import { Upload } from '../components/Upload'
-import { formatBytes } from '../services/fileHelpers'
 import { getOp } from '../services/operations'
 import {
   makeStage, needsNoInput, relocateStage, scanDefaultsFor, startArtifactFor,
   unanswerableParams, type ArtifactKind,
 } from '../services/flowGraph'
 import {
-  itemsFromOutputs, itemsFromPdfFiles, pdfFileFromItem,
+  itemsFromPdfFiles, pdfFileFromItem,
   type FlowItem, type RunItem, type StageConfig,
 } from '../services/flowTypes'
 import { retryFailed, runFlow, type FlowRun } from '../services/flowRunner'
 import {
   asTemplate, loadFlows, makeFlow, removeFlow, upsertFlow, type UserFlow,
 } from '../services/flowStore'
-import { nearestLegalSlot, FlowCanvas } from './flows/FlowCanvas'
-import { StageInspector } from './flows/StageInspector'
+import { FLOW_PRESETS, instantiatePreset } from '../services/flowPresets'
+import { nearestLegalSlot } from '../services/flowGraph'
+import { FlowWizard } from './flows/FlowWizard'
 import { RunView } from './flows/RunView'
+import { dockScanDocs, type DockOutputs } from '../services/flowDock'
 import type { PdfFile, ProcessedOutput } from '../types'
 
 /**
@@ -31,9 +31,10 @@ import type { PdfFile, ProcessedOutput } from '../types'
  * decisions. *Running* is that chain executed over a whole batch at once, where
  * the unit of progress and the unit of failure are both the file.
  *
- * There are deliberately no ready-made flows. The sequence belongs to whoever
- * knows the job, and a template that saves a file's per-file answers is a
- * template that will be wrong the next time it is opened.
+ * Ready-made flows cover the repeated errands; everything else is composed by
+ * hand. A preset carries only batch rules — per-file answers are keyed by item
+ * ids that mean nothing tomorrow, so a template that saved them would be wrong
+ * the next time it is opened.
  */
 
 type Mode = 'list' | 'build' | 'run'
@@ -55,19 +56,44 @@ export function FlowsView() {
   // run screen — which grows tall as files report in — back to the list
   // otherwise leaves the list starting wherever the run had scrolled to.
   useScrollResetOn(mode)
-  const [inspectorIndex, setInspectorIndex] = useState<number | null>(null)
+
+  const [buildStep, setBuildStep] = useState(0)
+  // Every wizard step starts at the top: files, each stage and the final
+  // review are all the same URL, so no router can do it.
+  useScrollResetOn(buildStep)
 
   const [items, setItems] = useState<FlowItem[]>([])
   const [run, setRun] = useState<FlowRun | null>(null)
   const [liveRows, setLiveRows] = useState<Record<number, RunItem[]>>({})
   const [running, setRunning] = useState(false)
   const abortRef = useRef<AbortController | null>(null)
+  /* Per-stage "worked and done" marks, so Back/Next never loses them. */
+  const [doneMarks, setDoneMarks] = useState<Record<number, Record<string, true>>>({})
+
+  /* ── Stage-by-stage docks ────────────────────────────────────────
+     docks[i] = outputs of stage i after docking. Inputs of stage 0 are the
+     uploaded files; inputs of stage i>0 are docks[i-1]. Absent key = not
+     docked yet. Cleared whenever the flow shape or its inputs change, since
+     docked bytes belong to a previous configuration. */
+  const [docks, setDocks] = useState<DockOutputs>({})
 
   useEffect(() => {
     setFlows(loadFlows())
   }, [])
 
   const active = useMemo(() => flows.find((f) => f.id === activeId) ?? null, [flows, activeId])
+  const inputKey = items.map((i) => i.id).join(',')
+
+  // New input files invalidate every dock, which was built on the old ones.
+  // Stage edits are handled surgically by dropDocksFrom instead.
+  useEffect(() => {
+    setDocks({})
+    setDoneMarks({})
+  }, [inputKey])
+
+  useEffect(() => {
+    setBuildStep(0)
+  }, [activeId])
 
   // A flow that opens with a Scan step takes no files — its documents do not
   // exist until someone photographs them. Deriving the start kind from the
@@ -107,21 +133,36 @@ export function FlowsView() {
     const flow = makeFlow([], 'My flow')
     setFlows(upsertFlow(flows, flow))
     setActiveId(flow.id)
-    setInspectorIndex(null)
+    setBuildStep(0)
     setMode('build')
   }
 
   const openFlow = (flow: UserFlow) => {
     setActiveId(flow.id)
-    setInspectorIndex(null)
+    setBuildStep(0)
     setMode('build')
+  }
+
+  /**
+   * Start from a ready-made flow: a saved copy with the preset's rules and
+   * none of its per-file answers, opened straight in the builder.
+   */
+  const usePreset = (presetId: string) => {
+    const found = FLOW_PRESETS.find((p) => p.id === presetId)
+    if (!found) return
+    const flow = instantiatePreset(found)
+    setFlows(upsertFlow(flows, flow))
+    setActiveId(flow.id)
+    setBuildStep(0)
+    setMode('build')
+    toast.success(`"${found.name}" is ready — add files and run it.`)
   }
 
   const duplicateFlow = (flow: UserFlow) => {
     const copy = asTemplate(flow)
     setFlows(upsertFlow(flows, copy))
     setActiveId(copy.id)
-    setInspectorIndex(null)
+    setBuildStep(0)
     setMode('build')
     toast.success('Copied. The copy has the rules but none of the old per-file answers.')
   }
@@ -136,30 +177,91 @@ export function FlowsView() {
 
   const patch = (next: UserFlow) => setFlows(upsertFlow(flows, next))
 
+  const dropDocksFrom = (index: number) => {
+    setDocks((prev) => {
+      const next: DockOutputs = {}
+      for (const [key, value] of Object.entries(prev)) {
+        if (Number(key) < index) next[Number(key)] = value
+      }
+      return next
+    })
+    setDoneMarks((prev) => {
+      const next: Record<number, Record<string, true>> = {}
+      for (const [key, value] of Object.entries(prev)) {
+        if (Number(key) < index) next[Number(key)] = value
+      }
+      return next
+    })
+  }
+
   const insertStage = (op: ReturnType<typeof getOp>['id'], at: number) => {
     if (!active) return
     const stages = [...active.stages]
     stages.splice(at, 0, makeStage(op))
     patch({ ...active, stages })
-    setInspectorIndex(at)
+    dropDocksFrom(at)
+    // Land on the new stage: after each operation, go to the next stage.
+    setBuildStep(at + 1)
   }
 
   const moveStage = (from: number, to: number) => {
     if (!active) return
     const moved = relocateStage(active.stages, from, to)
     patch({ ...active, stages: moved.stages })
-    setInspectorIndex((i) => (i === null ? null : moved.landedAt))
+    setDocks({})
+    setDoneMarks({})
+    // Follow the moved stage so Back/Next still make sense.
+    setBuildStep(moved.landedAt + 1)
   }
 
   const removeStage = (index: number) => {
     if (!active) return
     patch({ ...active, stages: active.stages.filter((_, i) => i !== index) })
-    setInspectorIndex(null)
+    dropDocksFrom(index)
+    setBuildStep((s) => Math.max(0, Math.min(s, active.stages.length)))
   }
 
   const updateStage = (index: number, stage: StageConfig) => {
     if (!active) return
     patch({ ...active, stages: active.stages.map((s, i) => (i === index ? stage : s)) })
+    // New settings invalidate this dock and everything downstream, which was
+    // built on the old ones. Earlier docks are untouched.
+    dropDocksFrom(index)
+  }
+
+  const handleDock = (stageIndex: number, outputs: FlowItem[]) => {
+    setDocks((prev) => {
+      const next: DockOutputs = {}
+      for (const [key, value] of Object.entries(prev)) {
+        if (Number(key) < stageIndex) next[Number(key)] = value
+      }
+      next[stageIndex] = outputs
+      return next
+    })
+    if (!active) return
+    // After each operation, go to the next stage — or the final review.
+    setBuildStep(stageIndex + 2)
+    if (stageIndex < active.stages.length - 1) {
+      toast.success(
+        `${outputs.length} file${outputs.length === 1 ? '' : 's'} docked to Stage ${stageIndex + 2}.`
+      )
+    } else {
+      toast.success(
+        `${outputs.length} final file${outputs.length === 1 ? '' : 's'} docked — ready to download.`
+      )
+    }
+  }
+
+  const openScannerForStage = (stageIndex: number) => {
+    if (!active) return
+    setScanDefaults(scanDefaultsFor(active.stages[stageIndex]))
+    setFlowResume({
+      remaining: active.stages.slice(stageIndex + 1),
+      label: active.name,
+      atStage: stageIndex,
+    })
+    navigateTool('batchScan')
+    toast.info('Capture your pages — every staged document docks to the next stage.')
   }
 
   /* ── Running ───────────────────────────────────────────────────────── */
@@ -234,37 +336,6 @@ export function FlowsView() {
     }
   }
 
-  /** Run a set of stages over a set of items, wiring the same progress hooks. */
-  const startFlow = useCallback(async (stages: StageConfig[], input: FlowItem[]) => {
-    const controller = new AbortController()
-    abortRef.current = controller
-    setRunning(true)
-    setLiveRows({})
-    const hooks = {
-      onStageEnd: (stageRun: { index: number; items: RunItem[] }) => {
-        setLiveRows((prev) => ({ ...prev, [stageRun.index]: stageRun.items }))
-      },
-      onItem: (index: number, row: RunItem) => {
-        setLiveRows((prev) => {
-          const rows = prev[index] ?? []
-          const at = rows.findIndex((r) => r.id === row.id)
-          const next = at === -1 ? [...rows, row] : rows.map((r) => (r.id === row.id ? row : r))
-          return { ...prev, [index]: next }
-        })
-      },
-    }
-    try {
-      const finished = await runFlow(stages, input, { hooks, signal: controller.signal })
-      setRun(finished)
-      toast.success(`${finished.outputs.length} file${finished.outputs.length === 1 ? '' : 's'} ready.`)
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'The flow could not run.')
-    } finally {
-      setRunning(false)
-      abortRef.current = null
-    }
-  }, [])
-
   const cancelRun = () => {
     abortRef.current?.abort()
     toast.info('Stopping. Finished files are kept.')
@@ -273,10 +344,48 @@ export function FlowsView() {
   const retry = async (stageIndex: number) => {
     if (!run || !active) return
     setRunning(true)
+    // Drop the stale rows for every stage being re-run so progress replays
+    // from scratch instead of sitting on the old failure.
+    setLiveRows((prev) => {
+      const next = { ...prev }
+      for (let i = stageIndex; i < active.stages.length; i++) delete next[i]
+      return next
+    })
+    // The retry re-runs a slice starting at 0 internally; shift its progress
+    // back onto the full chain.
+    const hooks = {
+      onStageEnd: (stageRun: { index: number; items: RunItem[] }) => {
+        setLiveRows((prev) => ({ ...prev, [stageIndex + stageRun.index]: stageRun.items }))
+      },
+      onItem: (index: number, row: RunItem) => {
+        setLiveRows((prev) => {
+          const key = stageIndex + index
+          const rows = prev[key] ?? []
+          const at = rows.findIndex((r) => r.id === row.id)
+          const next = at === -1 ? [...rows, row] : rows.map((r) => (r.id === row.id ? row : r))
+          return { ...prev, [key]: next }
+        })
+      },
+    }
     try {
-      const retried = await retryFailed(run, stageIndex)
+      // Pass the builder's live stages so a fix made since the failure (a
+      // longer password, a corrected range) is what actually runs. Without
+      // this the retry re-ran the stale snapshot and failed identically.
+      const retried = await retryFailed(run, stageIndex, { hooks }, {}, active.stages)
       setRun(retried)
-      toast.success(`${retried.outputs.length} files ready.`)
+      const stillFailing = retried.history
+        .slice(stageIndex)
+        .flatMap((h) => h.items)
+        .filter((r) => r.status === 'failed')
+      if (stillFailing.length > 0) {
+        const first = stillFailing[0]
+        toast.error(
+          `${stillFailing.length} file${stillFailing.length === 1 ? '' : 's'} still failing.` +
+          (first.error ? ` ${first.error}` : '')
+        )
+      } else {
+        toast.success(`${retried.outputs.length} file${retried.outputs.length === 1 ? '' : 's'} ready.`)
+      }
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Could not retry.')
     } finally {
@@ -306,6 +415,7 @@ export function FlowsView() {
       setFlowResume({
         remaining: run.stages.slice(stageIndex + 1),
         label: active.name,
+        atStage: stageIndex,
       })
       navigateTool(tool as never)
       toast.info('Capture your pages, then come back here to finish the flow.')
@@ -329,26 +439,38 @@ export function FlowsView() {
   }
 
   /**
-   * Picked up the documents the scanner produced and finish the flow with them.
+   * Dock the scanner's documents into the flow instead of auto-running.
    *
    * The scanner works on its own staged documents, so the results arrive here
-   * rather than in the workspace. They become the input to whatever the flow
-   * said came next, which is the whole point of remembering it.
+   * rather than in the workspace. Every staged document docks — never just
+   * the first — as the inputs of the stage after Scan, where the user works
+   * them one by one before docking onward. Auto-running the rest would skip
+   * that per-file work entirely.
    */
   useEffect(() => {
     const resume = (event: Event) => {
       const outputs = (event as CustomEvent<ProcessedOutput[]>).detail ?? []
       const pending = usePdfStore.getState().flowResume
       if (!pending || outputs.length === 0 || !active) return
+      const atStage = pending.atStage ?? 0
       setFlowResume(null)
-      setItems([])
-      void itemsFromOutputs(outputs).then((carried) => {
-        setItems(carried)
-        setMode('run')
-        setRun(null)
-        setLiveRows({})
-        toast.success(`${carried.length} scanned document${carried.length === 1 ? '' : 's'} — running the rest of the flow.`)
-        void startFlow(pending.remaining, carried)
+      void dockScanDocs(outputs).then((carried) => {
+        setDocks((prev) => {
+          const next: DockOutputs = {}
+          for (const [key, value] of Object.entries(prev)) {
+            if (Number(key) < atStage) next[Number(key)] = value
+          }
+          next[atStage] = carried
+          return next
+        })
+        // Land on the stage after the scan so its docked documents can be
+        // worked one by one; the last step lands on the final review.
+        setBuildStep(atStage + 2)
+        setMode('build')
+        toast.success(
+          `${carried.length} scanned document${carried.length === 1 ? '' : 's'} docked` +
+          (active.stages.length > atStage + 1 ? ` to Stage ${atStage + 2} — work them one by one.` : '.')
+        )
       })
     }
     window.addEventListener('slicepdf:flow-resume', resume)
@@ -380,8 +502,8 @@ export function FlowsView() {
             <div className="flowEmpty">
               <h3>No flows yet</h3>
               <p>
-                Start one, then drag in the steps you want in the order you want them. Set each step for
-                the whole batch, or open it and decide for individual files.
+                Start one, then add the steps you want in the order you want them. Work each step
+                one file at a time, dock it into the next, and step back whenever you need to.
               </p>
               <button className="primary" onClick={createFlow}>
                 <Plus size={16} /> Build your first flow
@@ -418,6 +540,33 @@ export function FlowsView() {
               ))}
             </ul>
           )}
+
+          <section className="flowPresets" aria-label="Ready-made flows">
+            <h3 className="flowPresetsTitle">Start from a ready-made flow</h3>
+            <p className="flowsSub">
+              The errands people repeat most. Using one saves a copy into your flows —
+              change anything afterwards without affecting the original.
+            </p>
+            <ul className="flowPresetList">
+              {FLOW_PRESETS.map((preset) => (
+                <li key={preset.id} className="flowPresetItem">
+                  <button
+                    type="button"
+                    className="flowPresetOpen"
+                    onClick={() => usePreset(preset.id)}
+                    aria-label={`Use the ${preset.name} flow`}
+                  >
+                    <span className="flowPresetName">{preset.name}</span>
+                    <span className="flowPresetChain">
+                      {preset.stages.map((s) => getOp(s.op).label).join(' → ')}
+                    </span>
+                    <span className="flowPresetDesc">{preset.description}</span>
+                    {preset.fillIn && <span className="flowPresetFill">{preset.fillIn}</span>}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </section>
         </div>
       </div>
     )
@@ -475,7 +624,7 @@ export function FlowsView() {
     )
   }
 
-  /* Build mode */
+  /* Build mode: one step per screen — files, one stage at a time, final. */
   return (
     <div className="flowsView">
       <div className="flowsInner flowsInnerWide">
@@ -491,90 +640,28 @@ export function FlowsView() {
           placeholder="Name this flow"
         />
 
-        <section className="flowInputs">
-          <h3 className="flowInputsTitle">
-            Files <span className="flowInputsCount">{items.length}</span>
-          </h3>
-          {items.length === 0 ? (
-            <>
-              <p className="flowsSub">
-                Add the PDFs this flow should run on. They never leave this device, and the flow is
-                saved without them.
-              </p>
-              <Upload />
-            </>
-          ) : !producesOwnFiles && (
-            <>
-              <ul className="flowInputList">
-                {items.slice(0, 8).map((item) => (
-                  <li key={item.id} className="flowInputItem">
-                    <span className="flowInputName">{item.name}</span>
-                    <span className="flowInputMeta">
-                      {item.pages}p · {formatBytes(item.bytes.byteLength)}
-                      {item.encrypted && <span className="flowChip flowChipLock">locked</span>}
-                    </span>
-                  </li>
-                ))}
-                {items.length > 8 && <li className="flowInputMore">and {items.length - 8} more</li>}
-              </ul>
-              <div className="flowActions flowActionsTight">
-                <button className="secondary" onClick={() => setItems([])}>Clear files</button>
-              </div>
-            </>
-          )}
-        </section>
-
-        {/* The palette is never gated behind having files. Gating it meant a
-            flow that begins by scanning could never be built, since choosing
-            Scan is what removes the need for files in the first place. Blocked
-            operations already carry the reason, so an empty workspace is not a
-            reason to hide the menu. */}
-        <FlowCanvas
-            stages={active.stages}
-            items={items}
-            start={start}
-            inspectorIndex={inspectorIndex}
-            onInsert={(op, at) => insertStage(op, at)}
-            onMove={moveStage}
-            onRemove={removeStage}
-            onUpdate={updateStage}
-            onOpenInspector={(i) => setInspectorIndex(inspectorIndex === i ? null : i)}
-          inspector={
-            inspectorIndex !== null && active.stages[inspectorIndex] ? (
-              <li className="flowInspectorSlot">
-                <StageInspector
-                  stage={active.stages[inspectorIndex]}
-                  items={items}
-                  onChange={(next) => updateStage(inspectorIndex, next)}
-                  onClose={() => setInspectorIndex(null)}
-                />
-              </li>
-            ) : null
-          }
+        <FlowWizard
+          stages={active.stages}
+          items={items}
+          docks={docks}
+          doneMarks={doneMarks}
+          start={start}
+          producesOwnFiles={producesOwnFiles}
+          blockingProblem={blockingProblem}
+          running={running}
+          step={Math.max(0, Math.min(buildStep, active.stages.length + 1))}
+          onStep={setBuildStep}
+          onInsert={(op, at) => insertStage(op, at)}
+          onMoveStage={moveStage}
+          onRemove={removeStage}
+          onUpdate={updateStage}
+          onDock={(i, outputs) => handleDock(i, outputs)}
+          onDoneChange={(i, done) => setDoneMarks((prev) => ({ ...prev, [i]: done }))}
+          onOpenScanner={(i) => openScannerForStage(i)}
+          onRun={() => void startRun()}
+          onClearFiles={() => setItems([])}
+          onClearDocks={() => { setDocks({}); setDoneMarks({}) }}
         />
-
-        {items.length === 0 && !producesOwnFiles && (
-          <p className={active.stages.length > 0 ? 'flowNote flowNoteWarn' : 'flowNote'}>
-            {active.stages.length > 0
-              ? 'This flow has nothing to run on. Add files, or make the first step a Scan so the documents come from the scanner instead.'
-              : 'Add files to run on — or drag in a Scan first, which needs none, because it creates its own documents from the camera.'}
-          </p>
-        )}
-
-        <div className="flowActions">
-          <button
-            className="primary"
-            onClick={() => void startRun()}
-            disabled={running || !!blockingProblem}
-            title={blockingProblem ?? undefined}
-          >
-            <Play size={16} /> Run on {items.length} file{items.length === 1 ? '' : 's'}
-          </button>
-        </div>
-
-        {blockingProblem && active.stages.length > 0 && (
-          <p className="flowNote flowNoteWarn">{blockingProblem}</p>
-        )}
       </div>
     </div>
   )

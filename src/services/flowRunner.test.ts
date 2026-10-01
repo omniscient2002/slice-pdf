@@ -82,10 +82,20 @@ describe('preflight', () => {
 
   it('accepts a later stage once a batch default exists', () => {
     const result = preflight(
-      [makeStage('split'), setDefault(makeStage('protect'), 'password', 'hunter2')],
+      [makeStage('split'), setDefault(makeStage('protect'), 'password', 'hunter22')],
       [itemStub()]
     )
     expect(result.ok).toBe(true)
+  })
+
+  it('refuses a protect password that is too short, naming the step', () => {
+    // Previously this ran every earlier stage and failed on the last one.
+    const result = preflight(
+      [makeStage('split'), setDefault(makeStage('protect'), 'password', 'short')],
+      [itemStub()]
+    )
+    expect(result.ok).toBe(false)
+    expect(result.ok === false && result.problems.some((p) => p.index === 1 && /password/i.test(p.message))).toBe(true)
   })
 
   it('demands an answer for the first stage on every single file', () => {
@@ -392,6 +402,34 @@ describe('the summary', () => {
   })
 })
 
+describe('honest per-row sizes on whole-batch stages', () => {
+  it('reports each sorted file at its own size, not the batch total', async () => {
+    const items = await itemsFor([
+      { name: 'b', pages: 1 },
+      { name: 'a', pages: 3 },
+    ])
+    const run = await runFlow([makeStage('sort', { by: 'name' })], items, {}, { services })
+    const rows = run.history[0].items
+    expect(rows).toHaveLength(2)
+    // Sort touches no bytes: every row reports what it went in with.
+    for (const row of rows) expect(row.sizeOut).toBe(row.sizeIn)
+  })
+
+  it('shows no per-row size for a merge — the total belongs to the batch', async () => {
+    const items = await itemsFor([
+      { name: 'a', pages: 1 },
+      { name: 'b', pages: 2 },
+    ])
+    const run = await runFlow([makeStage('merge')], items, {}, { services })
+    const rows = run.history[0].items
+    expect(rows).toHaveLength(2)
+    for (const row of rows) expect(row.sizeOut).toBeUndefined()
+    // …while the totals still account for the merged document once.
+    expect(run.outputs).toHaveLength(1)
+    expect(run.outputs[0].pages).toBe(3)
+  })
+})
+
 describe('retrying only what failed', () => {
   it('re-runs just the failed files', async () => {
     const items = await itemsFor([
@@ -420,6 +458,69 @@ describe('retrying only what failed', () => {
     const run = await runFlow([makeStage('compress', { level: 'lossless' })], items, {}, { services })
     const same = await retryFailed(run, 0, {}, { services })
     expect(same).toBe(run)
+  })
+
+  it('returns a new run object so the UI re-renders', async () => {
+    const items = await itemsFor([
+      { name: 'alpha', pages: 2 }, { name: 'beta', pages: 2 },
+    ])
+    let broken = true
+    const flaky: FlowServices = {
+      ...services,
+      compress: async (file, level, progress, signal) => {
+        if (broken && file.name === 'alpha.pdf') throw new Error('File is locked.')
+        return services.compress(file, level, progress, signal)
+      },
+    }
+    const first = await runFlow([makeStage('compress', { level: 'lossless' })], items, {}, { services: flaky })
+    broken = false
+    const retried = await retryFailed(first, 0, {}, { services: flaky })
+    expect(retried).not.toBe(first)
+    expect(retried.history[0].items.every((r) => r.status === 'done')).toBe(true)
+  })
+
+  it('runs the fixed stages, not the stale snapshot', async () => {
+    // The exact failure from the app: protect fails on a short password, the
+    // user types a longer one in the builder, and retry must run the fix.
+    const items = await itemsFor([{ name: 'a', pages: 1 }])
+    const asked: string[] = []
+    const spy: FlowServices = {
+      ...services,
+      compress: async (file, level, progress, signal) => {
+        asked.push(level)
+        if (level === 'lossless' && file.name === 'a.pdf') throw new Error('transient fault')
+        return services.compress(file, level, progress, signal)
+      },
+    }
+    const first = await runFlow([makeStage('compress', { level: 'lossless' })], items, {}, { services: spy })
+    expect(first.history[0].items[0].status).toBe('failed')
+
+    // The user changed the level in the builder before hitting retry.
+    const fixed = [makeStage('compress', { level: 'recommended' })]
+    const retried = await retryFailed(first, 0, {}, { services: spy }, fixed)
+    expect(asked).toEqual(['lossless', 'recommended'])
+    expect(retried.history[0].items[0].status).toBe('done')
+    expect(retried.stages[0].defaults.level).toBe('recommended')
+  })
+
+  it('keeps history length stable on a multi-stage retry', async () => {
+    const items = await itemsFor([{ name: 'a', pages: 2 }])
+    let broken = true
+    const flaky: FlowServices = {
+      ...services,
+      compress: async (file, level, progress, signal) => {
+        if (broken) throw new Error('boom')
+        return services.compress(file, level, progress, signal)
+      },
+    }
+    const stages = [makeStage('stamps', { mode: 'numbers' }), makeStage('compress', { level: 'lossless' })]
+    const first = await runFlow(stages, items, {}, { services: flaky })
+    expect(first.history).toHaveLength(2)
+    broken = false
+    const retried = await retryFailed(first, 1, {}, { services: flaky })
+    // Stage 2 re-ran (plus nothing else): no duplicated stage entries.
+    expect(retried.history).toHaveLength(2)
+    expect(retried.history[1].items[0].status).toBe('done')
   })
 
   it('returns the run untouched for a stage index that never ran', async () => {

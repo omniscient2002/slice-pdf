@@ -1159,11 +1159,21 @@ footer.toolFooter {
   display: flex;
   flex-direction: column;
   gap: var(--space-6);
+  /* The list is a plain block between two standalone cards: without its own
+     vertical margin the card after it touches it with no gap. Collapses with
+     the neighbours' margins, so the rhythm stays single-spaced. */
+  margin: var(--space-6) 0;
 }
 
 .help-feature-item {
   display: flex;
   gap: var(--space-5);
+}
+
+/* Only items inside the list lose their section margin — the list's own gap
+   does the spacing there. Standalone cards (companion, policies) keep the
+   section rhythm, otherwise they touch the list with no gap at all. */
+.help-feature-list > .help-feature-item {
   margin: 0;
 }
 

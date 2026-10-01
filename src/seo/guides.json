@@ -52,7 +52,7 @@
     "tool": "guide",
     "toolLink": "/split-pdf",
     "date": "2026-09-20",
-    "title": "How to Split a PDF Into Separate Files (Free & Private) | Slice PDF",
+    "title": "How to Split a PDF Into Separate Files | Slice PDF",
     "description": "Learn how to split a PDF into separate files or extract single pages. Free, step-by-step, and private — the PDF is processed in your browser, never uploaded.",
     "h1": "How to split a PDF into separate files",
     "intro": "Splitting a PDF means breaking one document into several smaller ones, or pulling out just the pages you need. It is useful for sending only a section of a contract, separating scanned chapters, or turning a combined report back into individual documents. This guide shows two ways to do it, and both run privately in your browser.",
@@ -211,7 +211,7 @@
     "tool": "guide",
     "toolLink": "/compress-pdf",
     "date": "2026-09-20",
-    "title": "How to Compress a PDF and Reduce File Size (Free) | Slice PDF",
+    "title": "How to Compress a PDF File for Free | Slice PDF",
     "description": "Reduce PDF file size for email and uploads without losing quality. Free, step-by-step, and private — compression runs in your browser, never on a server.",
     "h1": "How to compress a PDF and reduce its file size",
     "intro": "PDF files get large for one main reason: images. A scanned page or a photo-heavy brochure can be tens of megabytes, which makes the file awkward to email or upload. Compressing a PDF re-encodes those images and removes redundant data so the file is smaller. This guide explains how much you can save and how to choose the right level.",
@@ -437,7 +437,7 @@
     "tool": "guide",
     "toolLink": "/sign-pdf",
     "date": "2026-09-20",
-    "title": "How to Sign a PDF Electronically (Free & Private) | Slice PDF",
+    "title": "How to Sign a PDF for Free | Slice PDF",
     "description": "Draw a signature, place it on any PDF and flatten form fields for free. Step-by-step eSign guide that runs privately in your browser.",
     "h1": "How to sign a PDF",
     "intro": "Signing a PDF electronically means placing a signature image on the document and, if it has form fields, filling and flattening them. It is fast, free and perfectly adequate for most everyday agreements. This guide walks through the process and explains what to consider for important documents.",
@@ -513,7 +513,7 @@
     "tool": "guide",
     "toolLink": "/watermark-pdf",
     "date": "2026-09-20",
-    "title": "How to Add Page Numbers to a PDF (Free & Private) | Slice PDF",
+    "title": "How to Add Page Numbers to a PDF | Slice PDF",
     "description": "Add page numbers to a PDF across every page for free. Step-by-step guide plus how to add watermarks and stamps, privately in your browser.",
     "h1": "How to add page numbers to a PDF",
     "intro": "Page numbers make a PDF easier to reference, especially when it will be printed or discussed page by page. Adding them takes seconds and can be applied across the whole document at once. The same tool also handles watermarks and custom stamps.",
@@ -739,7 +739,7 @@
     "tool": "guide",
     "toolLink": "/",
     "date": "2026-09-20",
-    "title": "Are Online PDF Tools Safe? What Happens to Your Files | Slice PDF",
+    "title": "Are Online PDF Tools Safe? | Slice PDF",
     "description": "Most online PDF tools upload your documents to a server. Learn the real privacy risks and how browser-based tools keep files on your device.",
     "h1": "Are online PDF tools safe?",
     "intro": "When you drop a PDF into an online tool, the first question worth asking is simple: where does the file actually go? Many popular tools upload it to a server to process it. That is fine for a takeaway menu and risky for a passport scan. This guide explains the difference and how to choose a safer tool.",
@@ -806,6 +806,214 @@
       "/guides/how-to-password-protect-a-pdf",
       "/guides/how-to-make-a-pdf-searchable",
       "/"
+    ],
+    "priority": 0.7,
+    "changefreq": "monthly"
+  },
+  {
+    "path": "/guides/how-to-unlock-a-pdf",
+    "type": "guide",
+    "tool": "guide",
+    "toolLink": "/unlock-pdf",
+    "date": "2026-10-01",
+    "title": "How to Unlock a PDF You Know the Password For | Slice PDF",
+    "description": "Remove a known password from a PDF step by step, free and private. Decryption runs in your browser — the password never leaves your device.",
+    "h1": "How to unlock a PDF you know the password for",
+    "intro": "A password you type daily is friction, not security. This guide removes protection from a document you are entitled to open, in seconds, without uploading the file or the password anywhere.",
+    "keywords": ["how to unlock a pdf", "remove password from pdf", "unlock pdf with password", "decrypt pdf guide"],
+    "howTo": {
+      "name": "How to unlock a PDF",
+      "steps": [
+        "Open the Unlock tool and add the protected file.",
+        "Type the password carefully — caps lock ruins most attempts.",
+        "Run the unlock and download the ordinary PDF.",
+        "Store the password somewhere safe in case you re-protect the file later."
+      ]
+    },
+    "sections": [
+      {
+        "heading": "User password versus owner password",
+        "paragraphs": [
+          "PDFs carry two passwords with different jobs: the user password gates opening, the owner password gates printing and copying. Most locked files you meet ask for the user password.",
+          "If a file opens but will not print, it is owner-locked — the same unlock step with the owner password clears those restrictions too."
+        ]
+      },
+      {
+        "heading": "When unlocking fails",
+        "paragraphs": [
+          "Nine failures in ten are typos: caps lock, an extra space, or a password manager filling an old value. Retype by hand before concluding anything is broken.",
+          "The tenth is a genuinely unknown password, and no honest tool recovers those — encryption without a backdoor is the whole point of the format."
+        ]
+      },
+      {
+        "heading": "After the lock comes off",
+        "paragraphs": [
+          "The result opens everywhere with no prompt. Merge it, compress it, or re-protect it with a password you will remember — ideally one stored in a password manager this time."
+        ]
+      }
+    ],
+    "faq": [
+      {
+        "q": "Can I unlock a PDF without the password?",
+        "a": "No. Real PDF encryption has no backdoor, so any tool claiming otherwise is selling something else."
+      },
+      {
+        "q": "Is unlocking my own file legal?",
+        "a": "Yes, for documents you own or are authorized to access. Only unlock files you are entitled to open."
+      },
+      {
+        "q": "Does the unlocked file work in Adobe Reader?",
+        "a": "Yes. Removing encryption produces a standard PDF that opens in any compatible reader."
+      },
+      {
+        "q": "Will unlocking delete form fields?",
+        "a": "No. Fields, signatures and content are preserved — only the encryption wrapper is removed."
+      }
+    ],
+    "related": [
+      "/unlock-pdf",
+      "/protect-pdf",
+      "/guides/how-to-password-protect-a-pdf",
+      "/guides/are-online-pdf-tools-safe"
+    ],
+    "priority": 0.7,
+    "changefreq": "monthly"
+  },
+  {
+    "path": "/guides/how-to-compress-pdf-to-100kb",
+    "type": "guide",
+    "tool": "guide",
+    "toolLink": "/compress-pdf-to-size",
+    "date": "2026-10-01",
+    "title": "How to Compress a PDF to 100KB or 200KB | Slice PDF",
+    "description": "Shrink a PDF to an exact size limit step by step — 100KB, 200KB or any target. Free, private, and honest about when a file cannot go smaller.",
+    "h1": "How to compress a PDF to 100KB or 200KB",
+    "intro": "Upload portals reject oversized files without mercy. This guide walks a PDF down to an exact kilobyte target — and tells you honestly when physics says no.",
+    "keywords": ["how to compress pdf to 100kb", "reduce pdf to 200kb", "compress pdf to exact size", "shrink pdf for upload"],
+    "howTo": {
+      "name": "How to hit an exact file size",
+      "steps": [
+        "Open the size-target compressor and add your PDF.",
+        "Type the limit the portal demands, for example 100 or 200.",
+        "Run it and let the levels escalate until the file fits.",
+        "Download the result and check it opens readably before submitting."
+      ]
+    },
+    "sections": [
+      {
+        "heading": "Know your limit before you start",
+        "paragraphs": [
+          "Government applications commonly demand 100KB, recruiters and universities 200KB to 500KB. Read the requirement first: compressing to 100KB when 500KB would pass throws away quality for nothing.",
+          "Limits usually apply per file, so a ten-document application means ten files each under the cap — batch the whole set in one run."
+        ]
+      },
+      {
+        "heading": "What to do when 100KB is impossible",
+        "paragraphs": [
+          "A fifty-page colour scan cannot become 100KB and stay legible. When the target is unreachable, convert colour pages to greyscale, drop unneeded pages, or split the document and submit parts.",
+          "Whatever remains, the tool reports the smallest honest result with measured sizes — never a silently oversized file."
+        ]
+      },
+      {
+        "heading": "Check readability before submitting",
+        "paragraphs": [
+          "Open the compressed file and zoom to 100 percent: form text must stay crisp and photos recognizable. A file that passes the size check but fails the human check helps nobody.",
+          "Keep the original alongside the compressed copy until the submission is accepted."
+        ]
+      }
+    ],
+    "faq": [
+      {
+        "q": "What is the smallest a PDF can go?",
+        "a": "It depends on content. Text documents reach tens of kilobytes; image-heavy scans have a floor set by legibility — usually a few hundred kilobytes."
+      },
+      {
+        "q": "Does compressing to 100KB ruin quality?",
+        "a": "For text and forms, rarely. Photographs soften noticeably, so verify readability before submitting."
+      },
+      {
+        "q": "Can I compress multiple files to 200KB at once?",
+        "a": "Yes. Add the whole batch and each file is driven toward the target independently."
+      },
+      {
+        "q": "Why did my file stop above the target?",
+        "a": "It hit the smallest legible result. Split it, drop pages, or convert colour to greyscale and try again."
+      }
+    ],
+    "related": [
+      "/compress-pdf-to-size",
+      "/compress-pdf",
+      "/guides/how-to-compress-a-pdf",
+      "/guides/are-online-pdf-tools-safe"
+    ],
+    "priority": 0.7,
+    "changefreq": "monthly"
+  },
+  {
+    "path": "/guides/how-to-delete-pdf-pages",
+    "type": "guide",
+    "tool": "guide",
+    "toolLink": "/delete-pdf-pages",
+    "date": "2026-10-01",
+    "title": "How to Delete Pages From a PDF | Slice PDF",
+    "description": "Remove unwanted pages from a PDF step by step, free and private. Delete, reorder and rotate on visual thumbnails in your browser, free forever.",
+    "h1": "How to delete pages from a PDF",
+    "intro": "Blank scans, mistakes and confidential sheets do not belong in the file you send. This guide removes exactly those pages — and tidies the rest — without uploading anything.",
+    "keywords": ["how to delete pages from pdf", "remove pages from pdf guide", "delete blank pages pdf", "reorder pdf pages"],
+    "howTo": {
+      "name": "How to delete pages from a PDF",
+      "steps": [
+        "Open the Organize tool and add your PDF.",
+        "Find the unwanted pages on the thumbnail grid.",
+        "Select and delete them; rotate or reorder survivors as needed.",
+        "Download the cleaned file."
+      ]
+    },
+    "sections": [
+      {
+        "heading": "Finding the pages to cut",
+        "paragraphs": [
+          "Thumbnails beat page numbers for this job: a blank scan is obvious at a glance but invisible as 'page 14'. Scroll the grid, spot the dead pages, and select them directly.",
+          "Confidential sheets deserve the same treatment — removing them from the file beats hoping the recipient stops scrolling."
+        ]
+      },
+      {
+        "heading": "Tidy while you are there",
+        "paragraphs": [
+          "Deletion day is maintenance day: straighten the sideways scan, drop the duplicate, put the appendix last. One session, one download, a document that reads as intended.",
+          "The original file is never modified, so an over-enthusiastic deletion costs nothing — re-run from the source."
+        ]
+      },
+      {
+        "heading": "When deletion is not enough",
+        "paragraphs": [
+          "Black bars drawn over text do not remove it — the words remain underneath, copyable and searchable. Truly sensitive content must be cut at the page level or redacted properly, never merely covered."
+        ]
+      }
+    ],
+    "faq": [
+      {
+        "q": "Can I delete several pages at once?",
+        "a": "Yes. Select multiple thumbnails and remove them together, then download once."
+      },
+      {
+        "q": "Will recipients know pages were deleted?",
+        "a": "No trace remains in the new file — but keep your original, since deletion cannot be undone from the download."
+      },
+      {
+        "q": "Can I also reorder the remaining pages?",
+        "a": "Yes, in the same session: drag thumbnails into the right order before downloading."
+      },
+      {
+        "q": "Does deleting pages reduce file size?",
+        "a": "Proportionally — removing half the pages roughly halves the file. For further shrinking, compress afterwards."
+      }
+    ],
+    "related": [
+      "/delete-pdf-pages",
+      "/organize-pdf",
+      "/guides/how-to-split-a-pdf",
+      "/guides/how-to-merge-pdf-files"
     ],
     "priority": 0.7,
     "changefreq": "monthly"
