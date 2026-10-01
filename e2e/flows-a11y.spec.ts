@@ -96,6 +96,63 @@ test.describe('the flow builder can be operated without a mouse', () => {
     })
     expect(unnamed).toBe(0)
   })
+
+  test('the operation palette is one tab stop you move with the arrow keys', async ({ page }) => {
+    // Twenty operations, one after another, is twenty tab stops before you can
+    // reach the flow steps at all — the palette is the part of this screen
+    // nobody wanted to use, and it was in the way.
+    await page.evaluate(() => {
+      const first = document.querySelector<HTMLElement>(
+        'a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])'
+      )
+      first?.focus()
+    })
+
+    const palette = page.getByRole('listbox', { name: /Operations/ })
+    await expect(palette).toBeVisible()
+
+    const tabbable = () =>
+      page.evaluate(() =>
+        Array.from(document.querySelectorAll<HTMLElement>('.flowOp')).filter((el) => el.tabIndex === 0).length
+      )
+
+    // Exactly one, and it stays exactly one as the cursor moves.
+    expect(await tabbable()).toBe(1)
+    await page.evaluate(() => document.querySelector<HTMLElement>('.flowOp[tabindex="0"]')?.focus())
+    await page.keyboard.press('ArrowDown')
+    expect(await tabbable()).toBe(1)
+
+    // Arrow keys move the selection, not just the cursor. Reads the option's own
+    // label rather than the button's whole text, which is the label and the
+    // summary run together.
+    const focused = () => page.evaluate(() =>
+      document.activeElement?.querySelector('.flowOpLabel')?.textContent?.trim() ?? ''
+    )
+    const firstOp = await focused()
+    await page.keyboard.press('ArrowDown')
+    const secondOp = await focused()
+    expect(secondOp).not.toBe(firstOp)
+
+    // And Enter adds the operation under the cursor.
+    await page.keyboard.press('Enter')
+    await expect(page.locator('.flowStepName')).toHaveCount(1)
+    expect(await page.locator('.flowStepName').first().textContent()).toBe(secondOp)
+  })
+
+  test('an option that cannot be added is skipped and says so', async ({ page }) => {
+    const state = await page.evaluate(() =>
+      Array.from(document.querySelectorAll<HTMLElement>('.flowOp')).map((el) => ({
+        disabled: el.getAttribute('aria-disabled') === 'true',
+        tabbable: el.tabIndex === 0,
+      }))
+    )
+    // Once a PDF is the input, Unlock has nothing to unlock.
+    expect(state.some((o) => o.disabled)).toBe(true)
+    // A disabled option must not be the one Tab lands on.
+    for (const option of state) {
+      if (option.disabled) expect(option.tabbable).toBe(false)
+    }
+  })
 })
 
 test.describe('a run reports itself', () => {

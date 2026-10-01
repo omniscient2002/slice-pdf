@@ -1,4 +1,4 @@
-import { Fragment, useCallback, useMemo, useState } from 'react'
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   DndContext, DragOverlay, closestCenter,
   useDraggable, useDroppable,
@@ -51,11 +51,46 @@ export function FlowCanvas({
   const [draggingOp, setDraggingOp] = useState<OpId | null>(null)
   const [note, setNote] = useState<string | null>(null)
 
+
   // Shared with every other drag surface, so this one is not the odd one out
   // that only works if you happen to have a mouse.
   const sensors = useDndSensors()
 
   const options = useMemo(() => nextOptions(stages, start), [stages, start])
+
+  /**
+   * Roving tab index over the palette.
+   *
+   * The palette is twenty buttons, and every one of them was its own tab stop.
+   * To reach the flow steps from the top of the page you had to tab through the
+   * entire operation list first, which is the part of this screen nobody wanted
+   * to use. A single tab stop that then moves with the arrow keys is the pattern
+   * for a grid of controls: one stop to enter the list, arrows to choose within
+   * it, Tab to leave.
+   *
+   * Enabled options only — a disabled button cannot hold focus, so it is skipped
+   * in the ring as well as skipped on click.
+   */
+  const selectableOps = useMemo(() => options.filter((o) => o.allowed).map((o) => o.op), [options])
+  const [paletteCursor, setPaletteCursor] = useState(0)
+  const optionRefs = useRef<Array<HTMLButtonElement | null>>([])
+
+  // The legal set changes as steps are added, so keep the cursor on something
+  // reachable rather than leaving it pointing at an option that just went away.
+  useEffect(() => {
+    if (paletteCursor >= selectableOps.length) {
+      setPaletteCursor(Math.max(0, selectableOps.length - 1))
+    }
+  }, [selectableOps.length, paletteCursor])
+
+  /** Moves focus within the palette, wrapping at both ends. */
+  const movePaletteCursor = useCallback((delta: number) => {
+    setPaletteCursor((current) => {
+      const count = selectableOps.length
+      if (count === 0) return 0
+      return (current + delta + count) % count
+    })
+  }, [selectableOps.length])
   const artifact = currentArtifact(stages, start)
   const complete = artifact !== 'pdf' && artifact !== 'locked-pdf'
   const problems = validateFlow(stages, start)
@@ -223,31 +258,100 @@ export function FlowCanvas({
             <Layers size={15} />
             <h3 className="flowPaletteTitle">Operations</h3>
           </div>
-          <p className="flowPaletteHelp">Drag one onto the flow, or tap to add it at the end.</p>
+          <p className="flowPaletteHelp">
+            Drag one onto the flow, or tap to add it at the end. Keyboard: Tab here, then
+            the arrow keys.
+          </p>
 
-          {GROUP_ORDER.map((group) => {
-            const inGroup = options.filter((o) => getOp(o.op).group === group)
-            if (inGroup.length === 0) return null
-            return (
-              <fieldset key={group} className="flowPickerGroup">
-                <legend className="flowPickerLegend">{group}</legend>
-                <div className="flowPickerItems">
-                  {inGroup.map(({ op, allowed, reason }) => (
-                    <PaletteItem
-                      key={op}
-                      op={op}
-                      allowed={allowed}
-                      reason={reason}
-                      onAdd={() => {
-                        const landed = nearestLegalSlot(stages, op, stages.length, start)
-                        onInsert(op, landed)
-                      }}
-                    />
-                  ))}
+          {/*
+            One labelled list rather than seven fieldsets: the arrow keys move
+            between options across group boundaries, which a fieldset per group
+            would break, and a screen reader announces the group as part of each
+            option's name anyway.
+          */}
+          <div
+            className="flowPickerGroups"
+            role="listbox"
+            aria-label="Operations you can add to this flow"
+            aria-orientation="vertical"
+            /*
+             * Capture phase, and stopping propagation, on purpose.
+             *
+             * Each palette option is also a dnd-kit draggable, so its own keydown
+             * handler claims Arrow and Space/Enter as drag controls. Left alone it
+             * would swallow every key this list needs: arrows would start a drag
+             * instead of moving, and Enter on a focused option would do nothing at
+             * all. Handling it here first means the palette is a list you can move
+             * through and add from with a keyboard, which is what a keyboard user
+             * actually wants — the flow *steps* remain sortable by keyboard.
+             */
+            onKeyDownCapture={(event) => {
+              const enterOrSpace = event.key === 'Enter' || event.key === ' ' || event.key === 'Spacebar'
+
+              if (enterOrSpace) {
+                event.preventDefault()
+                event.stopPropagation()
+                const op = selectableOps[paletteCursor]
+                if (!op) return
+                onInsert(op, nearestLegalSlot(stages, op, stages.length, start))
+                // Focus follows the option that was just added, so a keyboard
+                // user can keep building the flow without re-entering the list.
+                setPaletteCursor(selectableOps.indexOf(op))
+                return
+              }
+
+              let next: number | null = null
+              if (event.key === 'ArrowDown' || event.key === 'ArrowRight') next = paletteCursor + 1
+              else if (event.key === 'ArrowUp' || event.key === 'ArrowLeft') next = paletteCursor - 1
+              else if (event.key === 'Home') next = 0
+              else if (event.key === 'End') next = selectableOps.length - 1
+
+              if (next === null) return
+              event.preventDefault()
+              event.stopPropagation()
+
+              const count = selectableOps.length
+              if (count === 0) return
+              const wrapped = ((next % count) + count) % count
+              setPaletteCursor(wrapped)
+              // The cursor alone moves nothing visible: the focused element now
+              // has tabindex -1 and nothing has put focus on its replacement.
+              optionRefs.current[wrapped]?.focus()
+            }}
+          >
+            {GROUP_ORDER.map((group) => {
+              const inGroup = options.filter((o) => getOp(o.op).group === group)
+              if (inGroup.length === 0) return null
+              return (
+                // role=group keeps the headings without breaking the
+                // listbox/option relationship: the arrow keys cross group
+                // boundaries, which is what makes twenty options one list rather
+                // than seven separate ones.
+                <div key={group} role="group" aria-label={group} className="flowPickerGroup">
+                  <p className="flowPickerLegend" aria-hidden="true">{group}</p>
+                  <div className="flowPickerItems">
+                    {inGroup.map(({ op, allowed, reason }) => (
+                      <PaletteItem
+                        key={op}
+                        op={op}
+                        allowed={allowed}
+                        reason={reason}
+                        tabbable={allowed && selectableOps[paletteCursor] === op}
+                        registerRef={(el) => {
+                          const at = selectableOps.indexOf(op)
+                          if (at >= 0) optionRefs.current[at] = el
+                        }}
+                        onAdd={() => {
+                          const landed = nearestLegalSlot(stages, op, stages.length, start)
+                          onInsert(op, landed)
+                        }}
+                      />
+                    ))}
+                  </div>
                 </div>
-              </fieldset>
-            )
-          })}
+              )
+            })}
+          </div>
         </aside>
       </div>
 
@@ -317,22 +421,32 @@ function Slot({ index, disabled }: { index: number; disabled: boolean }) {
 /* ── A draggable operation in the palette ───────────────────────────── */
 
 function PaletteItem({
-  op, allowed, reason, onAdd,
+  op, allowed, reason, tabbable, registerRef, onAdd,
 }: {
   op: OpId
   allowed: boolean
   reason?: string
+  /** True for the one option in the palette that Tab can land on. */
+  tabbable: boolean
+  registerRef: (el: HTMLButtonElement | null) => void
   onAdd: () => void
 }) {
   const { attributes, listeners, setNodeRef, isDragging } = useDraggable({
     id: `op:${op}`,
     disabled: !allowed,
   })
+
+  // dnd-kit's own ref plus ours: the palette has to be focusable by arrow key,
+  // not only by dnd-kit's sensor.
+  const attachRef = (el: HTMLButtonElement | null) => {
+    setNodeRef(el)
+    registerRef(el)
+  }
   const descriptor = getOp(op)
 
   return (
     <button
-      ref={setNodeRef}
+      ref={attachRef}
       type="button"
       className="flowOp"
       data-allowed={allowed ? 'true' : 'false'}
@@ -341,6 +455,16 @@ function PaletteItem({
       onClick={() => allowed && onAdd()}
       {...listeners}
       {...attributes}
+      /*
+       * After the spread on purpose: dnd-kit's `attributes` carry its own role
+       * and tabIndex, and spreading it last would silently undo the listbox
+       * semantics and put every option back in the tab order.
+       */
+      role="option"
+      aria-selected={false}
+      aria-disabled={allowed ? undefined : 'true'}
+      // One stop for the whole palette; arrows move within it.
+      tabIndex={allowed && tabbable ? 0 : -1}
     >
       <span className="flowOpLabel">
         {descriptor.label}

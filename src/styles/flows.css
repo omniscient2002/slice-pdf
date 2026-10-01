@@ -421,3 +421,12 @@
   .flowRunRowError { max-width: 100%; text-align: left; }
   .flowPalette { position: static; }
 }
+
+/* The palette is one tab stop with arrow-key movement between options, so the
+   focus ring has to be unmistakable: with twenty buttons there is no other cue
+   telling you which one the arrows are currently on. */
+.flowOp:focus-visible {
+  outline: 2px solid var(--accent-navy, currentColor);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm, 6px);
+}
